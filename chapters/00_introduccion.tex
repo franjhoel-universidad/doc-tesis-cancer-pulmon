@@ -1,0 +1,32 @@
+% tesis/chapters/00_introduccion.tex
+% Introducción estructurada bajo el Sistema de 6 Bloques (Msc. Raúl Huillca, UNSAAC)
+% Cada párrafo se encuentra calibrado formalmente a 40-55 palabras (5-6 líneas compiladas)
+
+\chapter*{INTRODUCCIÓN}
+\addcontentsline{toc}{chapter}{INTRODUCCIÓN}
+
+El cáncer de pulmón constituye la principal causa de mortalidad por neoplasias en el mundo. Según el Observatorio Global del Cáncer \parencite{globocan2022}, esta patología registró aproximadamente 2.48 millones de nuevos diagnósticos y 1.82 millones de defunciones, manteniendo una supervivencia global a cinco años inferior al 20\%.
+
+En América Latina, la Agencia Internacional para la Investigación del Cáncer \parencite{iarc2024lac} reportó 103,726 casos y 89,548 fallecimientos, con una letalidad del 86.3\%. En el Perú, las estadísticas del Ministerio de Salud \parencite{minsa2025cancer} registran más de 2,200 casos nacionales y 201 en Cusco, detectados en estadios avanzados.
+
+Pese a esta carga epidemiológica, los servicios sanitarios locales carecen de microdatos oncológicos abiertos con seguimiento temporal estructurado. Por ello, la investigación adopta la cohorte del Registro Hospitalario de Cáncer de São Paulo (RHC-SP / FOSP), que consolida 37,005 pacientes, facilitando una experimentación reproducible y metodológicamente extrapolable a la salud pública regional.
+
+El pronóstico asistencial del cáncer de pulmón descansa tradicionalmente en la estadificación anatómica TNM. Aunque este sistema es fundamental en el diagnóstico inicial, presenta limitaciones intrínsecas para capturar interacciones multivariadas complejas como comorbilidades, histopatología, exposición al tabaco y el estado funcional del paciente.
+
+Para superar estas restricciones, los algoritmos de aprendizaje automático sobre datos tabulares han demostrado alta eficacia discriminativa. Recientes metaanálisis sobre más de 210,000 pacientes \parencite{didier2024meta} evidencian que los modelos computacionales superan a la estadificación convencional ($C$-statistic de 0.78 frente a 0.70) al capturar patrones no lineales.
+
+No obstante estos avances, la literatura científica presenta vacíos sustanciales en el tratamiento estadístico de los datos. En el estudio base de \textcite{cardoso2026cross}, se empleó la base RHC-SP para predecir mortalidad mediante LightGBM; sin embargo, el problema se formuló como clasificación binaria, ignorando la censura a la derecha.
+
+Esta simplificación descarta información longitudinal crítica y suele acompañarse de deficiencias en la calibración clínica probabilística. Además, persiste el riesgo de fuga temporal (\textit{look-ahead bias}) al incluir variables terapéuticas posteriores al diagnóstico, lo que compromete la validez y reproducibilidad de las predicciones en entornos asistenciales reales \parencite{yuan2025bias}.
+
+Ante este escenario, la investigación delimita su problema en la siguiente interrogante: ¿En qué medida la evaluación comparativa entre algoritmos de clasificación binaria y modelos de análisis de supervivencia optimiza la discriminación, la calibración probabilística y la explicabilidad en la predicción de supervivencia a tres años a partir de datos clínicos?
+
+Para responder a esta problemática, se propone evaluar comparativamente el rendimiento predictivo de modelos de aprendizaje automático y análisis de supervivencia en la estimación de supervivencia a tres años en cáncer de pulmón, utilizando la cohorte del RHC-SP bajo condiciones estandarizadas y reproducibles de experimentación.
+
+Científicamente, el estudio aporta evidencia empírica sobre el impacto de la censura a la derecha y el desbalance de clases en datos tabulares de salud. Esto permite contrastar cuantitativamente si los modelos de supervivencia superan las asunciones restrictivas de la clasificación binaria estática en oncología.
+
+En el plano metodológico, la investigación implementa las directrices internacionales del estándar \textsc{tripod+ai} \parencite{collins2024tripod}. Con ello se garantiza un protocolo de partición temporal estricto, la eliminación de sesgos por fuga de información y la validación de la explicabilidad clínica mediante el análisis de valores \textsc{shap} \parencite{astley2024calibration}.
+
+Desde una perspectiva tecnológica, se diseña un marco de evaluación reproducible para el procesamiento de datos clínicos masivos. Este flujo permite comparar el costo computacional y la utilidad operativa de arquitecturas de árboles de decisión frente a redes neuronales de supervivencia como \textit{DeepSurv} \parencite{jin2023deepsurv}.
+
+La presente tesis se organiza en cinco capítulos: el Capítulo I expone el planteamiento del problema, objetivos y justificación; el Capítulo II desarrolla el marco teórico y antecedentes; el Capítulo III formula las hipótesis y operacionalización de variables; el Capítulo IV detalla el diseño metodológico y experimental; y el Capítulo V presenta los resultados, discusión y conclusiones.

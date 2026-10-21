@@ -1,0 +1,44 @@
+% tesis/main.tex
+% Documento Principal de la Tesis
+% Escuela Profesional de Ingeniería Informática y de Sistemas - UNSAAC
+
+\documentclass[12pt, a4paper, oneside]{report}
+
+% Carga de configuraciones modulares
+\input{config/packages}
+\input{config/apa7_setup}
+\input{config/commands}
+
+\begin{document}
+
+% -------------------------------------------------------------
+% PORTADA
+% -------------------------------------------------------------
+\include{chapters/00_portada}
+
+% -------------------------------------------------------------
+% PÁGINAS PRELIMINARES
+% -------------------------------------------------------------
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+\tableofcontents
+\clearpage
+
+% -------------------------------------------------------------
+% CUERPO DE LA TESIS
+% -------------------------------------------------------------
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\include{chapters/00_introduccion}
+\include{chapters/01_planteamiento}
+\include{chapters/02_marco_teorico}
+
+% -------------------------------------------------------------
+% REFERENCIAS BIBLIOGRÁFICAS (APA 7)
+% -------------------------------------------------------------
+\clearpage
+\printbibliography[heading=bibintoc, title={REFERENCIAS BIBLIOGRÁFICAS}]
+
+\end{document}

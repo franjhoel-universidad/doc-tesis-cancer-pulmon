@@ -1,0 +1,124 @@
+% tesis/chapters/02_marco_teorico.tex
+% Capítulo II: Marco Teórico
+
+\chapter{MARCO TEÓRICO}
+
+\section{Antecedentes de la Investigación}
+
+\subsection{Antecedentes Internacionales}
+
+\begin{enumerate}
+    \item \textbf{\textcite{cardoso2026cross} (Brasil) — \textit{Scientific Reports}:} 
+    Evaluaron modelos de aprendizaje automático para la predicción cruzada de supervivencia a tres años entre diversos tipos de cáncer utilizando datos del Registro Hospitalario de Cáncer de São Paulo (RHC-SP / FOSP), incluyendo una cohorte de $N = 37,005$ pacientes con cáncer de pulmón diagnosticados entre 2000 y 2019. Utilizaron 23 variables clínicas y demográficas con algoritmos LightGBM y XGBoost optimizados mediante Optuna. Su modelo especialista de LightGBM alcanzó una exactitud balanceada (\textit{Balanced Accuracy}) de $0.7865$ y un F1-Score de $0.6812$. Constituye la \textbf{línea base directa} de esta investigación, dejando como vacío que el desenlace se trató como clasificación binaria estática, excluyendo arbitrariamente a pacientes censurados y omitiendo métricas de calibración clínica.
+
+    \item \textbf{\textcite{jin2023deepsurv} (EE.UU.) — \textit{Frontiers in Oncology}:} 
+    Compararon la capacidad pronóstica de la red neuronal profunda de supervivencia \textit{DeepSurv} frente al modelo de riesgos proporcionales de Cox y los bosques aleatorios de supervivencia (\textit{Random Survival Forests}, RSF) sobre $N = 4,617$ pacientes con cáncer de pulmón de células no pequeñas (NSCLC) en estadio III del registro SEER. \textit{DeepSurv} superó categóricamente a los modelos tradicionales con un índice de concordancia ($C$-index) de $0.834$ (IC 95\%: 0.812--0.856), frente a $0.678$ de RSF y $0.640$ de Cox. Proporciona el \textbf{fundamento algorítmico} de nuestra tesis para modelar interacciones pronósticas no lineales con censura.
+
+    \item \textbf{\textcite{yuan2025bias} (China) — \textit{Asia-Pacific Journal of Oncology Nursing}:} 
+    Investigaron el impacto de la fuga temporal (\textit{look-ahead bias}) y el desbalance severo de clases en modelos de aprendizaje automático (Random Forest, SVM y CatBoost) para supervivencia a 12 meses en cáncer pulmonar ($N = 737$). Demostraron que la inclusión inadvertida de variables posteriores a la cirugía inflaba artificialmente las métricas en laboratorio, y que un F1-Score alto ($0.81$) estaba distorsionado por la clase mayoritaria. Fundamenta nuestro protocolo de \textbf{auditoría estricta de temporalidad basal}.
+
+    \item \textbf{\textcite{astley2024calibration} (Reino Unido) — \textit{Radiotherapy and Oncology}:} 
+    Desarrollaron modelos de supervivencia en cáncer de pulmón ($N = 471$) integrando variables clínicas y dosimétricas con \textit{DeepSurv}, RSF y modelos lineales, evaluando discriminación ($C$-index: $0.670$), calibración probabilística continua (\textit{Integrated Brier Score}, IBS: $0.121$) y explicabilidad mediante SHAP. Evidenciaron que modelos con buena discriminación pueden presentar severa descalibración clínica, sustentando la \textbf{obligatoriedad del Brier Score y SHAP} en nuestra evaluación.
+
+    \item \textbf{\textcite{zhang2023deepsurv} (EE.UU.) — \textit{Frontiers in Oncology}:} 
+    Construyeron un modelo basado en \textit{DeepSurv} sobre una cohorte masiva de $N = 21,093$ pacientes con cáncer de pulmón microcítico (SCLC) del registro SEER, aplicando partición temporal (2010--2014 entrenamiento; 2015 prueba independiente). \textit{DeepSurv} obtuvo un $C$-index de $0.7208$ superando a los nomogramas clínicos ($0.6542$). Valida la \textbf{escalabilidad de DeepSurv sobre cohortes masivas} y la partición temporal estricta recomendada por \textsc{tripod+ai}.
+\end{enumerate}
+
+\subsection{Antecedentes Nacionales}
+
+\begin{enumerate}
+    \item \textbf{\textcite{mamani2023machine} — Universidad Nacional de San Antonio Abad del Cusco (UNSAAC):} 
+    En su tesis de maestría en estadística, evaluó 9 algoritmos de aprendizaje automático sobre una muestra clínica regional de $N = 472$ registros depurados de la ENDES (Cusco) aplicando selección de variables mediante RF-RFE. Los modelos de vectores de soporte (SVM) y ensambles de árboles (\textit{Random Forest} y XGBoost) alcanzaron una exactitud balanceada de $98.84\%$ y $95.70\%$. Constituye el \textbf{precedente institucional directo en la UNSAAC} de benchmarking multimodelo en salud, dejando abierta la brecha del análisis de supervivencia con censura y explicabilidad SHAP.
+
+    \item \textbf{\textcite{gago2024machine} — Universidad Peruana de Ciencias Aplicadas (UPC / Scopus):} 
+    En la revista \textit{iJOE}, evaluaron comparativamente 5 algoritmos de aprendizaje automático para predecir supervivencia en $N = 1,980$ registros oncológicos tabulares. \textit{Random Forest} obtuvo el mejor rendimiento global con un \textit{Accuracy} de $76.0\%$. Demuestra desde la ingeniería de sistemas en el Perú la superioridad de los ensambles de árboles en supervivencia oncológica, manteniendo la limitación de tratarla como clasificación binaria sin censura temporal ni $C$-index.
+
+    \item \textbf{\textcite{galvez2023real} — Instituto Nacional de Enfermedades Neoplásicas (INEN / UPCH / Scopus):} 
+    En la revista \textit{Thoracic Cancer}, evaluaron desenlaces de supervivencia global (OS) en $N = 613$ pacientes peruanos con cáncer de pulmón avanzado en el INEN con seguimiento cruzado con RENIEC ($n = 124$). Con una mediana de OS de $21.7$ meses, demostraron que las metástasis cerebrales reducen significativamente la sobrevida a $16.8$ meses ($p = 0.006$) e identificaron el estado funcional ECOG y la edad como factores clave. Proporciona el \textbf{estándar clínico nacional de variables pronósticas en pulmón}, dejando como brecha el uso exclusivo de estadística univariada sin modelos predictivos de Machine Learning.
+
+    \item \textbf{\textcite{paez2023propuesta} — Pontificia Universidad Católica del Perú (PUCP):} 
+    En su tesis de maestría, diseñaron un modelo predictivo basado en redes neuronales sobre $N = 68,962$ registros oncológicos con metodología CRISP-DM, validado con expertos del INEN. La red neuronal alcanzó una precisión del $91.0\%$ al $92.0\%$. Aporta a nuestra investigación la justificación metodológica y el marco de la \textbf{Ley N.{\textordmasculine} 29733} sobre la falta de microdatos públicos hospitalarios abiertos en el Perú, manteniendo el vacío de no modelar censura temporal ni comparar contra modelos GBDT.
+\end{enumerate}
+
+\input{tables/antecedentes_summary.tex}
+
+\section{Bases Teóricas}
+
+\subsection{Fundamentos Clínicos y Estadificación del Cáncer de Pulmón}
+
+El cáncer de pulmón engloba un conjunto diverso de neoplasias malignas con comportamiento biológico y agresividad disímiles. La OMS y la IASLC lo dividen en dos categorías fundamentales: el \textbf{cáncer de pulmón de células no pequeñas (NSCLC)}, que representa cerca del 85\% de los casos y comprende principalmente al adenocarcinoma y al carcinoma epidermoide; y el \textbf{cáncer de pulmón de células pequeñas (SCLC)}, que abarca el 15\% restante, caracterizándose por una proliferación celular ultrarrápida y pésimo pronóstico.
+
+La extensión anatómica se evalúa mediante el sistema internacional TNM (8.ª edición AJCC/UICC): el tumor primario (T1 a T4 según tamaño e invasión), los nódulos ganglionares regionales (N0 a N3) y la presencia de metástasis a distancia (M0 a M1c). Aunque la combinación de estas categorías define los estadios I al IV para orientar cirugías y radioterapia, el sistema TNM resulta insuficiente como predictor univariado aislado de supervivencia individual al desestimar factores críticos como la edad, comorbilidades y la reserva funcional del paciente.
+
+En la clínica oncológica, la escala de rendimiento funcional \textbf{ECOG} (de 0 a 4) mide la capacidad de autonomía del enfermo y constituye uno de los predictores independientes de mortalidad precoz más robustos.
+
+\subsection{Aprendizaje Automático sobre Datos Tabulares en Salud}
+
+En problemas con datos clínicos estructurados, los algoritmos basados en árboles de decisión potenciados por gradiente (\textit{Gradient Boosted Decision Trees}, GBDT) superan a las redes convencionales debido a su robustez frente a asimetrías y datos faltantes. El principio de \textit{boosting} opera de forma aditiva minimizando una pérdida diferenciable $\mathcal{L}$:
+
+\begin{equation}
+\hat{y}_i^{(M)} = \sum_{m=1}^M f_m(x_i)
+\end{equation}
+
+El algoritmo \textbf{LightGBM} \parencite{ke2017lightgbm} introduce el muestreo unilateral basado en gradientes (GOSS) y el empaquetado exclusivo de características (EFB) con crecimiento de árbol por hojas (\textit{leaf-wise}), logrando alta velocidad y precisión con menor consumo de memoria. Por su parte, \textbf{XGBoost} \parencite{chen2016xgboost} optimiza el entrenamiento mediante una aproximación de Taylor de segundo orden con regularización estricta ($\ell_1$ y $\ell_2$) para prevenir el sobreajuste.
+
+Para compensar el desbalance de clases severo (87.18\% de mortalidad a 3 años), los modelos GBDT ajustan la penalización mediante el hiperparámetro:
+
+\begin{equation}
+\text{scale\_pos\_weight} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}}
+\end{equation}
+
+lo que pondera adecuadamente los errores en la clase minoritaria de sobrevivientes.
+
+\subsection{Modelos de Análisis de Supervivencia y Tratamiento de Censura}
+
+El análisis de supervivencia modela la ocurrencia del evento (muerte) y el tiempo transcurrido hasta el mismo. Siendo $T^*$ el tiempo real hasta el evento y $C$ el tiempo de censura a la derecha, se observa el par $(T, \delta)$:
+
+\begin{equation}
+T = \min(T^*, C), \quad \delta = \mathbb{I}(T^* \le C)
+\end{equation}
+
+El comportamiento temporal se define mediante la función de supervivencia $S(t) = P(T > t)$ y la función de riesgo instantáneo $\lambda(t)$:
+
+\begin{equation}
+S(t) = \exp\left( -\int_0^t \lambda(u) \, du \right), \quad \lambda(t) = \lim_{\Delta t \to 0} \frac{P(t \le T < t + \Delta t \mid T \ge t)}{\Delta t}
+\end{equation}
+
+El modelo semiparamétrico de \textbf{Cox} \parencite{cox1972regression} formula $\lambda(t \mid X) = \lambda_0(t) \exp(\beta^T X)$, estimando los coeficientes mediante la Verosimilitud Parcial:
+
+\begin{equation}
+L_p(\beta) = \prod_{i: \delta_i = 1} \frac{\exp(\beta^T X_i)}{\sum_{j \in R(T_i)} \exp(\beta^T X_j)}
+\end{equation}
+
+donde $R(T_i)$ es el conjunto de pacientes en riesgo en el tiempo $T_i$. La red neuronal profunda \textbf{\textit{DeepSurv}} \parencite{katzman2018deepsurv} supera la asunción de linealidad de Cox sustituyendo $\beta^T X$ por una función no lineal profunda $h_\theta(X)$, minimizando la pérdida de verosimilitud parcial negativa con regularización $\ell_2$. Asimismo, los bosques aleatorios de supervivencia (\textbf{RSF}) \parencite{ishwaran2008random} dividen los nodos maximizando la discrepancia mediante el test de \textit{Log-Rank} para censura.
+
+\subsection{Protocolo de Evaluación, Calibración, Explicabilidad y Estándar TRIPOD+AI}
+
+La discriminación temporal se cuantifica mediante el \textbf{Índice de Concordancia de Harrell ($C$-index)} \parencite{harrell1996multivariable}:
+
+\begin{equation}
+C = \frac{\sum_{i \ne j} \mathbb{I}(T_i < T_j) \cdot \mathbb{I}(\hat{R}_i > \hat{R}_j) \cdot \delta_i}{\sum_{i \ne j} \mathbb{I}(T_i < T_j) \cdot \delta_i}
+\end{equation}
+
+La precisión de las probabilidades predichas se evalúa con el \textbf{Brier Score dependiente del tiempo} \parencite{graf1999assessment} ponderado por la función de censura $\hat{G}(t)$:
+
+\begin{equation}
+BS(t) = \frac{1}{N} \sum_{i=1}^N \left[ \frac{(0 - \hat{S}(t \mid X_i))^2 \cdot \mathbb{I}(T_i \le t, \delta_i = 1)}{\hat{G}(T_i^-)} + \frac{(1 - \hat{S}(t \mid X_i))^2 \cdot \mathbb{I}(T_i > t)}{\hat{G}(t)} \right]
+\end{equation}
+
+cuya integral define el \textit{Integrated Brier Score} (IBS). Para garantizar la interpretabilidad clínica ante los oncólogos, se implementan los \textbf{valores SHAP} \parencite{lundberg2017unified}, basados en teoría de juegos cooperativos, calculando la contribución marginal aditiva de cada variable clínica. Todo el diseño metodológico sigue las directrices del estándar internacional \textbf{\textsc{tripod+ai}} \parencite{collins2024tripod}.
+
+\section{Definición de Términos Básicos}
+
+\begin{itemize}
+    \item \textbf{Análisis de Supervivencia (\textit{Survival Analysis}):} Modelado y predicción del tiempo transcurrido desde el diagnóstico basal hasta la ocurrencia de la muerte considerando observaciones censuradas.
+    \item \textbf{Calibración Clínica Probabilística:} Concordancia estadística entre las probabilidades absolutas estimadas por un modelo y las tasas reales observadas de eventos en la población.
+    \item \textbf{Censura a la Derecha (\textit{Right-Censoring}):} Condición de observación en la cual el seguimiento clínico finaliza antes de observar el evento de muerte.
+    \item \textbf{Cáncer de Pulmón Primario (CIE-O-3: C34):} Neoplasia maligna cuyo foco de origen se localiza en los bronquios o parénquima pulmonar.
+    \item \textbf{DeepSurv:} Red neuronal artificial profunda que actúa como aproximador universal no lineal de la función de riesgo logarítmico de Cox en datos censurados.
+    \item \textbf{Discriminación Ordinal ($C$-index):} Capacidad de un algoritmo para ordenar jerárquicamente a los pacientes de acuerdo con su tiempo de supervivencia o riesgo relativo individual.
+    \item \textbf{Estadificación TNM:} Clasificación anatómica internacional que cuantifica el tumor primario (T), los ganglios linfáticos (N) y la diseminación metastásica (M).
+    \item \textbf{Fuga Temporal (\textit{Look-Ahead Bias}):} Sesgo producido cuando se incluyen variables clínicas generadas con posterioridad al momento basal en el que se emite la predicción.
+    \item \textbf{Gradient Boosted Decision Trees (GBDT):} Familia de modelos de ensamble aditivo de árboles de decisión débiles optimizados mediante descenso por gradiente.
+    \item \textbf{Valores SHAP (\textit{SHapley Additive exPlanations}):} Método de explicabilidad agnóstica que asigna una contribución marginal aditiva justa a cada variable clínica sobre el riesgo individual del paciente.
+\end{itemize}
