@@ -33,11 +33,11 @@ La Tabla~\ref{tab:matriz_consistencia} confronta cada componente institucional d
 \endfoot
 \bottomrule
 \endlastfoot
-Título & «Optimización de modelos de aprendizaje automático para la predicción de supervivencia en pacientes con cáncer de pulmón mediante datos clínicos». & Portada \\
+Título & «Desarrollo y evaluación comparativa de modelos de aprendizaje automático para la predicción de supervivencia en pacientes con cáncer de pulmón mediante datos clínicos». & Portada \\
 \addlinespace
 Descripción de la realidad problemática & El cáncer de pulmón presenta una letalidad superior al 85\% en América Latina y más del 70\% de los pacientes se diagnostica en estadios avanzados (III y IV). El pronóstico depende casi exclusivamente de la estadificación anatómica TNM, insuficiente para anticipar la supervivencia individual. La literatura computacional reciente formula la supervivencia como clasificación binaria estática, elimina las observaciones censuradas, omite la calibración probabilística y arrastra riesgo de fuga temporal. Los sistemas de salud andinos carecen, además, de repositorios abiertos de microdatos oncológicos con seguimiento longitudinal. & Capítulo~I, sección~\ref{sec:realidad} \\
 \addlinespace
-Problema general & ¿Cómo influye la optimización sistemática de hiperparámetros en el rendimiento predictivo de los modelos de aprendizaje automático para predecir la supervivencia de pacientes con cáncer de pulmón a partir de datos clínicos, cuando los modelos se ajustan sin utilizar los datos de prueba y se evalúan mediante un procedimiento de validación definido sobre un conjunto de datos independiente? & Capítulo~I, sección~\ref{sec:problema_general} \\
+Problema general & ¿Cómo influye el desarrollo y la evaluación comparativa de modelos de aprendizaje automático en el rendimiento predictivo y la calibración para la predicción de supervivencia en pacientes con cáncer de pulmón, frente a sus configuraciones de referencia, bajo un protocolo validado sobre un conjunto de datos independiente? & Capítulo~I, sección~\ref{sec:problema_general} \\
 \addlinespace
 Problema específico PE1 & ¿Qué procedimiento de preparación y depuración permite transformar los registros clínicos oncológicos en un conjunto de datos apto para el modelado de supervivencia, garantizando la representación correcta de la censura a la derecha y la exclusión de la información que no está disponible en el momento basal del diagnóstico? & Capítulo~I, sección~\ref{sec:problema_especifico} \\
 \addlinespace
@@ -53,7 +53,7 @@ Delimitación & Espacial y poblacional: cohorte de cáncer de pulmón primario (
 \addlinespace
 Justificación & Teórica: evidencia sobre el efecto del ajuste sistemático de hiperparámetros bajo censura a la derecha. Práctica: criterios verificables de adopción en servicios de salud con recursos limitados. Metodológica: implementación de las directrices \textsc{tripod+ai}. Tecnológica: canalización computacional reproducible y de código abierto, con cuantificación del costo de búsqueda. & Capítulo~I, secciones~\ref{sec:justificacion_teorica} a \ref{sec:justificacion_tecnologica} \\
 \addlinespace
-Objetivo general & Optimizar los modelos de aprendizaje automático para la predicción de la supervivencia de pacientes con cáncer de pulmón a partir de datos clínicos, mediante un procedimiento reproducible de ajuste de hiperparámetros cuyo efecto se evalúa sobre un conjunto de datos independiente. & Capítulo~I, sección~\ref{sec:objetivo_general} \\
+Objetivo general & Desarrollar y evaluar comparativamente modelos de aprendizaje automático para la predicción de supervivencia en pacientes con cáncer de pulmón a partir de datos clínicos, mediante un procedimiento reproducible de optimización de hiperparámetros y validación sobre un conjunto de datos independiente. & Capítulo~I, sección~\ref{sec:objetivo_general} \\
 \addlinespace
 Objetivo específico OE1 & Preparar y depurar la cohorte clínica del RHC-SP, representando correctamente la censura a la derecha, excluyendo la información no disponible en el momento basal del diagnóstico y definiendo las particiones de entrenamiento, validación y prueba. & Capítulo~I, sección~\ref{sec:objetivo_especifico} \\
 \addlinespace
@@ -69,7 +69,7 @@ Desenlace primario & Supervivencia global: tiempo desde el diagnóstico hasta la
 \addlinespace
 Desenlace secundario & Clasificación binaria a tres años ($y = 1$ si el paciente sobrevive al menos 1\,095 días; $y = 0$ si fallece dentro de ese plazo), aplicada a los pacientes de $S_2$ con estado observable en el horizonte; los pacientes censurados antes de 1\,095 días se excluyen de esta tarea y su número se reporta. & Capítulo~III, sección~\ref{sec:desenlace} \\
 \addlinespace
-Hipótesis general (HG) & La optimización sistemática de hiperparámetros de los modelos de aprendizaje automático mejora su rendimiento predictivo para la supervivencia de pacientes con cáncer de pulmón, en comparación con sus configuraciones de referencia, bajo un procedimiento de validación definido y mediante la evaluación de ambos en el mismo conjunto de datos independiente. & Capítulo~II, sección~\ref{sec:hipotesis} \\
+Hipótesis general (HG) & El desarrollo y la evaluación comparativa de modelos de aprendizaje automático optimizados mejoran significativamente el rendimiento predictivo y la calibración para la supervivencia de pacientes con cáncer de pulmón, en comparación con sus configuraciones de referencia, bajo un procedimiento de validación definido y evaluado sobre el mismo conjunto de datos independiente. & Capítulo~II, sección~\ref{sec:hipotesis} \\
 \addlinespace
 Hipótesis nula (H0) & La optimización no produce diferencias de rendimiento frente a la configuración de referencia en el conjunto de prueba independiente; la dirección y la magnitud del efecto se determinarán experimentalmente. & Capítulo~II, sección~\ref{sec:hipotesis} \\
 \addlinespace
