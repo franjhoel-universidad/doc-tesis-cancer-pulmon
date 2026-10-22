@@ -1,0 +1,35 @@
+% tesis/tables/metricas.tex
+% Métricas de evaluación: función (discriminación, calibración, costo),
+% definición y tratamiento de la censura. Se fijan antes de ejecutar los
+% experimentos.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Métricas de evaluación pre-definidas por función}
+\label{tab:metricas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.5cm} X}
+\toprule
+\textbf{Métrica} & \textbf{Función} & \textbf{Tratamiento de la censura y uso} \\
+\midrule
+$C$-index de Harrell & Discriminación & \textbf{Métrica principal de contraste} en el análisis de supervivencia; se calcula sobre el conjunto de prueba con las predicciones de todos los modelos comparados. \\
+\addlinespace
+$C$-index con ponderación IPCW (Uno) & Discriminación & Análisis de sensibilidad de la métrica principal, orientado a reducir la dependencia de la función de censura \parencite{uno2011cstatistics}. \\
+\addlinespace
+AUC dependiente del tiempo, $t = 12$ y $36$ meses & Discriminación & Parejas acumulativas/dinámicas con ponderación por censura \parencite{heagerty2005survival}; evalúa el ordenamiento de riesgos en horizontes clínicamente interpretables. \\
+\addlinespace
+Brier Score a $t = 12$ y $36$ meses & Calibración & Error cuadrático medio de la probabilidad predicha con ponderación por la función de censura \parencite{graf1999assessment}; métrica de contraste de la hipótesis HE3. \\
+\addlinespace
+\textit{Integrated Brier Score} en $[0, 36]$ meses & Calibración & Resumen integrado de la calibración en todo el intervalo evaluado; se reporta siempre junto con el intervalo de tiempo de integración. \\
+\addlinespace
+Pendiente e intersección de calibración a $36$ meses & Calibración & Contraste formal entre riesgo predicho y riesgo observado en el horizonte de tres años. \\
+\addlinespace
+Exactitud balanceada, ROC-AUC, sensibilidad, especificidad, F1 y Brier de clasificación & Discriminación y calibración & Únicas en el análisis binario secundario; el umbral de decisión se fija en la partición de validación y se congela antes del conjunto de prueba. \\
+\addlinespace
+Tiempo total de búsqueda, número de configuraciones y tiempo de inferencia por caso & Costo computacional & Se registran para cada modelo y estrategia de búsqueda, con el mismo hardware y el mismo límite de tiempo. \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} La discriminación y la calibración se reportan por separado: un modelo puede ordenar bien a los riesgos de los pacientes y, al mismo tiempo, producir probabilidades mal calibradas. Todas las métricas se calculan sobre el mismo conjunto de registros de prueba para cada comparación; la función de censura empleada en el ponderador se estima sobre el propio conjunto de evaluación \parencite{graf1999assessment}.}
+\end{table}

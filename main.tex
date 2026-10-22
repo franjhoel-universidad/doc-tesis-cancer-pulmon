@@ -12,17 +12,27 @@
 \begin{document}
 
 % -------------------------------------------------------------
-% PORTADA
+% PORTADA (roman desde el inicio para evitar duplicidad de anclas de página)
 % -------------------------------------------------------------
+\pagenumbering{roman}
 \include{chapters/00_portada}
 
 % -------------------------------------------------------------
 % PÁGINAS PRELIMINARES
 % -------------------------------------------------------------
-\pagenumbering{roman}
 \setcounter{page}{2}
 
 \tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{ÍNDICE DE FIGURAS}
+\listoffigures
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{ÍNDICE DE TABLAS}
+\listoftables
 \clearpage
 
 % -------------------------------------------------------------
@@ -34,11 +44,19 @@
 \include{chapters/00_introduccion}
 \include{chapters/01_planteamiento}
 \include{chapters/02_marco_teorico}
+\include{chapters/03_metodologia}
+\include{chapters/04_aspectos_administrativos}
 
 % -------------------------------------------------------------
 % REFERENCIAS BIBLIOGRÁFICAS (APA 7)
 % -------------------------------------------------------------
 \clearpage
 \printbibliography[heading=bibintoc, title={REFERENCIAS BIBLIOGRÁFICAS}]
+
+% -------------------------------------------------------------
+% ANEXOS
+% -------------------------------------------------------------
+\clearpage
+\include{chapters/05_anexos}
 
 \end{document}

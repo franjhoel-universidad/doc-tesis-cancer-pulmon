@@ -1,0 +1,27 @@
+% tesis/tables/cohorte_conjuntos.tex
+% Conjuntos de análisis (S0-S3) derivados de la aplicación secuencial de los
+% criterios de selección. Los tamaños se determinan al ejecutar la extracción;
+% no se anticipa ningún número de registros.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Conjuntos de análisis y regla de formación de cada uno}
+\label{tab:cohorte_conjuntos}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Conjunto} & \textbf{Regla de formación} & \textbf{Uso} \\
+\midrule
+$S_0$ & Registros del RHC/SP con topografía CID-O C34 (neoplasia maligna de bronquios y pulmón), sin más filtros. & Conteo de partida; conciliación con los tamaños publicados. \\
+\addlinespace
+$S_1$ & $S_0$ aplicando los criterios de inclusión/exclusión de la sección~\ref{sec:criterios}, incluida la depuración de registros con error de admisión y de fechas imposibles. & Cohorte elegible; base para todos los análisis posteriores. \\
+\addlinespace
+$S_2$ & $S_1$ con tiempo y estado construibles ($\delta$ definible a partir de \texttt{ULTINFO} y $\Delta t$ a partir de \texttt{DTULTINFO} y \texttt{DTDIAG}). & Análisis de supervivencia (desenlace primario). \\
+\addlinespace
+$S_3$ & Subconjunto de $S_2$ con información de estado verificable en el horizonte de 1\,095 días. & Clasificación binaria a tres años (análisis secundario de contraste). \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Los tamaños $|S_0|$, $|S_1|$, $|S_2|$ y $|S_3|$, así como el número de registros retirados en cada paso, se reportan con un diagrama de flujo generado por el propio script de construcción de la cohorte. No se declara ningún tamaño antes de ejecutar la extracción.}
+\end{table}

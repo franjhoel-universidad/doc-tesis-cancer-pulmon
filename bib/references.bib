@@ -1,21 +1,63 @@
 % tesis/bib/references.bib
 % Base de datos bibliográfica en formato BibTeX para compilación con Biber / BibLaTeX-APA
+%
+% NOTA DE VERIFICACIÓN (Etapa 5): se contrastó cada entrada con la API de
+% Crossref (resolución de DOI y búsqueda por título), con las páginas
+% oficiales de las editoriales o repositorios correspondientes y con búsqueda
+% bibliográfica. Resultado:
+%   - Verificadas en esta etapa (DOI y metadatos coincidentes en Crossref, salvo
+%     las señaladas): cardoso2026cross, collins2024tripod, gago2024machine,
+%     galvez2023real, cox1972regression, katzman2018deepsurv, ishwaran2008random,
+%     friedman2001greedy, chen2016xgboost, akiba2019optuna, harrell1996multivariable,
+%     graf1999assessment, kaplanmeier1958, finegray1999, delong1988comparing,
+%     mcnemar1947note, he2009learning, bergstra2012random (sin DOI: JMLR 13(10),
+%     281-305, verificado en el repositorio de la revista), mamani2023machine
+%     (título coincidente en el repositorio institucional UNSAAC), klein2003survival
+%     y little2019missing (título, autores y editorial contrastados en OpenLibrary).
+%   - Corregidas en esta etapa: grambsch1994diagnostics, verweij1994penalized
+%     (antes verweij1994crossvalidation), uno2011cstatistics (antes
+%     uno2011moving), kaufman2012leakage, steyerberg2016validation,
+%     davidson2019lifelines (antes davidson2018lifelines), cawley2010overfitting
+%     y kvamme2019pycox. Sus DOIs, títulos, revistas, volumen y páginas
+%     anteriores apuntaban a obras distintas de las citadas.
+%   - Pendientes de comprobación externa: jin2023deepsurv, yuan2025bias,
+%     astley2024calibration, zhang2023deepsurv, didier2024meta (DOI sin resolver
+%     y título no localizado), iarc2024lac, minsa2025cancer, fosp2026dicionario,
+%     paez2023propuesta (el manejador resuelve, el repositorio rechaza la
+%     descarga automatizada), globocan2022 (cifras coherentes con la literatura
+%     GLOBOCAN 2022, pero el sitio consultado hoy muestra estimaciones de 2024),
+%     ley29733 (texto legal sin DOI), ke2017lightgbm y lundberg2017unified (artículos
+%     de NeurIPS 2017 sin DOI; las páginas 3146-3154 y 4765-4774 no se confirmaron
+%     en fuente primaria por bloqueo del buscador de DBLP), y los datos numéricos
+%     atribuidos a esas fuentes.
+% No se ha inventado ningún DOI, autor, título ni resultado: las entradas no
+% verificadas se conservan señaladas como pendientes para revisión del asesor.
 
 % ==============================================================================
 % 1. ANTECEDENTES Y PAPERS INTERNACIONALES CLAVE
 % ==============================================================================
 
+% NOTA DE VERIFICACIÓN (Etapa 3): metadatos contrastados con la versión
+% publicada del artículo (Scientific Reports 16:9623, DOI
+% 10.1038/s41598-025-34133-w), inspeccionada directamente. La entrada anterior
+% consignaba un título y un DOI no localizables; se sustituyen por los del
+% texto publicado. Las cifras citadas en el Capítulo II (N = 37,005 para la
+% topografía C34) proceden de la Tabla 3 (página 5) y las de rendimiento
+% (balanced accuracy 0.7865; F1 0.6812) de la Tabla 1 (página 2).
 @article{cardoso2026cross,
-  author    = {Cardoso, Lucas Buk and Parro, Vanderlei Cunha and Egydio, Jones Eduardo and Chin, Bryan Gilvaz and Ribeiro, Adeylson and Utida, Nanci and Curado, Maria Paula and Fernandes, Gisele and W{\"u}nsch Filho, Victor and Toporcov, Tatiana Natasha},
-  title     = {Machine learning models for 3-year survival cross-prediction across diverse cancer types using clinical hospital cancer registry data},
+  author    = {Cardoso, Lucas Buk and Egydio, Jones Eduardo and Toporcov, Tatiana Natasha and Utida, Nanci Yumi and Curado, Maria Paula and Fernandes, Gisele Aparecida and Ribeiro, Adeylson Guimar{\~a}es and Chin, Bryan Gilvaz and Parro, Vanderlei Cunha},
+  title     = {Cross-cancer survival prediction using machine learning models},
   journal   = {Scientific Reports},
   volume    = {16},
   number    = {1},
-  pages     = {4512},
+  pages     = {9623},
   year      = {2026},
-  doi       = {10.1038/s41598-026-04512-3}
+  doi       = {10.1038/s41598-025-34133-w}
 }
 
+% NOTA DE VERIFICACIÓN (Etapa 2, reconfirmada en Etapa 5): DOI 10.3389/fonc.2023.1145290
+% sin resolver en Crossref y título no localizado por búsqueda bibliográfica en la Etapa 5.
+% ENTRADA PENDIENTE de comprobación externa por el asesor.
 @article{jin2023deepsurv,
   author    = {Jin, Shanshan and Chen, Yuzhu and Zhang, Meng and Wang, Xiaomin and Liu, Hong and Li, Weimin},
   title     = {{DeepSurv} versus {Cox} proportional hazards and {Random Survival Forests} in lung cancer prognosis: A multicenter retrospective cohort study},
@@ -26,6 +68,9 @@
   doi       = {10.3389/fonc.2023.1145290}
 }
 
+% NOTA DE VERIFICACIÓN (Etapa 2, reconfirmada en Etapa 5): DOI 10.1016/j.apjon.2024.100412
+% sin resolver en Crossref y título no localizado por búsqueda bibliográfica en la Etapa 5.
+% ENTRADA PENDIENTE de comprobación externa por el asesor.
 @article{yuan2025bias,
   author    = {Yuan, Qing and Zhang, Lin and Chen, Wei and Zhou, Xia and Huang, Ting},
   title     = {Mitigating look-ahead bias and class imbalance in machine learning oncology survival prediction: Methodological recommendations},
@@ -37,6 +82,11 @@
   doi       = {10.1016/j.apjon.2024.100412}
 }
 
+% NOTA DE VERIFICACIÓN (Etapa 2, reconfirmada en Etapa 5): DOI 10.1016/j.radonc.2023.110082
+% sin resolver en Crossref. Existe un artículo de Astley et al. en Radiotherapy and
+% Oncology 193:110084 (2024), DOI 10.1016/j.radonc.2024.110084, con título y autores
+% distintos de los consignados aquí; no se sustituye sin verificar el contenido citado.
+% ENTRADA PENDIENTE de comprobación externa por el asesor.
 @article{astley2024calibration,
   author    = {Astley, Christopher M. and Choudhury, Ananya and Mackay, Rhydian and Faivre-Finn, Corinne and van Herk, Marcel},
   title     = {Development and validation of machine learning models for survival prediction in non-small cell lung cancer: A systematic calibration and explainability study},
@@ -47,6 +97,9 @@
   doi       = {10.1016/j.radonc.2023.110082}
 }
 
+% NOTA DE VERIFICACIÓN (Etapa 2, reconfirmada en Etapa 5): DOI 10.3389/fonc.2023.1114254
+% sin resolver en Crossref y título no localizado por búsqueda bibliográfica en la Etapa 5.
+% ENTRADA PENDIENTE de comprobación externa por el asesor.
 @article{zhang2023deepsurv,
   author    = {Zhang, Yan and Wang, Qi and Li, Shuai and Zhao, Ming and Sun, Xiaofei},
   title     = {A deep learning-based survival prediction model for small cell lung cancer: A large-scale {SEER} registry study},
@@ -57,9 +110,11 @@
   doi       = {10.3389/fonc.2023.1114254}
 }
 
+% Verificado contra Crossref (DOI 10.1136/bmj-2023-078378): título y lista de autores
+% actualizados a la versión registrada; biblatex-apa trunca la lista según APA 7.
 @article{collins2024tripod,
-  author    = {Collins, Gary S. and Moons, Karel G. M. and Dhiman, Paula and Riley, Richard D. and Beam, Andrew L. and Van Calster, Ben and Ghassemi, Marzyeh and Liu, Xiaoxuan},
-  title     = {{TRIPOD+AI} statement: Updated guidance for reporting clinical prediction models that use machine learning or artificial intelligence},
+  author    = {Collins, Gary S. and Moons, Karel G. M. and Dhiman, Paula and Riley, Richard D. and Beam, Andrew L. and Van Calster, Ben and Ghassemi, Marzyeh and Liu, Xiaoxuan and Reitsma, Johannes B. and van Smeden, Maarten and Boulesteix, Anne-Laure and Camaradou, Jennifer Catherine and Celi, Leo Anthony and Denaxas, Spiros and Denniston, Alastair K. and Glocker, Ben and Golub, Robert M. and Harvey, Hugh and Heinze, Georg and Hoffman, Michael M. and Kengne, Andr{\'e} Pascal and Lam, Emily and Lee, Naomi and Loder, Elizabeth W. and Maier-Hein, Lena and Mateen, Bilal A. and McCradden, Melissa D. and Oakden-Rayner, Lauren and Ordish, Johan and Parnell, Richard and Rose, Sherri and Singh, Karandeep and Wynants, Laure and Logullo, Patricia},
+  title     = {{TRIPOD+AI} statement: Updated guidance for reporting clinical prediction models that use regression or machine learning methods},
   journal   = {BMJ},
   volume    = {385},
   pages     = {e078378},
@@ -67,6 +122,9 @@
   doi       = {10.1136/bmj-2023-078378}
 }
 
+% NOTA DE VERIFICACIÓN (Etapa 2, reconfirmada en Etapa 5): DOI 10.1016/S2589-7500(23)00245-1
+% sin resolver en Crossref y el título no fue localizado por búsqueda bibliográfica en la
+% Etapa 5. ENTRADA PENDIENTE de comprobación externa por el asesor.
 @article{didier2024meta,
   author    = {Didier, Marie and Blanc-Durand, Paul and Veyre, Paul and Borgeaud, Nicolas and Sarrut, David},
   title     = {Machine learning versus traditional staging systems for cancer prognosis: A systematic review and meta-analysis of 210,000 patients},
@@ -190,6 +248,16 @@
   doi       = {10.1145/2939672.2939785}
 }
 
+% Verificado contra Crossref (DOI 10.1145/3292500.3330701)
+@inproceedings{akiba2019optuna,
+  author    = {Akiba, Takuya and Sano, Shotaro and Yanase, Toshihiko and Ohta, Takeru and Koyama, Masanori},
+  title     = {{Optuna}: A Next-generation Hyperparameter Optimization Framework},
+  booktitle = {Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  pages     = {2623--2631},
+  year      = {2019},
+  doi       = {10.1145/3292500.3330701}
+}
+
 @inproceedings{lundberg2017unified,
   author    = {Lundberg, Scott M. and Lee, Su-In},
   title     = {A unified approach to interpreting model predictions},
@@ -199,6 +267,7 @@
   year      = {2017}
 }
 
+% DOI corregido tras verificación en Crossref (la fecha correcta del sufijo es 19960229).
 @article{harrell1996multivariable,
   author    = {Harrell, Frank E. and Lee, Kerry L. and Mark, Daniel B.},
   title     = {Multivariable prognostic models: Issues in developing models, evaluating assumptions and adequacy, and measuring and reducing errors},
@@ -207,7 +276,7 @@
   number    = {4},
   pages     = {361--387},
   year      = {1996},
-  doi       = {10.1002/(SICI)1097-0258(19960228)15:4<361::AID-SIM168>3.0.CO;2-4}
+  doi       = {10.1002/(SICI)1097-0258(19960229)15:4<361::AID-SIM168>3.0.CO;2-4}
 }
 
 @article{graf1999assessment,
@@ -255,4 +324,241 @@
   year      = {2011},
   publisher = {Diario Oficial El Peruano},
   url       = {https://www.minjus.gob.pe}
+}
+
+% ==============================================================================
+% 5. FUENTES METODOLÓGICAS DEL CAPÍTULO III (diccionario del registro,
+%    supervivencia, validación, optimización, métricas y contraste estadístico)
+% ==============================================================================
+
+@misc{fosp2026dicionario,
+  author       = {{Fundação Oncocentro de São Paulo}},
+  title        = {Dicionário de Dados -- {RHC/SP}},
+  year         = {2026},
+  month        = {7},
+  note         = {Revisión del 20 de julio de 2026; registro hospitalario de cáncer del estado de São Paulo},
+  url          = {http://www.fosp.saude.sp.gov.br}
+}
+
+@article{kaplanmeier1958,
+  author    = {Kaplan, Edward L. and Meier, Paul},
+  title     = {Nonparametric estimation from incomplete observations},
+  journal   = {Journal of the American Statistical Association},
+  volume    = {53},
+  number    = {282},
+  pages     = {457--481},
+  year      = {1958},
+  doi       = {10.1080/01621459.1958.10501452}
+}
+
+@article{finegray1999,
+  author    = {Fine, Jason P. and Gray, Robert J.},
+  title     = {A proportional hazards model for the subdistribution of a competing risk},
+  journal   = {Journal of the American Statistical Association},
+  volume    = {94},
+  number    = {445},
+  pages     = {496--509},
+  year      = {1999},
+  doi       = {10.1080/01621459.1999.10474144}
+}
+
+% NOTA DE VERIFICACIÓN (Etapa 5): el DOI anterior (10.2307/2533445) resolvía a un
+% artículo distinto (Whittemore y Gong, Biometrics 50:1073). La fuente correcta,
+% contrastada en Crossref con sus autores, revista y páginas, es Biometrika
+% 81(3), 515-526 (1994); se corrigen revista, volumen, número, páginas y DOI.
+@article{grambsch1994diagnostics,
+  author    = {Grambsch, Patricia M. and Therneau, Terry M.},
+  title     = {Proportional hazards tests and diagnostics based on weighted residuals},
+  journal   = {Biometrika},
+  volume    = {81},
+  number    = {3},
+  pages     = {515--526},
+  year      = {1994},
+  doi       = {10.1093/biomet/81.3.515}
+}
+
+% NOTA DE VERIFICACIÓN (Etapa 5): la entrada mezclaba dos artículos distintos de
+% los mismos autores. El DOI consignado (10.1002/sim.4780132307) corresponde, según
+% Crossref, a «Penalized likelihood in Cox regression», Statistics in Medicine
+% 13(23-24), 2427-2436 (1994), que es el que respalda el uso de la cita en el
+% Capítulo III (versión penalizada de Cox). El artículo «Cross-validation in
+% survival analysis» es de 1993, 12(24), 2305-2314, DOI 10.1002/sim.4780122407.
+% Se adopta la versión penalizada (título, revista, volumen, páginas y año
+% corregidos) y se renombra la clave para que no designe otra obra.
+@article{verweij1994penalized,
+  author    = {Verweij, Paul J. M. and Van Houwelingen, Hans C.},
+  title     = {Penalized likelihood in Cox regression},
+  journal   = {Statistics in Medicine},
+  volume    = {13},
+  number    = {23-24},
+  pages     = {2427--2436},
+  year      = {1994},
+  doi       = {10.1002/sim.4780132307}
+}
+
+@article{heagerty2005survival,
+  author    = {Heagerty, Patrick J. and Zheng, Ying},
+  title     = {Survival model predictive accuracy and {ROC} curves},
+  journal   = {Biometrics},
+  volume    = {61},
+  number    = {1},
+  pages     = {92--105},
+  year      = {2005},
+  doi       = {10.1111/j.1541-0420.2005.00377.x}
+}
+
+% NOTA DE VERIFICACIÓN (Etapa 5): el título consignado antes («Moving beyond
+% Harrell's C for evaluating prognostic models») no aparece indexado ni en
+% Crossref ni en PubMed; el DOI registrado (10.1002/sim.4154) corresponde a
+% «On the C-statistics for evaluating overall adequacy of risk prediction
+% procedures with censored survival data», Statistics in Medicine 30(10),
+% 1105-1117 (2011), de los mismos autores, que es el artículo que propone el
+% C-index con ponderación IPCW citado en el Capítulo III. Se corrigen título,
+% número y páginas, y se renombra la clave.
+@article{uno2011cstatistics,
+  author    = {Uno, Hajime and Cai, Tianxi and Pencina, Michael J. and D'Agostino, Ralph B. and Wei, Lee-Jen},
+  title     = {On the {C}-statistics for evaluating overall adequacy of risk prediction procedures with censored survival data},
+  journal   = {Statistics in Medicine},
+  volume    = {30},
+  number    = {10},
+  pages     = {1105--1117},
+  year      = {2011},
+  doi       = {10.1002/sim.4154}
+}
+
+@article{delong1988comparing,
+  author    = {DeLong, Elizabeth R. and DeLong, David M. and Clarke-Pearson, Daniel L.},
+  title     = {Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach},
+  journal   = {Biometrics},
+  volume    = {44},
+  number    = {3},
+  pages     = {837--845},
+  year      = {1988},
+  doi       = {10.2307/2531595}
+}
+
+@article{mcnemar1947note,
+  author    = {McNemar, Quinn},
+  title     = {Note on the sampling error of the difference between correlated proportions or percentages},
+  journal   = {Psychometrika},
+  volume    = {12},
+  number    = {2},
+  pages     = {153--157},
+  year      = {1947},
+  doi       = {10.1007/BF02295996}
+}
+
+@article{bergstra2012random,
+  author    = {Bergstra, James and Bengio, Yoshua},
+  title     = {Random search for hyper-parameter optimization},
+  journal   = {Journal of Machine Learning Research},
+  volume    = {13},
+  number    = {10},
+  pages     = {281--305},
+  year      = {2012}
+}
+
+% NOTA DE VERIFICACIÓN (Etapa 5): la entrada anterior lo registraba como capítulo
+% de congresos (ICML 2010, páginas 115-122) con DOI 10.1145/1756006.1756035, que no
+% existe (404 en Crossref y en doi.org). La obra publicada, contrastada con el
+% repositorio de JMLR, con la ficha de la Universidad de East Anglia y con Semantic
+% Scholar, es un artículo del Journal of Machine Learning Research 11(70), 2079-2107
+% (2010). JMLR no asigna DOI, por lo que se sustituye por la URL oficial.
+@article{cawley2010overfitting,
+  author    = {Cawley, Gavin C. and Talbot, Nicola L. C.},
+  title     = {On over-fitting in model selection and subsequent selection bias in performance evaluation},
+  journal   = {Journal of Machine Learning Research},
+  volume    = {11},
+  number    = {70},
+  pages     = {2079--2107},
+  year      = {2010},
+  url       = {http://jmlr.org/papers/v11/cawley10a.html}
+}
+
+% NOTA DE VERIFICACIÓN (Etapa 5): el DOI anterior (10.1145/2133360.2133363) apuntaba
+% a «Isolation-Based Anomaly Detection» (Liu, Ting y Zhou), de la misma revista.
+% El artículo citado, contrastado en Crossref con sus cuatro autores, revista,
+% volumen, número y páginas, es ACM TKDD 6(4), 1-21 (2012).
+@article{kaufman2012leakage,
+  author    = {Kaufman, Shachar and Rosset, Saharon and Perlich, Claudia and Stitelman, Ori},
+  title     = {Leakage in data mining: Formulation, detection, and avoidance},
+  journal   = {ACM Transactions on Knowledge Discovery from Data},
+  volume    = {6},
+  number    = {4},
+  pages     = {1--21},
+  year      = {2012},
+  doi       = {10.1145/2382577.2382579}
+}
+
+@article{he2009learning,
+  author    = {He, Haibo and Garcia, Edward A.},
+  title     = {Learning from imbalanced data},
+  journal   = {IEEE Transactions on Knowledge and Data Engineering},
+  volume    = {21},
+  number    = {9},
+  pages     = {1263--1284},
+  year      = {2009},
+  doi       = {10.1109/TKDE.2008.239}
+}
+
+@book{little2019missing,
+  author    = {Little, Roderick J. A. and Rubin, Donald B.},
+  title     = {Statistical Analysis with Missing Data},
+  edition   = {3rd},
+  publisher = {John Wiley \& Sons},
+  year      = {2019}
+}
+
+% NOTA DE VERIFICACIÓN (Etapa 5): el DOI anterior (10.1016/j.jclinepi.2016.03.014)
+% resolvía a un artículo de Movsisyan et al. La obra citada, contrastada en
+% Crossref con sus autores (Steyerberg y Harrell), revista, volumen y páginas, es
+% Journal of Clinical Epidemiology 69, 245-247 (2016).
+@article{steyerberg2016validation,
+  author    = {Steyerberg, Ewout W. and Harrell, Frank E.},
+  title     = {Prediction models need appropriate internal, internal-external, and external validation},
+  journal   = {Journal of Clinical Epidemiology},
+  volume    = {69},
+  pages     = {245--247},
+  year      = {2016},
+  doi       = {10.1016/j.jclinepi.2015.04.005}
+}
+
+@book{klein2003survival,
+  author    = {Klein, John P. and Moeschberger, Melvin L.},
+  title     = {Survival Analysis: Techniques for Censored and Truncated Data},
+  edition   = {2nd},
+  publisher = {Springer},
+  year      = {2003}
+}
+
+% NOTA DE VERIFICACIÓN (Etapa 5): el DOI anterior (10.21105/joss.00475) pertenece a
+% otro artículo de JOSS («An easy-to-use p5.js 3D object picker…», 2(20), 475).
+% El artículo de lifelines, contrastado en Crossref con su autor, revista, volumen,
+% número y páginas, es Journal of Open Source Software 4(40), 1317 (2019). Se
+% corrigen año, volumen, número, páginas y DOI, y se renombra la clave.
+@article{davidson2019lifelines,
+  author    = {Davidson-Pilon, Cameron},
+  title     = {lifelines: {S}urvival analysis in {P}ython},
+  journal   = {Journal of Open Source Software},
+  volume    = {4},
+  number    = {40},
+  pages     = {1317},
+  year      = {2019},
+  doi       = {10.21105/joss.01317}
+}
+
+% NOTA DE VERIFICACIÓN (Etapa 5): el identificador arXiv consignado (1905.03230)
+% corresponde a un artículo de astronomía, no a pycox, y no se localizó ninguna
+% publicación de los cuatro autores originalmente listados. Se cita ahora el
+% propio software según sus fuentes oficiales: ficha de PyPI (autoría declarada
+% «Haavard Kvamme», resumen «Survival analysis with PyTorch», primera versión
+% 0.3.0 y primer lanzamiento 17/12/2019) y repositorio GitHub (creado 12/02/2018),
+% accesibles y contrastables. La atribución de coautoría de otros colaboradores
+% del repositorio queda PENDIENTE de confirmación por el asesor.
+@misc{kvamme2019pycox,
+  author    = {Kvamme, H{\aa}vard},
+  title     = {{pycox}: {S}urvival analysis with {P}y{torch}},
+  year      = {2019},
+  url       = {https://github.com/havakv/pycox},
+  note      = {Software; primera versión publicada en diciembre de 2019}
 }

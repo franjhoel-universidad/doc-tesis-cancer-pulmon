@@ -1,0 +1,337 @@
+% tesis/chapters/03_metodologia.tex
+% Capítulo III: Diseño Metodológico y Experimental
+% Define cohorte, desenlace, predictores, pipeline, modelos, optimización,
+% validación, métricas, contraste estadístico, interpretabilidad, ética y
+% reproducibilidad. No presenta resultados experimentales.
+
+\chapter{DISEÑO METODOLÓGICO Y EXPERIMENTAL}
+
+Este capítulo define el procedimiento mediante el cual se construye la cohorte, se formaliza el desenlace de supervivencia, se auditan los predictores, se entrenan y optimizan los modelos candidatos y se evalúa su rendimiento en un conjunto de datos independiente. Las decisiones aquí descritas se fijan \textbf{antes} de examinar el conjunto de prueba, conforme a las directrices \textsc{tripod+ai} \parencite{collins2024tripod}.
+
+La definición de los campos del registro se apoya en el \textit{Dicionário de Dados RHC/SP--FOSP} (revisión del 20 de julio de 2026) \parencite{fosp2026dicionario}, que documenta los dominios de cada variable; las decisiones sobre desenlace, censura y métricas se apoyan en las fuentes metodológicas citadas en cada apartado. El capítulo no contiene métricas obtenidas, ni tamaños muestrales propios, ni afirmaciones sobre el efecto de la optimización: todo ello depende de la obtención de los microdatos y de la ejecución del pipeline descrito.
+
+\section{Tipo de Investigación, Enfoque y Alcance}
+\label{sec:tipo}
+
+La investigación es de tipo \textbf{cuantitativa}: emplea mediciones numéricas, modelos estadísticos y métricas de rendimiento computacional sobre datos registrados. Su carácter es \textbf{retrospectiva}, porque utiliza información clínica ya recogida en el registro hospitalario, sin intervención sobre los pacientes; \textbf{longitudinal}, porque el desenlace se define por el seguimiento de cada paciente en el tiempo; \textbf{comparativa}, porque contrasta configuraciones de referencia frente a configuraciones optimizadas, y formulaciones de desenlace distintas (clasificación binaria frente a supervivencia), siempre sobre los mismos registros; y \textbf{computacional}, porque el objeto de comparación es el comportamiento de algoritmos de aprendizaje automático ejecutados bajo un protocolo controlado.
+
+El \textbf{enfoque} es cuantitativo-empírico, orientado a la predicción. No se persigue estimar el efecto causal de ninguna variable clínica sobre la supervivencia, sino cuantificar la capacidad de los modelos para anticipar el tiempo hasta el evento y la probabilidad de sobrevivir a un horizonte definido. En consecuencia, el \textbf{alcance} es \textbf{predictivo} y su unidad de reporte es el paciente individual, no la población agregada.
+
+\section{Diseño del Estudio}
+\label{sec:diseno}
+
+El diseño es un \textbf{estudio retrospectivo de cohortes con desarrollo y evaluación interna de modelos predictivos}. La manipulación experimental se aplica al procedimiento de modelado (espacio de búsqueda, estrategia de búsqueda y configuración final), nunca a los pacientes; en ese sentido, los «experimentos» son ejecuciones computacionales controladas sobre una misma partición congelada de los datos.
+
+El diseño combina cuatro operaciones:
+\begin{enumerate}
+    \item \textbf{Replicación}: se implementan las configuraciones de referencia documentadas, incluida la línea base de la literatura, dentro del mismo marco de evaluación de esta investigación, para establecer una línea de comparación verificable.
+    \item \textbf{Optimización}: se ajustan los hiperparámetros de cada modelo candidato mediante una búsqueda acotada, realizada exclusivamente sobre las particiones de entrenamiento y validación.
+    \item \textbf{Evaluación}: las configuraciones congeladas se evalúan una sola vez sobre un conjunto de prueba que no participó en ninguna decisión previa.
+    \item \textbf{Contraste}: las diferencias de rendimiento se estiman de forma emparejada, sobre predicciones del mismo conjunto de registros, con medidas de incertidumbre.
+\end{enumerate}
+
+Según la clasificación de \textsc{tripod+ai} \parencite{collins2024tripod}, el estudio corresponde al desarrollo de un modelo predictivo con división de la muestra: de tipo 2b cuando la división respeta el orden temporal del registro y de tipo 2a cuando, por falta de cobertura temporal suficiente, se recurre a una división aleatoria estratificada (sección~\ref{sec:validacion}). La elección entre ambas se registra al ejecutar la extracción.
+
+\section{Población, Muestra y Unidad de Análisis}
+\label{sec:poblacion}
+
+La \textbf{población fuente} la constituyen los registros del Registro Hospitalario de Cáncer del estado de São Paulo (RHC/SP), administrado por la Fundación Oncocentro de São Paulo (FOSP) \parencite{fosp2026dicionario}. La única descripción documental disponible sobre la cobertura del registro indica que abarca casos notificados entre enero de 2000 y diciembre de 2023, con un total de 1\,178\,688 registros provenientes de 79 instituciones públicas y privadas; esta cifra procede de la fuente documental consultada —recogida en la línea base descrita en la sección~\ref{sec:antecedentes} del Capítulo~II— y se verifica contra el archivo que se descargue antes de utilizarse.
+
+La \textbf{unidad de análisis} es el \textbf{registro de neoplasia primaria de un paciente}. No se asume que cada fila del archivo corresponde a un paciente único: antes de fijar la regla se comprueba la existencia de un identificador de paciente en el extracto y la frecuencia de diagnósticos repetidos. La regla pre-registrada es conservar, por paciente, el diagnóstico primario C34 más antiguo dentro de la ventana de extracción; si el archivo no permite identificar pacientes, se documenta dicha limitación y el análisis se declara basado en registros, con las consecuencias que ello tiene para la estimación de la varianza.
+
+Las muestras de trabajo se forman por aplicación secuencial de criterios (Tabla~\ref{tab:cohorte_conjuntos}). Ningún tamaño se declara antes de ejecutar la extracción.
+
+\input{tables/cohorte_conjuntos.tex}
+
+\subsection{Auditoría del tamaño de la cohorte: \texorpdfstring{37\,005}{37005} frente a \texorpdfstring{38\,831}{38831}}
+\label{sec:auditoria_cohorte}
+
+La revisión de la documentación disponible permite precisar el origen de los dos tamaños de cohorte que circularon en versiones previas de este documento:
+
+\begin{itemize}
+    \item \textbf{37\,005 registros.} Es el tamaño de la cohorte de cáncer de pulmón (topografía C34) \emph{ya filtrada} que reporta la línea base directa en su tabla de composición de la cohorte (sección~\ref{sec:antecedentes} del Capítulo~II): 32\,025 casos en la clase «sin supervivencia a tres años» y 4\,980 en la clase «con supervivencia», distribuidos en 27\,753 registros de entrenamiento y 9\,252 de prueba. El dato está publicado y es verificable, pero corresponde al resultado de la selección aplicada por esos autores, no al contenido bruto del registro.
+    \item \textbf{38\,831 registros.} Apareció en una versión anterior de este documento como «cohorte disponible», acompañado de porcentajes de estadio, sin fuente, sin cita al diccionario o al artículo y sin script de extracción que permita reproducirlo. La diferencia frente a 37\,005 es de 1\,826 registros, atribuible a criterios de selección distintos, pero no existe documentación que lo confirme; por ello \textbf{no se conserva como tamaño de cohorte}.
+\end{itemize}
+
+En consecuencia, el tamaño de la cohorte de esta investigación es un \textbf{resultado del procedimiento}, no una cifra de partida. Al ejecutarse la extracción se producirá una tabla de conciliación que explique, criterio a criterio, la diferencia entre los 37\,005 registros publicados y los registros del conjunto $S_1$ obtenido aquí. Asimismo, la distribución de clases publicada y la regla de la línea base de excluir a los pacientes con seguimiento inferior a tres años se \textbf{reconstruyen} a partir del microdato: no se adoptan como dato propio ni se citan como descripción de nuestra cohorte.
+
+\section{Fuente de Datos y Periodo Disponible}
+\label{sec:fuente}
+
+La fuente prevista es la descarga de microdatos del RHC/SP publicada por la FOSP, acompañada de su diccionario de datos \parencite{fosp2026dicionario}. El diccionario identifica, entre otros, los campos \texttt{DTDIAG} (fecha del diagnóstico), \texttt{DTULTINFO} (fecha de la última información sobre el paciente), \texttt{ULTINFO} (estado vital en la última información), \texttt{IDADE}, \texttt{SEXO}, \texttt{TOPO}, \texttt{MORFO}, \texttt{EC}, \texttt{BASEDIAG}, los campos de tratamiento (\texttt{CIRURGIA}, \texttt{QUIMIO}, entre otros) y los campos de recidiva (\texttt{DTRECIDIVA} y derivados).
+
+La \textbf{ventana de extracción} comprende los diagnósticos efectuados entre el 1 de enero de 2000 y el 31 de diciembre de 2019, conforme a la delimitación del Capítulo~I y a la justificación documentada de la línea base (sección~\ref{sec:antecedentes} del Capítulo~II): la emergencia sanitaria por COVID-19 alteró la operación de los servicios oncológicos durante 2020--2022, y los registros hospitalarios presentan una latencia administrativa de dos a tres años para consolidar las defunciones con los registros civiles.
+
+El periodo \textbf{efectivamente cubierto por el archivo que se descargue} se comprueba empíricamente antes de modelar, a partir de los mínimos y máximos de \texttt{DTDIAG}, \texttt{ANODIAG} y \texttt{DTULTINFO}, y se reporta como parte de la descripción de los datos. No se asume ningún periodo superior al documentado: en particular, no se declara cobertura hasta 2025 ni años posteriores a los verificados. La fecha de corte del extracto (última \texttt{DTULTINFO} observada) se registra, porque define la censura administrativa del estudio.
+
+Dado que la cobertura documentada llega hasta diciembre de 2023, un horizonte de seguimiento de tres años sería ascensible, en el peor de los casos, para diagnósticos hasta 2020; aun así, el corte en 2019 se mantiene por las razones expuestas y porque la completitud del cierre de seguimiento se verifica con la distribución de \texttt{DTULTINFO} por año de diagnóstico.
+
+\section{Criterios de Inclusión y Exclusión}
+\label{sec:criterios}
+
+Los criterios se aplican en orden y se documenta el número de registros retirados en cada paso (sección~\ref{sec:poblacion}).
+
+\textbf{Criterios de inclusión:}
+\begin{enumerate}
+    \item Topografía CID-O \textbf{C34} (\textit{neoplasia maligna de bronquios y de pulmón}) en \texttt{TOPO} o \texttt{TOPOGRUP}, es decir, tumores primarios pulmonares.
+    \item Fecha de diagnóstico (\texttt{DTDIAG}) dentro de la ventana 2000--2019.
+    \item Residencia en el estado de São Paulo (\texttt{UFRESID}), para homogeneizar el contexto asistencial y de notificación.
+    \item Edad (\texttt{IDADE}) igual o superior a 20 años, límite inferior empleado por la línea base.
+    \item Confirmación microscópica del diagnóstico (\texttt{BASEDIAG} = 3), que garantiza precisión histológica.
+    \item Fecha de última información (\texttt{DTULTINFO}) válida y no anterior a \texttt{DTDIAG}.
+    \item Estado en la última información (\texttt{ULTINFO}) comprendido en su dominio documentado (vivo con cáncer, vivo sin otra especificación, óbito por cáncer u óbito por otras causas), de modo que el desenlace sea construible.
+\end{enumerate}
+
+\textbf{Criterios de exclusión:}
+\begin{enumerate}
+    \item Admisión marcada con error (\texttt{ERRO} = 1), registro no válido para análisis.
+    \item Segundos tumores primarios del mismo paciente, según la regla de unicidad de la sección~\ref{sec:poblacion}.
+    \item Fechas imposibles o incoherentes (año de diagnóstico fuera de rango, \texttt{DTULTINFO} anterior a \texttt{DTDIAG}).
+    \item Campos identificativos personales, que no se solicitan ni se incorporan al extracto de trabajo (sección~\ref{sec:etica}).
+\end{enumerate}
+
+Los criterios 1, 3, 4 y 5 reproducen los publicados por la línea base descrita en la sección~\ref{sec:antecedentes} del Capítulo~II, lo que permite conciliar cohortes. Una diferencia respecto de esa fuente es deliberada: los casos con estadio clínico no informado (\texttt{EC} = 0, X o Y) \textbf{no} se excluyen del análisis principal, sino que se conservan como una categoría explícita «no informada», y se excluyen únicamente en un análisis de sensibilidad, para no retirar información por una variable con calidad de registro desigual entre periodos.
+
+\section{Definición Operacional del Desenlace}
+\label{sec:desenlace}
+
+\subsection{Origen temporal, tiempo y estado}
+
+El desenlace se define con tres elementos documentados en el diccionario del registro \parencite{fosp2026dicionario}:
+
+\begin{itemize}
+    \item \textbf{Origen temporal:} la fecha del diagnóstico, \texttt{DTDIAG}. Todas las predicciones se emiten en ese momento.
+    \item \textbf{Tiempo hasta el evento o último seguimiento:} $\Delta t = \texttt{DTULTINFO} - \texttt{DTDIAG}$, expresado en días. Si el paciente fallece, $\Delta t$ es el tiempo hasta la muerte; si sobrevive, es el tiempo de seguimiento acumulado hasta el último contacto registrado.
+    \item \textbf{Indicador del evento:} $\delta = \mathbb{I}(\texttt{ULTINFO} \in \{3, 4\})$, es decir, $\delta = 1$ cuando el diccionario registra óbito por cáncer (3) u óbito por otras causas (4), y $\delta = 0$ cuando registra vivo con cáncer (1) o vivo sin otra especificación (2). Únicamente \texttt{ULTINFO} y \texttt{DTULTINFO} determinan el evento: \textbf{ninguna otra variable del registro se utiliza para definir la muerte}, y el último contacto no se confunde con el fallecimiento.
+\end{itemize}
+
+\subsection{Tipo de desenlace y censura}
+
+El \textbf{desenlace primario} es la \textbf{supervivencia global}, entendida como el tiempo desde el diagnóstico hasta la muerte por cualquier causa, con \textbf{censura a la derecha} en los pacientes vivos al último contacto. Formalmente se observa el par $(T, \delta)$ con $T = \min(T^*, C)$, donde $T^*$ es el tiempo real hasta la muerte y $C$ el tiempo de censura (sección~\ref{sec:fuga} del Capítulo~II).
+
+El diccionario distingue entre óbito por cáncer (código 3) y óbito por otras causas (4); sin embargo, la calidad de la atribución de la causa de la muerte en un registro hospitalario no está documentada y la propia codificación admite la opción «sin otra especificación». Por ello:
+
+\begin{itemize}
+    \item \textbf{No} se denomina al desenlace principal «mortalidad específica por cáncer» ni «supervivencia cáncer-específica».
+    \item Un análisis de riesgos competitivos \parencite{finegray1999} (muerte por cáncer frente a muerte por otras causas) se reserva como análisis \textbf{secundario exploratorio}, condicionado a verificar previamente la completitud de la atribución causal en el extracto; si esa verificación falla, el análisis no se reporta.
+\end{itemize}
+
+\subsection{Horizonte de predicción y seguimientos incompletos}
+
+El horizonte principal de seguimiento es de \textbf{tres años (1\,095 días)} desde el diagnóstico, coherente con la delimitación del Capítulo~I; los horizontes de 12 y 36 meses son los que se usan en las métricas de evaluación (sección~\ref{sec:metricas}).
+
+Las reglas de tratamiento del seguimiento incompleto son:
+\begin{enumerate}
+    \item Los pacientes vivos al último contacto se \textbf{censuran} en $\Delta t$ y se \textbf{conservan} en el análisis de supervivencia: su información parcial es legítima y su descarte introduciría un sesgo de selección \parencite{kaplanmeier1958}.
+    \item Los pacientes con pérdida de seguimiento (\texttt{PERDASEG} = 1) se marcan como tales y se evalúan en un análisis de sensibilidad; la pérdida de seguimiento no se interpreta como supervivencia ni como muerte.
+    \item Las muertes registradas el mismo día del diagnóstico ($\Delta t = 0$) se conservan como eventos, con $\Delta t = 0{,}5$ días, regla fijada previamente para evitar tiempos nulos; los empates se tratan según la implementación empleada (promedio de pares comparables).
+    \item La censura administrativa se establece en la fecha de corte del extracto; ningún paciente se sigue más allá de esa fecha.
+    \item Antes de modelar se reportan: la distribución de $\Delta t$, la proporción de eventos y de censuras, y la mediana de seguimiento estimada por el método inverso de Kaplan-Meier \parencite{kaplanmeier1958}. Si la proporción de censura o el número de eventos resultan insuficientes, se ajusta el alcance del análisis y se documenta.
+\end{enumerate}
+
+\subsection{Formulación binaria secundaria}
+
+Para poder contrastar con la línea base, se define una tarea secundaria de \textbf{clasificación binaria a tres años}, estrictamente diferenciada del análisis de supervivencia:
+
+\begin{itemize}
+    \item \textbf{Elegibilidad:} únicamente pacientes de $S_2$ cuyo estado en 1\,095 días es observable, esto es, los fallecidos dentro del horizonte ($\delta = 1$ y $\Delta t \le 1\,095$) y los vivos con seguimiento igual o superior al horizonte ($\Delta t \ge 1\,095$).
+    \item \textbf{Etiqueta:} $y = 1$ si el paciente sobrevive al menos 1\,095 días; $y = 0$ si fallece dentro de ese plazo. La codificación numérica coincide con la de la línea base para facilitar la comparación.
+    \item \textbf{Censura:} los pacientes censurados \emph{antes} de 1\,095 días se \textbf{excluyen} de esta tarea, porque su estado en el horizonte es desconocido; su número y características se reportan, ya que esa exclusión es exactamente el sesgo de selección que el análisis de supervivencia procura evitar.
+\end{itemize}
+
+Esta tarea binaria es \emph{secundaria}: no sustituye al desenlace de supervivencia y sus métricas no se comparan directamente con las del análisis de supervivencia.
+
+\section{Predictores y Control de la Fuga de Información}
+\label{sec:predictores}
+
+\subsection{Momento de predicción y regla de admisibilidad}
+
+El momento de predicción es el \textbf{diagnóstico}. Una variable se admite como predictor solo si cumple simultáneamente tres condiciones: (i) está disponible en el registro en ese momento; (ii) no forma parte del desenlace ni de su definición; (iii) no es un descendiente de las decisiones terapéuticas o del curso posterior de la enfermedad \parencite{kaufman2012leakage}. Todo lo demás se excluye, se justifica y se documenta.
+
+\subsection{Auditoría de \texttt{ULTINFO} y \texttt{DTULTINFO}}
+
+\texttt{ULTINFO} es «última información sobre el paciente» y \texttt{DTULTINFO} es «data da última informação do paciente», ambas con dominio y formato documentados \parencite{fosp2026dicionario}. Constituyen, respectivamente, el indicador del evento y el tiempo de observación, y por lo tanto:
+
+\begin{itemize}
+    \item se excluyen como predictores en las dos formulaciones (supervivencia y binaria);
+    \item tampoco se derivan de ellas predictores proxy, como «tiempo de seguimiento», «años desde el último contacto» o cualquier variable construida a partir de \texttt{DTULTINFO};
+    \item su uso se limita a la construcción del desenlace y a los controles de calidad temporales.
+\end{itemize}
+
+\subsection{Conjuntos de predictores}
+
+Se declaran \textbf{dos conjuntos de predictores}, porque la línea base incluye entre sus 23 variables campos de tratamiento y de recidiva cuya disponibilidad en el momento basal no está garantizada:
+
+\begin{itemize}
+    \item \textbf{Conjunto A (replicación):} las variables documentadas en la línea base, implementadas tal como se describen, con el fin exclusivo de reproducir su configuración de referencia dentro de este marco de evaluación.
+    \item \textbf{Conjunto B (basal auditorizado):} el conjunto de la Tabla~\ref{tab:predictores_admisibles}, obtenido eliminando del conjunto A todo lo que no supera la regla de admisibilidad (Tabla~\ref{tab:predictores_fuga}).
+\end{itemize}
+
+Las comparaciones entre configuración de referencia y configuración optimizada se realizan \emph{dentro} de cada conjunto; la comparación entre conjuntos A y B se reporta como análisis de sensibilidad y permite cuantificar el efecto de excluir información posdiagnóstico, en línea con el objetivo específico PE5. No se atribuye a priori superioridad a ninguno de los dos conjuntos.
+
+\input{tables/predictores_admisibles.tex}
+
+\input{tables/predictores_fuga.tex}
+
+\section{Preprocesamiento y Control de Calidad}
+\label{sec:preprocesamiento}
+
+El preprocesamiento se ejecuta como una secuencia versionada de pasos, cada uno de los cuales deja registro de los registros afectados:
+
+\begin{enumerate}
+    \item \textbf{Lectura y tipado:} conversión explícita de fechas (\texttt{DTDIAG}, \texttt{DTULTINFO}, \texttt{DTCONSULT}) con formato DD/MM/YYYY, y verificación de dominios categóricos contra el diccionario \parencite{fosp2026dicionario}.
+    \item \textbf{Controles de coherencia:} \texttt{DTDIAG} dentro de la ventana declarada; \texttt{DTULTINFO} $\ge$ \texttt{DTDIAG}; \texttt{IDADE} dentro de un rango admisible; frecuencia de valores de código reservado («sin información», «no se aplica») por variable y por año de diagnóstico.
+    \item \textbf{Duplicados y unicidad:} aplicación de la regla de un registro por paciente de la sección~\ref{sec:poblacion}, con reporte del número de duplicados detectados.
+    \item \textbf{Armonización de la morfología:} el registro emplea la 2.ª edición de la CID-O para diagnósticos hasta 2005 y la 3.ª edición a partir de 2006 \parencite{fosp2026dicionario}; por ello la morfología se recodifica en categorías clínicas amplias (carcinoma de células pequeñas frente a no pequeñas, con sus subtipos principales) en lugar de códigos finos, y se incorpora el año de diagnóstico como proxy de la edición y de la práctica de registro.
+    \item \textbf{Codificación y escalado:} la codificación de categóricas (one-hot u ordinal) y la estandarización z-score, necesaria para el modelo de Cox y para \deepsurv, se \textbf{aprenden exclusivamente con la partición de entrenamiento} de cada pliegue y se aplican después; para los modelos basados en árboles se emplean códigos enteros sin escalar.
+    \item \textbf{Valores faltantes:} no se imputan numéricamente códigos categóricos: las categorías «sin información» y «no se aplica» se conservan como categorías informativas del registro. Si fuera necesaria una imputación numérica, se realiza con mediana o moda del entrenamiento, dentro del pliegue, conforme a \textcite{little2019missing}. Las variables recién incorporadas al registro (raza/color, estado civil, ocupación, hábitos y antecedentes familiares) se someten a una \textbf{regla de cobertura mínima pre-registrada}: si más del 50\% de sus valores no son informativos en la partición de entrenamiento, se excluyen del modelo principal y se analizan en una sensibilidad.
+    \item \textbf{Desbalance de clases:} en la tarea binaria se asignan pesos inversamente proporcionales a la frecuencia de cada clase, calculados \emph{solo} con la partición de entrenamiento. No se emplean técnicas de sobremuestreo sintético en el análisis principal \parencite{he2009learning}, para no alterar la distribución de riesgo observada.
+    \item \textbf{Control de fuga por construcción:} ninguna transformación, selección de categorías, umbral ni escala se calcula con información de validación o de prueba \parencite{kaufman2012leakage}; el código de preprocesamiento es un transformador entrenable que se ajusta dentro del pliegue correspondiente.
+\end{enumerate}
+
+Antes de modelar se publica una tabla de calidad: faltantes por variable, proporción de censura por año de diagnóstico, frecuencia de categorías raras (agrupadas si es necesario) y distribución de la variable de estadio.
+
+\section{Pipeline Experimental}
+\label{sec:pipeline}
+
+El procedimiento completo se ejecuta en 11 etapas, en este orden, y cada una deja un artefacto verificable:
+
+\begin{enumerate}
+    \item \textbf{Construcción documentada de la cohorte:} script que aplica los criterios de la sección~\ref{sec:criterios} y produce los conjuntos $S_0$--$S_3$ con su diagrama de flujo.
+    \item \textbf{Auditoría del desenlace y de la fuga:} verificación de la construcción de $(T, \delta)$, de la lista de variables excluidas y de la disponibilidad temporal de cada predictor.
+    \item \textbf{Preprocesamiento por pliegue:} transformadores ajustados únicamente con el entrenamiento (sección~\ref{sec:preprocesamiento}).
+    \item \textbf{Partición en entrenamiento, validación y prueba:} congelada y persistida como archivo, con su semilla y su regla de formación (sección~\ref{sec:validacion}).
+    \item \textbf{Entrenamiento de las configuraciones de referencia:} modelos con valores por defecto o documentados, sin búsqueda alguna.
+    \item \textbf{Fijación de los espacios de búsqueda y del presupuesto:} Tabla~\ref{tab:hiperparametros}, registrada antes de la primera búsqueda.
+    \item \textbf{Optimización:} búsqueda sobre entrenamiento y validación, con registro de cada ensayo (sección~\ref{sec:optimizacion}).
+    \item \textbf{Selección y congelamiento:} se elige una configuración por modelo, se fija el número de iteraciones con la validación y se guarda el modelo final.
+    \item \textbf{Evaluación independiente:} una única pasada sobre el conjunto de prueba, que hasta este momento permanece inaccesible al procedimiento de búsqueda.
+    \item \textbf{Contraste e incertidumbre:} comparación emparejada de configuraciones y de modelos (sección~\ref{sec:comparacion}).
+    \item \textbf{Registro de experimentos:} semillas, versiones, tiempos, parámetros y métricas en un manifiesto reproducible (sección~\ref{sec:reproducibilidad}).
+\end{enumerate}
+
+La separación entre las etapas 7--8 y la 9 es el mecanismo central de protección del conjunto de prueba: la búsqueda nunca consulta ese conjunto, y la evaluación se ejecuta una sola vez por configuración congelada \parencite{cawley2010overfitting}.
+
+\section{Modelos de Referencia y Modelos Candidatos}
+\label{sec:modelos}
+
+No se persigue una colección exhaustiva de algoritmos, sino un conjunto mínimo que cubra las familias relevantes para el desenlace y que permita el contraste pedido por los objetivos. Se definen dos vías.
+
+\subsection{Vía binaria (tarea secundaria a tres años)}
+
+\lightgbm{} y \xgboost{} como clasificadores de potenciación de gradiente \parencite{ke2017lightgbm, chen2016xgboost}, reproduciendo la familia empleada por la línea base. Su \textbf{configuración de referencia} son los valores por defecto de las versiones registradas del software, más el pesado de clases descrito; la reproducción de las métricas publicadas por la línea base se reporta como verificación del marco, no como objetivo de rendimiento.
+
+\subsection{Vía de supervivencia (desenlace primario)}
+
+\begin{itemize}
+    \item \textbf{Modelo de riesgos proporcionales de Cox} \parencite{cox1972regression}, en su versión penalizada (\textit{ridge} o red elástica neta) \parencite{verweij1994penalized}. Actúa como modelo de referencia interpretable: sus coeficientes aportan una línea base explicativa y su verificación de proporcionalidad de riesgos se evalúa con residuos ponderados \parencite{grambsch1994diagnostics}. Su incumplimiento se reporta, no se oculta.
+    \item \textbf{\textit{Random Survival Forests}} \parencite{ishwaran2008random}, que particiona los nodos con un criterio de log-rank adaptado a la censura y captura interacciones sin asumir linealidad.
+    \item \textbf{\deepsurv} \parencite{katzman2018deepsurv}, red neuronal que sustituye el predictor lineal de Cox por una función no lineal y se entrena con verosimilitud parcial negativa; precedente directo en cáncer de pulmón \parencite{jin2023deepsurv}.
+    \item \textbf{\xgboost{} con objetivo de supervivencia}, formulado preferentemente como modelo de tiempo de fallo acelerado (AFT) \parencite{klein2003survival}, que no exige proporcionalidad de riesgos y admite observaciones censuradas mediante límites inferior y superior del tiempo; se mantiene también la variante de riesgos proporcionales del mismo motor como contraste de formulación dentro del mismo algoritmo.
+\end{itemize}
+
+\lightgbm{} no se incluye en la vía de supervivencia porque no ofrece un objetivo de supervivencia nativo: forzar una regresión sobre el tiempo observado ignoraría la censura y contaminaría la comparación. Tampoco se incluyen máquinas de vectores de soporte ni ensambles sin objetivo que trate la censura, por la misma razón y por su menor transferencia a entornos hospitalarios con recursos estándar. Con cuatro modelos de supervivencia y dos de clasificación, la comparación mantiene un tamaño manejable y cada familia está representada por un motivo explícito.
+
+\section{Optimización de Hiperparámetros}
+\label{sec:optimizacion}
+
+\subsection{Función objetivo y selección}
+
+En la vía de supervivencia, la función objetivo es la \textbf{media del $C$-index de Harrell} \parencite{harrell1996multivariable} en la partición de validación interna; en la vía binaria, la \textbf{media de la exactitud balanceada}, métrica de referencia de la literatura que se quiere reproducir. La calibración \textbf{no} se incorpora a la función objetivo: se reserva para la evaluación, de modo que la optimización responda a una sola dimensión y la degradación de la calibración pueda detectarse como resultado (hipótesis HE3).
+
+\subsection{Estrategia y presupuesto}
+
+La estrategia principal es la \textbf{búsqueda bayesiana por proceso de estimadores de tamaños de muestras (TPE)} implementada en \textit{Optuna} \parencite{akiba2019optuna}, basada en la evidencia de que la búsqueda aleatoria bien acotada supera a la búsqueda en cuadrícula y que los métodos adaptativos aprovechan mejor el presupuesto \parencite{bergstra2012random}. Como estrategia de referencia se ejecuta, con el mismo presupuesto, una \textbf{búsqueda aleatoria}, lo que permite discernir si la adaptividad aporta algo medible en este problema.
+
+El presupuesto pre-registrado es de \textbf{50 ensayos por modelo y vía}, con poda mediana (\textit{median pruning}) a partir de 5 evaluaciones intermedias, límite de tiempo por ensayo y detención temprana dentro de cada ensayo. Estos valores son decisiones de diseño: si el cómputo disponible o la estructura de los datos obligan a modificarlos, el cambio se decide y se registra \emph{antes} de examinar el conjunto de prueba, con su justificación.
+
+\subsection{Selección del modelo final}
+
+Para cada modelo se selecciona la configuración con mejor media de la función objetivo en la validación interna; en caso de empate se prefiere la menor \textit{Integrated Brier Score} y, después, la configuración de menor complejidad (menor número de parámetros activos o mayor regularización). Se fija entonces el número de iteraciones mediante detención temprana sobre la validación, se reentrena el modelo con esa configuración y ese número de iteraciones, y se \textbf{congela} antes de la evaluación. El número total de configuraciones exploradas se reporta junto con el rendimiento obtenido, porque el sobreajuste de selección crece con el presupuesto empleado \parencite{cawley2010overfitting}.
+
+\input{tables/hiperparametros.tex}
+
+\section{Partición y Validación}
+\label{sec:validacion}
+
+\subsection{Partición principal}
+
+La partición primaria respeta el orden cronológico del registro: los pacientes se ordenan por año de diagnóstico y se asignan aproximadamente los primeros 60\% al entrenamiento, los 20\% siguientes a validación y el 20\% final a prueba, con los cortes fijados en años completos y registrados antes de modelar. Este esquema evita que información de periodos posteriores entre en el entrenamiento y constituye una validación temporal \parencite{steyerberg2016validation}.
+
+Como alternativa documentada, si la distribución de años de diagnóstico o el número de eventos no permite sostener una partición temporal (por ejemplo, si el horizonte de tres años no es ascensible para los últimos años), se recurre a una \textbf{división aleatoria estratificada} por estado del evento y estadio, con semilla fija. En ambos casos se registra el esquema utilizado, sus proporciones y su semilla, y se declara la consecuente clasificación del diseño (\textsc{tripod+ai} tipo 2b o 2a).
+
+\subsection{Validación cruzada interna}
+
+Dentro de la partición de entrenamiento se emplea validación cruzada de 5 pliegues, estratificados por estado del evento y bloqueados temporalmente cuando la partición principal es temporal. Los pliegues guían la búsqueda de hiperparámetros y la estimación de la variabilidad; el preprocesamiento se ajusta de nuevo en cada pliegue.
+
+\subsection{Uso del conjunto de prueba y robustez}
+
+El conjunto de prueba no interviene en la selección de hiperparámetros, de variables, de umbral de clasificación ni de número de iteraciones; se evalúa una sola vez por configuración congelada. Adicionalmente, la configuración ganadora y su configuración de referencia se repiten con \textbf{cinco semillas distintas} para describir la variabilidad debida al azar del entrenamiento. Esta repetición es un análisis de sensibilidad descriptivo: el Capítulo~II deliberadamente no formula hipótesis de robustez, y este capítulo tampoco lo hace; lo que se reporta es el rango y la desviación de las métricas entre semillas.
+
+\section{Métricas}
+\label{sec:metricas}
+
+La \textbf{métrica principal de contraste se fija antes de los experimentos}: el \textbf{$C$-index de Harrell} \parencite{harrell1996multivariable}, calculado sobre el conjunto de prueba, para la vía de supervivencia. En la vía binaria secundaria, la métrica principal de contraste es la \textbf{exactitud balanceada}, por coherencia con la línea base, y se acompañan del área bajo la curva ROC.
+
+Las métricas secundarias se agrupan por función (Tabla~\ref{tab:metricas}): discriminación ($C$-index con ponderación IPCW \parencite{uno2011cstatistics}, AUC dependiente del tiempo a 12 y 36 meses \parencite{heagerty2005survival}), calibración (\textit{Brier Score} a 12 y 36 meses \parencite{graf1999assessment}, \textit{Integrated Brier Score} en el intervalo 0--36 meses, pendiente e intersección de calibración) y costo computacional (tiempo total de búsqueda, número de configuraciones y tiempo de inferencia por caso).
+
+\input{tables/metricas.tex}
+
+Dos principios rigen el cálculo: primero, la \textbf{discriminación y la calibración se reportan por separado}, porque un modelo puede ordenar bien a los pacientes y producir al mismo tiempo probabilidades mal calibradas; segundo, \textbf{todos los modelos se comparan sobre los registros equivalentes} para cada métrica, con ponderación por censura cuando la métrica lo requiere, de modo que las diferencias no sean artefactos de muestras distintas. Para la tarea binaria se reportan además sensibilidad, especificidad, F1 y \textit{Brier Score} de clasificación, con el umbral de decisión fijado en la validación.
+
+\section{Comparación e Incertidumbre Estadística}
+\label{sec:comparacion}
+
+Las comparaciones son \textbf{emparejadas}: cada configuración optimizada se compara con su propia configuración de referencia sobre las mismas predicciones del conjunto de prueba, y los modelos optimizados se comparan entre sí sobre esos mismos registros.
+
+\begin{itemize}
+    \item \textbf{Intervalos de confianza:} para las diferencias de $C$-index, AUC dependiente del tiempo y \textit{Brier Score} se emplea \textbf{bootstrap por paciente} ($B = 1000$ réplicas), con intervalos percentiles del 95\%, respetando el carácter emparejado de las predicciones \parencite{graf1999assessment}.
+    \item \textbf{Contraste de hipótesis:} HE1 se contrasta estimando $\Delta C = C_{\text{optimizado}} - C_{\text{referencia}}$ con su intervalo; se considera apoyada si el intervalo excluye el cero a favor del optimizado. HE2 se contrasta con comparaciones por pares entre los modelos optimizados, con corrección de Holm para comparaciones múltiples. HE3 se contrasta con la diferencia de \textit{Brier Score} a 36 meses, cuyo signo no adverso (mejor o igual calibración) respalda la hipótesis.
+    \item \textbf{Métrica de sensibilidad:} el $C$-index con ponderación IPCW \parencite{uno2011cstatistics} se repite como contraste de robustez de la métrica principal frente a la dependencia de la función de censura.
+    \item \textbf{Vía binaria:} para el área bajo la curva ROC se emplea la prueba de \textcite{delong1988comparing}, adecuada para curvas ROC correlacionadas; para la comparación de aciertos sobre los mismos casos se emplea la prueba de \textcite{mcnemar1947note}, que es la que emplea la línea base.
+\end{itemize}
+
+Se reportan siempre tamaños de efecto e intervalos de confianza, no solo valores $p$. Si un intervalo contiene el cero, la hipótesis respectiva no se rechaza y se declara así explícitamente: \textbf{no se presupone que la optimización mejore el rendimiento}, y ningún resultado de este tipo se afirma en este documento antes de ejecutar el procedimiento.
+
+\section{Interpretabilidad de los Modelos Optimizados}
+\label{sec:interpretabilidad}
+
+La interpretabilidad se evalúa con valores \textsc{shap} \parencite{lundberg2017unified}, aplicados al conjunto de prueba (o a una muestra aleatoria del mismo, con tamaño y semilla documentados, cuando el costo de cálculo lo exige). Se reportan: el ranking global de importancia, los gráficos de dependencia de las variables principales y el \textbf{contraste de atribución entre la configuración de referencia y la optimizada}, que responde al objetivo específico PE5.
+
+Se presta atención específica a dos cuestiones. Primera, la \textbf{consistencia temporal}: si alguna variable posdiagnóstico alcanza una atribución alta, indica un fallo del procedimiento de exclusión y se investiga su origen. Segunda, la \textbf{correlación entre predictores}: las variables clínicas correlacionadas reparten la atribución de forma inestable, por lo que los rankings se leen como descriptivos del comportamiento del modelo y no como estimaciones de efecto causal. En el modelo de Cox se reportan además los coeficientes penalizados, que ofrecen una lectura aditiva directa.
+
+\section{Herramientas y Reproducibilidad}
+\label{sec:reproducibilidad}
+
+Se declara el conjunto de \textbf{herramientas previstas}; las versiones exactas se fijan y se registran en el manifiesto del experimento al momento de ejecutarse, y no se anticipan aquí.
+
+\begin{itemize}
+    \item \textbf{Lenguaje y bibliotecas:} Python con \texttt{pandas} y \texttt{numpy} para manipulación; \texttt{scikit\-learn} para particiones, transformadores y métricas de clasificación; \textit{Optuna} para la búsqueda \parencite{akiba2019optuna}; \xgboost{} y \lightgbm{} para los modelos de árboles \parencite{chen2016xgboost, ke2017lightgbm}; una biblioteca de análisis de supervivencia en Python, como \texttt{lifelines} \parencite{davidson2019lifelines} o su equivalente, para Cox, $C$-index y \textit{Brier Score}; un marco de aprendizaje profundo con la implementación de \deepsurv{} disponible, como \texttt{pycox} \parencite{kvamme2019pycox}; \textsc{shap} para la atribución \parencite{lundberg2017unified}.
+    \item \textbf{Entorno:} definición del entorno mediante archivo de bloqueo de dependencias (\textit{lockfile}) o contenedor, para que la recreación del entorno no dependa de la máquina.
+    \item \textbf{Registro de experimentos:} semilla maestra y lista explícita de semillas; hash criptográfico del archivo de datos extraídos; particiones persistidas como archivos; parámetros, métricas y tiempos de cada ensayo en un registro tabular; \textbf{commit} del repositorio de código correspondiente a cada ejecución; especificaciones de hardware y tiempo total de cómputo.
+    \item \textbf{Reproducibilidad verificable:} un único punto de entrada (script de ejecución completa) reconstruye la cohorte, entrena las configuraciones de referencia, ejecuta la búsqueda, congela los modelos y emite las tablas de resultados; otro investigador con el mismo archivo de datos debe poder regenerar las mismas tablas con variaciones acotadas al azar controlado por semillas.
+    \item \textbf{Reporte:} el cumplimiento de las directrices \textsc{tripod+ai} \parencite{collins2024tripod} se verifica con la lista de verificación oficial y se incluye como anexo de la tesis.
+\end{itemize}
+
+\section{Consideraciones Éticas}
+\label{sec:etica}
+
+El estudio es un \textbf{análisis secundario} de datos clínicos ya registrados, sin contacto con los pacientes y sin modificación de su atención. El registro RHC/SP es administrado por la FOSP y su explotación se sujeta a las condiciones de uso del organismo titular \parencite{fosp2026dicionario}.
+
+Se observan las siguientes previsiones:
+
+\begin{itemize}
+    \item \textbf{Confidencialidad y minimización:} el diccionario del registro incluye campos identificativos o de contacto (por ejemplo, \texttt{TELEFONE}, \texttt{CIDADE}); el extracto de trabajo se limita estrictamente a las variables necesarias para el análisis y \textbf{no incluye} esos campos. No se realizan intentos de reidentificación ni se combinan los datos con fuentes externas.
+    \item \textbf{Marco normativo:} los datos proceden de un repositorio público brasileño y se analizan conforme a su normativa y a las condiciones de la FOSP; en el país de la investigación se respetan las disposiciones de la Ley N.{\textordmasculine} 29733 de protección de datos personales \parencite{ley29733}, que motivan además el uso de un registro anonimizado abierto en lugar de historias clínicas locales.
+    \item \textbf{Autorizaciones:} antes de iniciar el análisis se tramitarán la autorización de uso de datos de la FOSP y el pronunciamiento del comité de ética de la institución de adscripción, y se documentarán sus referencias en la versión final de esta tesis. Este documento \textbf{no afirma} que esas aprobaciones existan todavía ni que el archivo obtenido esté anonimizado más allá de lo declarado por su productor.
+    \item \textbf{Uso de los resultados:} los modelos aquí descritos tienen fines de investigación metodológica; no constituyen un dispositivo clínico ni una recomendación terapéutica, y su despliegue exigiría una validación externa y una evaluación de impacto que este estudio no contempla.
+\end{itemize}
+
+\section{Correspondencia entre Objetivos, Procedimientos e Hipótesis}
+\label{sec:correspondencia}
+
+La Tabla~\ref{tab:objetivos_procedimiento} resume cómo cada objetivo específico del Capítulo~I se implementa en este diseño y qué hipótesis contrasta. Los objetivos OE1 y OE5 carecen de hipótesis, por ser procedimentales y descriptivos, tal como se declaró en el Capítulo~II; las hipótesis HE1, HE2 y HE3 encuentran en la sección~\ref{sec:comparacion} su definición operativa de contraste.
+
+\input{tables/objetivos_procedimiento.tex}
+
+Todo lo descrito en este capítulo constituye un \textbf{protocolo}: su validez se pone a prueba al ejecutarse. Las cuestiones que dependen de la obtención de los microdatos —tamaño real de la cohorte, proporción de censura, número de eventos, cobertura efectiva de las variables y corte temporal definitivo— se resuelven en ese momento y se reportan antes de interpretar cualquier métrica de rendimiento.

@@ -1,0 +1,28 @@
+% tesis/tables/objetivos_procedimiento.tex
+% Correspondencia entre los objetivos específicos del Capítulo I, el
+% procedimiento metodológico que los implementa y la hipótesis que contrastan.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Correspondencia entre objetivos, procedimientos del Capítulo III e hipótesis}
+\label{tab:objetivos_procedimiento}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} X >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+\textbf{Objetivo} & \textbf{Procedimiento que lo implementa} & \textbf{Producto verificable} & \textbf{Hipótesis} \\
+\midrule
+\textbf{OE1} & Construcción documentada de la cohorte ($S_0$--$S_3$), definición del desenlace, auditoría de fuga de información y preprocesamiento ajustado por partición. Secciones~\ref{sec:poblacion} a \ref{sec:preprocesamiento}. & Diagrama de flujo con conteos y tabla de variables admisibles/excluidas. & Sin hipótesis (verificación procedimental). \\
+\addlinespace
+\textbf{OE2} & Definición e implementación de las configuraciones de referencia, incluida la reproducción de la línea base documentada, con el mismo conjunto de registros y las mismas métricas. Secciones~\ref{sec:modelos} y \ref{sec:validacion}. & Tabla de métricas de referencia en el conjunto de prueba. & Sin hipótesis (línea de comparación). \\
+\addlinespace
+\textbf{OE3} & Búsqueda sobre los espacios pre-registrados, exclusivamente con entrenamiento y validación, con selección y congelamiento de la configuración ganadora. Secciones~\ref{sec:optimizacion} y \ref{sec:validacion}. & Registro de ensayos, configuración seleccionada y costo de búsqueda. & Prepara HE1 y HE2. \\
+\addlinespace
+\textbf{OE4} & Evaluación única en el conjunto de prueba, con métricas de discriminación, calibración y costo, y contraste por comparación emparejada. Secciones~\ref{sec:metricas} y \ref{sec:comparacion}. & Tabla de contraste con efectos, intervalos de confianza y valor $p$. & HE1, HE2 y HE3. \\
+\addlinespace
+\textbf{OE5} & Atribución de importancia con valores \textsc{shap} sobre el conjunto de prueba y contraste entre configuración de referencia y optimizada. Sección~\ref{sec:interpretabilidad}. & Ranking de variables y consistencia con la exclusión posdiagnóstico. & Sin hipótesis (análisis descriptivo). \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} La correspondencia se declara antes de ejecutar los experimentos; ningún resultado de rendimiento se anticipa en este capítulo.}
+\end{table}

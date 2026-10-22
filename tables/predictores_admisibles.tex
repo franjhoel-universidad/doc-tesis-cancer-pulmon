@@ -1,0 +1,30 @@
+% tesis/tables/predictores_admisibles.tex
+% Predictores admisibles en el momento basal (diagnóstico), con su campo en el
+% Diccionario de Datos RHC/SP-FOSP (revisión 20/07/2026) y su tratamiento.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Predictores admisibles al momento basal y su tratamiento}
+\label{tab:predictores_admisibles}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.9cm} X}
+\toprule
+\textbf{Bloque} & \textbf{Campos del diccionario} & \textbf{Tratamiento} \\
+\midrule
+Demográficos & \texttt{IDADE}, \texttt{SEXO}, \texttt{FAIXAETAR} & Edad en años al diagnóstico (numérica) y sexo; se retiene una sola de las dos representaciones de edad para evitar redundancia. \\
+\addlinespace
+Socioeconómicos y étnicos & \texttt{ESCOLARI}, \texttt{RACACOR}, \texttt{ESTADOCIVIL}, \texttt{CBO}, \texttt{TEMPROF} & Codificación categórica con la categoría «sin información» explícita; sometidas a la regla de cobertura mínima (sección~\ref{sec:preprocesamiento}) por ser variables de incorporación reciente al registro. \\
+\addlinespace
+Antecedentes y hábitos & \texttt{HISTORICOTABACO}, \texttt{HISTORICOBEBIDA}, \texttt{HISTORICO\-CANCER\-FAMILIA} & Categóricas con sus dominios originales (incluidos «no se aplica» y «sin información»); cobertura por año de diagnóstico reportada antes de su uso. \\
+\addlinespace
+Vía de acceso al diagnóstico & \texttt{CATEATEND}, \texttt{DIAGPREV}, \texttt{DTCONSULT}, \texttt{BASEDIAG} & Categóricas; \texttt{BASEDIAG} permite verificar la confirmación microscópica exigida por los criterios de selección. \texttt{DTCONSULT} se usa solo para controles de coherencia temporal, no como predictor. \\
+\addlinespace
+Tumor y estadio & \texttt{TOPO}, \texttt{TOPOGRUP}, \texttt{MORFO}, \texttt{CIDO}, \texttt{DESCMORFO}, \texttt{EC}, \texttt{ECGRUP}, \texttt{LATERALI}, \texttt{ANODIAG} & Topografía restringida a C34; histología por morfología (microcítico frente a no microcítico y subtipos); estadio clínico como marcador principal de severidad; \texttt{ANODIAG} como proxy de práctica clínica y de corte administrativo. \\
+\addlinespace
+Contexto geográfico y asistencial & \texttt{UFRESID}, \texttt{IBGE}, \texttt{DRS}, \texttt{RRAS}, \texttt{RS}, \texttt{IBGEATEN}, \texttt{HABILIT2} & Residencia y características de la institución tratante como contexto de registro; se excluyen los identificadores institucionales libres de texto. \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} El diccionario del registro no documenta una variable de estado funcional (por ejemplo, \textsc{ecog}); por tanto, el estadio clínico (\texttt{EC}/\texttt{ECGRUP}) es el marcador de severidad disponible y las afirmaciones sobre el estado funcional quedan fuera del alcance de este análisis.}
+\end{table}

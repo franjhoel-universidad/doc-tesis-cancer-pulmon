@@ -1,0 +1,36 @@
+% tesis/tables/predictores_fuga.tex
+% Variables excluidas del conjunto predictor por fuga de información o por
+% derivación directa del desenlace, con su campo en el diccionario RHC/SP-FOSP.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Variables excluidas del modelo por fuga de información o por derivación del desenlace}
+\label{tab:predictores_fuga}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.0cm} X}
+\toprule
+\textbf{Campos} & \textbf{Naturaleza temporal} & \textbf{Motivo de exclusión} \\
+\midrule
+\texttt{ULTINFO}, \texttt{DTULTINFO} & Definen el desenlace & Estado vital y fecha de la última información constituyen el evento y el tiempo; usarlos como predictor anularía el problema predictivo. \\
+\addlinespace
+\texttt{CIRURGIA}, \texttt{RADIO}, \texttt{QUIMIO}, \texttt{HORMONIO}, \texttt{TMO}, \texttt{IMUNO}, \texttt{OUTROS}, \texttt{NENHUM} & Tratamiento recibido en la institución & Se registran sin marca de tiempo confiable respecto del diagnóstico; el tratamiento es una consecuencia del estadio y del estado del paciente y se administra después del momento basal. \\
+\addlinespace
+\texttt{CIRURANT}, \texttt{RADIOANT}, \texttt{QUIMIOANT}, \texttt{HORMOANT}, \texttt{TMOANT}, \texttt{IMUNOANT}, \texttt{OUTROANT}, \texttt{NENHUMANT} & Tratamiento previo a la admisión & Disponibles solo en el momento de la admisión hospitalaria, no en el diagnóstico; su inclusión desplaza el momento de predicción. \\
+\addlinespace
+\texttt{CIRURAPOS}, \texttt{RADIOAPOS}, \texttt{QUIMIOAPOS}, \texttt{HORMOAPOS}, \texttt{TMOAPOS}, \texttt{IMUNOAPOS}, \texttt{OUTROAPOS}, \texttt{NENHUMAPOS} & Tratamiento durante o después de la admisión & El propio diccionario los describe como posteriores a la admisión: información posdiagnóstico inequívoca. \\
+\addlinespace
+\texttt{TRATAMENTOS}, \texttt{TRATHOSP}, \texttt{TRATFANTES}, \texttt{TRATFAPOS}, \texttt{DTTRAT}, \texttt{NAOTRAT}, \texttt{DIAGTRAT}, \texttt{TRATCONS} & Derivadas del tratamiento & Combinaciones y fechas del tratamiento; \texttt{NAOTRAT} incluye además el código de muerte como razón de no tratamiento, es decir, codifica el desenlace. \\
+\addlinespace
+\texttt{DTRECIDIVA}, \texttt{RECNENHUM}, \texttt{RECLOCAL}, \texttt{RECREGIO}, \texttt{RECDIST}, \texttt{REC01}--\texttt{REC04}, \texttt{presenca\_rec} & Posterior al diagnóstico & La recidiva ocurre después de la línea base y condiciona la supervivencia; \texttt{presenca\_rec} es una variable derivada de la línea base que no figura en el diccionario del registro. \\
+\addlinespace
+\texttt{PT}, \texttt{PN}, \texttt{PM} & Postquirúrgico & El estadio patológico requiere cirugía, es decir, información disponible solo después del tratamiento. \\
+\addlinespace
+\texttt{PERDASEG} & Proceso de seguimiento & Marca la pérdida de seguimiento, un evento posterior a la predicción que depende del desenlace. \\
+\addlinespace
+\texttt{TELEFONE}, \texttt{CIDADE}, \texttt{DSCINST}, identificadores libres & Identificativos & Datos personales y texto libre sin valor pronóstico; su exclusión responde también a la confidencialidad (sección~\ref{sec:etica}). \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} La lista se deriva de la inspección del \textit{Dicionário de Dados RHC/SP--FOSP} (revisión 20/07/2026). Toda variable futura se admite únicamente si su marca temporal es anterior o igual al momento basal y si no es un descendiente del tratamiento o del desenlace \parencite{kaufman2012leakage}.}
+\end{table}

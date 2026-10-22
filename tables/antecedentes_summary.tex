@@ -1,39 +1,40 @@
 % tesis/tables/antecedentes_summary.tex
 % Tabla comparativa de síntesis metodológica de los antecedentes internacionales y nacionales
+% Se distingue la población (pulmón u otra) y el tipo de desenlace (supervivencia o clasificación)
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Síntesis comparativa de los antecedentes internacionales y nacionales evaluados}
+\caption{Síntesis comparativa de los antecedentes: población, desenlace, modelos y aporte}
 \label{tab:antecedentes_sintesis}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Nivel y Estudio} & \textbf{Muestra ($N$)} & \textbf{Modelos / Algoritmos} & \textbf{Aporte y Brecha Resuelta} \\
+\textbf{Nivel y Estudio} & \textbf{Muestra ($N$)} & \textbf{Modelos / Algoritmos} & \textbf{Población, desenlace y aporte} \\
 \midrule
 \multicolumn{4}{l}{\textit{Antecedentes Internacionales}} \\
 \midrule
-Cardoso et al. (2026) & $N = 37,005$ (RHC-SP) & LightGBM, XGBoost, Optuna & Línea base directa. Brecha: formulación binaria estática y descarte de censura. \\
+Cardoso et al. (2026) & $N$ = 37,005 (RHC-SP) & LightGBM, XGBoost, Optuna & Pulmón; clasificación binaria a 3 años. Línea base directa. Brecha: sin censura ni calibración. \\
 \addlinespace
-Jin et al. (2023) & $N = 4,617$ (SEER) & DeepSurv, RSF, Cox & Fundamento algorítmico. Demuestra superioridad de DeepSurv con censura ($C = 0.834$). \\
+Jin et al. (2023) & $N$ = 4,617 (SEER) & DeepSurv, RSF, Cox & Pulmón (NSCLC); supervivencia con censura. Fundamento algorítmico ($C$ = 0.834). \\
 \addlinespace
-Yuan et al. (2025) & $N = 737$ (China) & Random Forest, SVM, CatBoost & Control de sesgos. Alerta sobre inflación artificial por fuga temporal (\textit{look-ahead bias}). \\
+Yuan et al. (2025) & $N$ = 737 (China) & Random Forest, SVM, CatBoost & Pulmón; desenlace a 12 meses con métricas de clasificación. Control de fuga temporal. \\
 \addlinespace
-Astley et al. (2024) & $N = 471$ (Reino Unido) & DeepSurv, RSF, Cox, SHAP & Calibración clínica. Exige evaluar Brier Score y explicabilidad con valores SHAP. \\
+Astley et al. (2024) & $N$ = 471 (Reino Unido) & DeepSurv, RSF, lineales, SHAP & Pulmón (NSCLC); supervivencia con calibración. Exige Brier Score y SHAP. \\
 \addlinespace
-Zhang et al. (2023) & $N = 21,093$ (SEER) & DeepSurv, Nomogramas & Escalabilidad. Valida DeepSurv en grandes cohortes bajo partición temporal (TRIPOD+AI). \\
+Zhang et al. (2023) & $N$ = 21,093 (SEER) & DeepSurv, nomogramas & Pulmón (SCLC); supervivencia con censura. Escalabilidad y partición temporal. \\
 \midrule
 \multicolumn{4}{l}{\textit{Antecedentes Nacionales (Perú)}} \\
 \midrule
-Mamani Barrios (2023) & $N = 472$ (UNSAAC) & SVM, RF, XGBoost (9 modelos) & Precedente en UNSAAC. Benchmarking de 9 modelos en salud. Brecha: sin censura ni SHAP. \\
+Mamani Barrios (2023) & $N$ = 472 (UNSAAC) & 9 modelos: SVM, RF, XGBoost & Anemia infantil; clasificación. Precedente institucional. Sin evidencia en cáncer. \\
 \addlinespace
-Gago et al. (2024) & $N = 1,980$ (UPC) & Random Forest, DT, SVM, GB & Precedente en ingeniería en Perú. Superioridad de árboles. Brecha: sin análisis de censura. \\
+Gago et al. (2024) & $N$ = 1,980 (UPC) & Random Forest, DT, SVM, GB & Cáncer de mama; clasificación. Precedente en ingeniería. Sin evidencia en pulmón. \\
 \addlinespace
-Gálvez-Nino et al. (2023) & $N = 613$ (INEN / UPCH) & Kaplan-Meier, Log-rank & Estándar clínico INEN en pulmón. Fija variables basales. Brecha: sin Machine Learning ni SHAP. \\
+Gálvez-Nino et al. (2023) & $N$ = 613 (INEN / UPCH) & Kaplan-Meier, log-rank & Pulmón avanzado; supervivencia descriptiva. Evidencia nacional directa, sin aprendizaje automático. \\
 \addlinespace
-Páez Cumpa et al. (2023) & $N = 68,962$ (PUCP) & Red Neuronal (CRISP-DM) & Marco legal peruano (Ley 29733) y Deep Learning. Brecha: sin censura ni modelos GBDT. \\
+Páez Cumpa et al. (2023) & $N$ = 68,962 (PUCP) & Red neuronal (CRISP-DM) & Cáncer de mama; clasificación. Marco legal (Ley 29733). Sin evidencia en pulmón. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Síntesis estructurada bajo la norma APA 7.ª edición a partir de los repositorios oficiales ALICIA, RENATI, Scopus y PubMed.}
+\footnotesize{\textit{Nota.} Síntesis estructurada bajo la norma APA 7.ª edición a partir de los repositorios oficiales ALICIA, RENATI, Scopus y PubMed. «Pulmón» indica población de cáncer de pulmón; «clasificación» y «supervivencia» indican el tipo de desenlace modelado.}
 \end{table}
