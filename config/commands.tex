@@ -19,3 +19,17 @@
 \newcommand{\xgboost}{\textit{XGBoost}}
 \newcommand{\catboost}{\textit{CatBoost}}
 \newcommand{\shap}{\textsc{shap}}
+
+% Resaltado de componentes estructurales de la investigación [P] + [T] + [C]
+% (Seminario de Investigación II - Msc. Raúl Huillca)
+\newcommand{\resaltar}[2]{%
+    \begingroup
+    \setlength{\fboxsep}{1.2pt}%
+    \colorbox{#1}{\strut #2}%
+    \endgroup
+}
+
+% Atajos semánticos:
+\newcommand{\hlp}[1]{\resaltar{blue!20}{#1}}   % [P] Proceso / Acción
+\newcommand{\hlt}[1]{\resaltar{yellow!45}{#1}} % [T] Tecnología / Método
+\newcommand{\hlc}[1]{\resaltar{red!20}{#1}}    % [C] Contexto / Objeto / Propósito
