@@ -78,13 +78,13 @@ Los registros hospitalarios de cáncer aportan variables demográficas (edad, se
 
 \subsection{Aprendizaje Automático sobre Datos Tabulares en Salud}
 
-En problemas con datos clínicos estructurados, los algoritmos basados en árboles de decisión potenciados por gradiente (\textit{Gradient Boosted Decision Trees}, GBDT) \parencite{friedman2001greedy} son ampliamente utilizados por su manejo de variables heterogéneas, valores faltantes y relaciones no lineales sin requerir transformaciones complejas. El principio de \textit{boosting} opera de forma aditiva minimizando una pérdida diferenciable $\mathcal{L}$:
+En problemas con datos clínicos estructurados, los algoritmos basados en árboles de decisión potenciados por gradiente (\textit{Gradient Boosted Decision Trees}, GBDT) \parencite{friedman2001greedy} son ampliamente utilizados por su manejo de variables heterogéneas, valores faltantes y relaciones no lineales sin requerir transformaciones complejas, y siguen siendo competitivos o superiores a las redes profundas en datos tabulares \parencite{grinsztajn2022tree,shwartzziv2022tabular}. El principio de \textit{boosting} opera de forma aditiva minimizando una pérdida diferenciable $\mathcal{L}$:
 
 \begin{equation}
 \hat{y}_i^{(M)} = \sum_{m=1}^M f_m(x_i)
 \end{equation}
 
-El algoritmo \textbf{LightGBM} \parencite{ke2017lightgbm} introduce el muestreo unilateral basado en gradientes (GOSS) y el empaquetado exclusivo de características (EFB) con crecimiento de árbol por hojas (\textit{leaf-wise}), logrando alta velocidad y precisión con menor consumo de memoria. Por su parte, \textbf{XGBoost} \parencite{chen2016xgboost} optimiza el entrenamiento mediante una aproximación de Taylor de segundo orden con regularización estricta ($\ell_1$ y $\ell_2$) para prevenir el sobreajuste. Estos mismos algoritmos se emplean sobre el horizonte fijo de tres años cuando el desenlace se formula como clasificación binaria, en cuyo caso el desbalance entre supervivientes y fallecidos se corrige mediante el hiperparámetro:
+El algoritmo \textbf{LightGBM} \parencite{ke2017lightgbm} introduce el muestreo unilateral basado en gradientes (GOSS) y el empaquetado exclusivo de características (EFB) con crecimiento de árbol por hojas (\textit{leaf-wise}), logrando alta velocidad y precisión con menor consumo de memoria. Por su parte, \textbf{XGBoost} \parencite{chen2016xgboost}, que además admite objetivos de supervivencia \parencite{barnwal2022survival}, optimiza el entrenamiento mediante una aproximación de Taylor de segundo orden con regularización estricta ($\ell_1$ y $\ell_2$) para prevenir el sobreajuste. Estos mismos algoritmos se emplean sobre el horizonte fijo de tres años cuando el desenlace se formula como clasificación binaria, en cuyo caso el desbalance entre supervivientes y fallecidos se corrige mediante el hiperparámetro:
 
 \begin{equation}
 \text{scale\_pos\_weight} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}}
@@ -100,13 +100,13 @@ El análisis de supervivencia modela la ocurrencia del evento (muerte) y el tiem
 S(t) = \exp\left( -\int_0^t \lambda(u) \, du \right), \quad \lambda(t) = \lim_{\Delta t \to 0} \frac{P(t \le T < t + \Delta t \mid T \ge t)}{\Delta t}
 \end{equation}
 
-El modelo semiparamétrico de \textbf{Cox} \parencite{cox1972regression} formula $\lambda(t \mid X) = \lambda_0(t) \exp(\beta^T X)$, estimando los coeficientes mediante la verosimilitud parcial:
+El modelo semiparamétrico de \textbf{Cox} \parencite{cox1972regression}, base de los métodos de supervivencia actuales \parencite{wiegrebe2024deep}, formula $\lambda(t \mid X) = \lambda_0(t) \exp(\beta^T X)$, estimando los coeficientes mediante la verosimilitud parcial:
 
 \begin{equation}
 L_p(\beta) = \prod_{i: \delta_i = 1} \frac{\exp(\beta^T X_i)}{\sum_{j \in R(T_i)} \exp(\beta^T X_j)}
 \end{equation}
 
-donde $R(T_i)$ es el conjunto de pacientes en riesgo en el tiempo $T_i$. La red neuronal profunda \textbf{\textit{DeepSurv}} \parencite{katzman2018deepsurv} supera la asunción de linealidad de Cox sustituyendo $\beta^T X$ por una función no lineal profunda $h_\theta(X)$, minimizando la pérdida de verosimilitud parcial negativa con regularización $\ell_2$. Asimismo, los bosques aleatorios de supervivencia (\textbf{RSF}) \parencite{ishwaran2008random} dividen los nodos maximizando la discrepancia mediante el test de \textit{Log-Rank} para censura.
+donde $R(T_i)$ es el conjunto de pacientes en riesgo en el tiempo $T_i$. La red neuronal profunda \textbf{\textit{DeepSurv}} \parencite{katzman2018deepsurv,wiegrebe2024deep} supera la asunción de linealidad de Cox sustituyendo $\beta^T X$ por una función no lineal profunda $h_\theta(X)$, minimizando la pérdida de verosimilitud parcial negativa con regularización $\ell_2$. Asimismo, los bosques aleatorios de supervivencia (\textbf{RSF}) \parencite{ishwaran2008random,wiegrebe2024deep} dividen los nodos maximizando la discrepancia mediante el test de \textit{Log-Rank} para censura.
 
 \subsection{Censura a la Derecha y su Tratamiento}
 
@@ -120,7 +120,7 @@ El parámetro $\delta$ indica si el evento fue observado ($\delta = 1$) o si el 
 
 \subsection{Optimización de Hiperparámetros}
 
-La optimización de hiperparámetros es el procedimiento mediante el cual se selecciona, entre un conjunto de configuraciones posibles de un modelo, la que produce el mejor rendimiento según un criterio definido sobre los datos de validación. Sus componentes son: el \textbf{espacio de búsqueda} (los hiperparámetros que se ajustan y sus rangos permitidos), la \textbf{función objetivo} (la métrica evaluada en la partición de validación), el \textbf{presupuesto de búsqueda} (el número de configuraciones evaluadas) y la \textbf{estrategia de búsqueda}, que puede ser exhaustiva (\textit{grid search}), aleatoria o adaptativa, como la búsqueda bayesiana y las variantes de validación sucesiva empleadas en herramientas como \textit{Optuna} \parencite{akiba2019optuna}.
+La optimización de hiperparámetros es el procedimiento mediante el cual se selecciona, entre un conjunto de configuraciones posibles de un modelo, la que produce el mejor rendimiento según un criterio definido sobre los datos de validación. Sus componentes son: el \textbf{espacio de búsqueda} (los hiperparámetros que se ajustan y sus rangos permitidos), la \textbf{función objetivo} (la métrica evaluada en la partición de validación), el \textbf{presupuesto de búsqueda} (el número de configuraciones evaluadas) y la \textbf{estrategia de búsqueda}, que puede ser exhaustiva (\textit{grid search}), aleatoria o adaptativa, como la búsqueda bayesiana y las variantes de validación sucesiva empleadas en herramientas como \textit{Optuna} \parencite{akiba2019optuna}, según la síntesis de buenas prácticas de \textcite{bischl2023hyperparameter}.
 
 Dos riesgos condicionan el diseño: por un lado, un presupuesto insuficiente no llega a explorar el espacio y reporta una configuración arbitraria; por otro, un presupuesto elevado sin partición separada de validación conduce a \textbf{sobreajuste de selección}, esto es, elegir la configuración que mejor se ajusta al ruido de la validación. Por ello, la optimización se ejecuta exclusivamente sobre las particiones de entrenamiento y validación, y la configuración ganadora se congela antes de evaluarla en el conjunto de prueba. El espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto de esta investigación se fijan de manera pre-registrada en el Capítulo~III (sección~\ref{sec:optimizacion}).
 
@@ -132,13 +132,13 @@ Cuando los datos tienen estructura temporal, la partición aleatoria simple pued
 
 \subsection{Métricas de Rendimiento}
 
-\textbf{Discriminación.} La capacidad de ordenar a los pacientes según su riesgo se mide, para el desenlace binario a un horizonte, mediante el \textbf{área bajo la curva ROC (AUC)}, la \textbf{exactitud balanceada} (promedio de sensibilidad y especificidad) y el \textbf{F1-Score} (media armónica entre precisión y exhaustividad). Para los modelos de supervivencia, la medida de referencia es el \textbf{índice de concordancia de Harrell ($C$-index)} \parencite{harrell1996multivariable}:
+\textbf{Discriminación.} La capacidad de ordenar a los pacientes según su riesgo se mide, para el desenlace binario a un horizonte, mediante el \textbf{área bajo la curva ROC (AUC)}, la \textbf{exactitud balanceada} (promedio de sensibilidad y especificidad) y el \textbf{F1-Score} (media armónica entre precisión y exhaustividad). Para los modelos de supervivencia, la medida de referencia es el \textbf{índice de concordancia de Harrell ($C$-index)} \parencite{harrell1996multivariable}, cuyas limitaciones de interpretación y uso se discuten en \textcite{hartman2023pitfalls} y \textcite{sonabend2022chacking}:
 
 \begin{equation}
 C = \frac{\sum_{i \ne j} \mathbb{I}(T_i < T_j) \cdot \mathbb{I}(\hat{R}_i > \hat{R}_j) \cdot \delta_i}{\sum_{i \ne j} \mathbb{I}(T_i < T_j) \cdot \delta_i}
 \end{equation}
 
-\textbf{Calibración.} La precisión de las probabilidades predichas se evalúa con el \textbf{Brier Score dependiente del tiempo} \parencite{graf1999assessment}, ponderado por la función de censura $\hat{G}(t)$:
+\textbf{Calibración.} La precisión de las probabilidades predichas se evalúa con el \textbf{Brier Score dependiente del tiempo} \parencite{graf1999assessment,park2021review}, ponderado por la función de censura $\hat{G}(t)$:
 
 \begin{equation}
 BS(t) = \frac{1}{N} \sum_{i=1}^N \left[ \frac{(0 - \hat{S}(t \mid X_i))^2 \cdot \mathbb{I}(T_i \le t, \delta_i = 1)}{\hat{G}(T_i^-)} + \frac{(1 - \hat{S}(t \mid X_i))^2 \cdot \mathbb{I}(T_i > t)}{\hat{G}(t)} \right]
@@ -152,7 +152,7 @@ La \textbf{métrica principal de contraste} se fija antes de ejecutar los experi
 
 \subsection{Interpretabilidad de los Modelos}
 
-Para garantizar la interpretabilidad clínica ante los oncólogos, se emplean los \textbf{valores SHAP} \parencite{lundberg2017unified}, basados en la teoría de juegos cooperativos, que calculan la contribución marginal aditiva de cada variable a la predicción individual. Su uso en esta investigación persigue dos finalidades: identificar los factores de riesgo clínico de mayor peso y verificar que los predictores relevantes correspondan a información disponible en el momento basal. La atribución SHAP describe cómo el modelo utiliza las variables; no establece relaciones causales entre ellas y el desenlace.
+Para garantizar la interpretabilidad clínica ante los oncólogos, se emplean los \textbf{valores SHAP} \parencite{lundberg2017unified,salih2024shap}, basados en la teoría de juegos cooperativos, que calculan la contribución marginal aditiva de cada variable a la predicción individual. Su uso en esta investigación persigue dos finalidades: identificar los factores de riesgo clínico de mayor peso y verificar que los predictores relevantes correspondan a información disponible en el momento basal. La atribución SHAP describe cómo el modelo utiliza las variables; no establece relaciones causales entre ellas y el desenlace.
 
 \subsection{Fuga de Información}
 \label{sec:fuga}
