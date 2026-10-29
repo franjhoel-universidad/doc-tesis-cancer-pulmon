@@ -1,40 +1,59 @@
 % tesis/chapters/01_planteamiento.tex
 % Capítulo I: Planteamiento del Problema
-% Eje central: optimización de modelos de aprendizaje automático para predecir supervivencia
+% Eje central: optimización y evaluación comparativa de modelos de aprendizaje
+% automático para predecir la supervivencia en cáncer de pulmón con datos clínicos.
 
 \chapter{PLANTEAMIENTO DEL PROBLEMA}
 
 \section{Descripción de la Realidad Problemática}
 \label{sec:realidad}
 
-El cáncer de pulmón presenta una letalidad superior al 85\% en América Latina debido a la ausencia de tamizaje sistemático. En el Perú y la región Cusco \parencite{minsa2025cancer}, más del 70\% de los pacientes son diagnosticados en estadios avanzados (III y IV), momento en el cual el pronóstico decae drásticamente y las opciones curativas disminuyen.
+\begin{textoNuevoBloque}
+El cáncer de pulmón constituye uno de los principales problemas de salud pública debido a su elevada incidencia y mortalidad. Las estimaciones internacionales de \textsc{globocan} para 2022 registraron aproximadamente 2,48 millones de casos nuevos y 1,8 millones de defunciones por esta enfermedad en el mundo \parencite{bray2024globocan}. En el Perú, las estimaciones de \textsc{globocan} 2024 reportan 3\,727 casos nuevos y 3\,100 defunciones anuales por cáncer de pulmón \parencite{iarc2026peru}. Esta carga epidemiológica evidencia la importancia de mejorar la estimación del pronóstico individual a partir de la información clínica disponible.
+\end{textoNuevoBloque}
 
-En la práctica médica, el pronóstico depende casi exclusivamente de la estadificación anatómica TNM. Aunque clasifica la extensión del tumor, este sistema resulta insuficiente para anticipar la supervivencia individual al desestimar factores críticos como la histopatología, comorbilidades, tabaquismo y el estado funcional del paciente, impidiendo personalizar la planificación asistencial.
+\begin{textoNuevoBloque}
+En la práctica oncológica, el pronóstico se apoya principalmente en el sistema \gls{tnm}. Aunque este sistema clasifica la extensión del tumor y orienta las decisiones terapéuticas, resulta insuficiente para anticipar la supervivencia individual, porque no captura de forma conjunta la histología, las comorbilidades, la edad, el estado funcional ni la heterogeneidad del registro clínico. Por ello, la estimación del pronóstico a partir de datos clínicos estructurados requiere modelos que integren múltiples variables y que se evalúen con métricas adecuadas al desenlace.
+\end{textoNuevoBloque}
 
-Para superar estas restricciones, la literatura computacional reciente aplica aprendizaje automático sobre datos clínicos; no obstante, suele formular la supervivencia como una clasificación binaria estática a tres años. Esta simplificación elimina arbitrariamente las observaciones de pacientes vivos con seguimiento incompleto (censura a la derecha), introduciendo sesgos de selección y desperdiciando la dimensión temporal del evento \parencite{cardoso2026cross}.
+\begin{textoNuevoBloque}
+Los modelos de \gls{ml} permiten analizar relaciones complejas entre características clínicas, demográficas y tumorales para estimar resultados de salud. Una revisión sistemática y metaanálisis publicada por \textcite{didier2024meta} examinó el uso de estos métodos para la predicción de supervivencia en cáncer de pulmón y mostró resultados prometedores, aunque también evidenció una alta variabilidad metodológica y la necesidad de interpretar con cautela el rendimiento reportado. Los estudios recientes en cáncer de pulmón han empleado desde modelos de árboles potenciados hasta redes neuronales de supervivencia, con diferencias en las cohortes, los predictores y las métricas utilizadas \parencite{jin2023deepsurv,astley2024calibration,yuan2025bias}.
+\end{textoNuevoBloque}
 
-Adicionalmente, los modelos publicados se evalúan casi exclusivamente mediante métricas de discriminación ordinal (como exactitud balanceada o AUC), omitiendo la calibración probabilística necesaria para decisiones médicas reales \parencite{astley2024calibration}. Persiste además el riesgo de fuga temporal (\textit{look-ahead bias}), al incorporar tratamientos administrados meses después del momento basal del diagnóstico, distorsionando la validez predictiva \parencite{yuan2025bias}.
+\begin{textoNuevoBloque}
+Sin embargo, el rendimiento predictivo no depende únicamente del algoritmo seleccionado. También puede variar según la preparación de los datos, la selección de características, los hiperparámetros utilizados y la estrategia de validación \parencite{bischl2023hyperparameter,tetko2024overfitting}. Un modelo con una configuración arbitraria puede parecer inferior a otro solo porque sus hiperparámetros no fueron ajustados, y una comparación sin control de la fuga de información puede producir estimaciones optimistas \parencite{vandemortel2025leakage}. Por ello, resulta necesario comparar configuraciones de referencia con configuraciones optimizadas mediante un procedimiento reproducible que permita comprobar si las mejoras observadas se mantienen en datos independientes.
+\end{textoNuevoBloque}
 
-A estas dificultades se suma la heterogeneidad de los datos clínicos: registros generados por distintos servicios y periodos, con codificaciones no equivalentes, valores faltantes y proporciones desiguales entre las clases de desenlace. Como consecuencia, el rendimiento que reporta un estudio refleja una configuración particular de hiperparámetros y una partición particular de los datos, de modo que no puede trasladarse a otro conjunto sin una comprobación experimental.
+\begin{textoNuevoBloque}
+La literatura sobre predicción de supervivencia en cáncer de pulmón presenta además una limitación frecuente: la reducción del desenlace a una clasificación binaria a un horizonte fijo, sin modelar explícitamente el tiempo hasta el evento ni la censura a la derecha. El estudio de \textcite{cardoso2026cross}, que utilizó el \gls{rhcsp}, formuló la predicción como clasificación binaria a tres años; esa formulación es válida para su objetivo, pero no equivale a un modelo de supervivencia que aproveche el seguimiento incompleto. La presente investigación distingue ambos enfoques y adopta la supervivencia como desenlace principal.
+\end{textoNuevoBloque}
 
-Frente a esta situación, la investigación identifica la necesidad de disponer de un procedimiento reproducible para optimizar modelos predictivos de supervivencia: una estrategia de búsqueda de hiperparámetros documentada, aplicada sin utilizar los datos de prueba, que permita establecer si el modelo optimizado alcanza un rendimiento distinto —y potencialmente mejor— que su configuración de referencia cuando ambos se evalúan sobre un conjunto de datos independiente. Sin un procedimiento de esta naturaleza no es posible distinguir una mejora real de un artefacto derivado del propio proceso de selección.
+\begin{textoNuevoBloque}
+A estas dificultades se suma la heterogeneidad de los datos clínicos: registros generados por distintos servicios y periodos, con codificaciones no equivalentes, valores faltantes y proporciones desiguales entre las clases de desenlace. En consecuencia, el rendimiento que reporta un estudio refleja una configuración particular de hiperparámetros y una partición particular de los datos, de modo que no puede trasladarse a otro conjunto sin una comprobación experimental. La evaluación debe realizarse, además, sobre datos que no hayan intervenido en la selección de características, el ajuste de hiperparámetros ni la elección del modelo \parencite{collins2024tripod,riley2024external}.
+\end{textoNuevoBloque}
 
-En el contexto nacional y andino, los sistemas de salud pública carecen de repositorios abiertos de microdatos oncológicos con seguimiento longitudinal diario. Esta limitación de infraestructura informática obliga a utilizar registros latinoamericanos abiertos y validados (como el RHC-SP) para auditar con rigor estas fallas metodológicas y establecer protocolos transferibles a sistemas sanitarios con recursos limitados.
+\begin{textoNuevoBloque}
+La presente investigación se centra en la optimización y evaluación comparativa de modelos de \gls{ml} para predecir la supervivencia de pacientes con cáncer de pulmón mediante datos clínicos del \gls{rhcsp}, administrado por la \gls{fosp}. Se plantea estudiar modelos de supervivencia que permitan considerar el seguimiento incompleto de los pacientes y, de manera complementaria, una formulación de clasificación a un horizonte temporal definido cuando los datos permitan construirla de forma válida.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+El procedimiento propuesto comprende el análisis y preprocesamiento de los datos, la selección de características, el ajuste sistemático de hiperparámetros, la comparación con configuraciones de referencia y la evaluación sobre datos que no hayan intervenido en el ajuste. Se emplearán métricas acordes con la naturaleza del desenlace y se analizará la incertidumbre de las diferencias observadas. La investigación busca aportar evidencia experimental sobre el efecto de la optimización en el rendimiento predictivo de los modelos evaluados; no se presupone que todos los modelos mejoren ni que los resultados puedan trasladarse directamente a otros hospitales. La interpretación tendrá en cuenta las características de la cohorte, la calidad de los registros y las limitaciones de generalización.
+\end{textoNuevoBloque}
 
 \subsection{Glosario y Fundamentación Conceptual de la Realidad Problemática}
 
-Para garantizar la correcta interpretación y defensa técnica de los conceptos empleados en el planteamiento, se precisan los siguientes términos clínicos y computacionales:
+Para garantizar la correcta interpretación de los conceptos empleados en el planteamiento, se precisan los siguientes términos clínicos y computacionales:
 
 \begin{enumerate}
-    \item \textbf{Estadios Clínicos del Cáncer (I, II, III y IV):} Los estadios tempranos (I y II) comprenden neoplasias pequeñas confinadas al parénquima pulmonar susceptibles de cirugía curativa. Los estadios avanzados engloban al Estadio III (invasión a ganglios mediastínicos o estructuras torácicas vitales, con cirugía inviable) y al Estadio IV (metástasis diseminada a órganos distantes como cerebro, huesos o hígado, incurable), cuya proporción en la cohorte se determina a partir de la descripción de los datos cuando estos sean obtenidos.
-    \item \textbf{Histopatología:} Subtipo celular del tumor determinado por biopsia. Engloba al carcinoma de células pequeñas (microcítico, de proliferación ultrarrápida y alta agresividad) y de células no pequeñas (adenocarcinoma y carcinoma epidermoide), exhibiendo patrones biológicos y de supervivencia disímiles.
-    \item \textbf{Comorbilidades:} Enfermedades crónicas preexistentes (EPOC, diabetes, cardiopatías) que merman la reserva fisiológica del paciente, impidiendo tolerar cirugías mayores o quimioterapias agresivas y elevando el riesgo de muerte precoz por toxicidad.
-    \item \textbf{Tabaquismo:} Historial de exposición acumulada al tabaco; constituye el principal agente etiológico del cáncer de pulmón y altera profundamente el microambiente celular y la respuesta terapéutica.
-    \item \textbf{Estado Funcional del Paciente (ECOG):} Escala ordinal de 0 a 4 que mide el grado de autonomía del enfermo en su vida diaria. Un valor ECOG $\ge 2$ denota incapacidad laboral o confinamiento en cama, constituyendo un predictor independiente de alta mortalidad a corto plazo.
-    \item \textbf{Censura a la Derecha (\textit{Right-Censoring}):} Condición en la cual el seguimiento clínico finaliza antes de observar la muerte del paciente. Los clasificadores binarios tradicionales eliminan erróneamente estas observaciones; los modelos de supervivencia incorporan este tiempo parcial en la verosimilitud sin pérdida de información.
-    \item \textbf{Calibración Probabilística Clínica:} Grado de concordancia entre la probabilidad predicha por el algoritmo y la tasa real observada de eventos en la población. Se evalúa formalmente mediante el \textit{Brier Score}.
-    \item \textbf{Fuga Temporal (\textit{Look-Ahead Bias}):} Sesgo metodológico producido cuando se incluyen como predictoras variables que cronológicamente ocurrieron con posterioridad al momento basal del diagnóstico (e.g., cirugías o radioterapias posteriores), inflando artificialmente el rendimiento en laboratorio.
-    \item \textbf{Heterogeneidad de los Datos Clínicos:} Variabilidad en el origen, la codificación, la completitud y la distribución de las variables de los registros clínicos, derivada de distintos servicios, periodos y prácticas de registro. Obliga a un proceso de preparación y estandarización previo al modelado.
+    \item \textbf{Estadios clínicos del cáncer (I, II, III y IV):} los estadios tempranos (I y II) comprenden neoplasias pequeñas confinadas al parénquima pulmonar, susceptibles de cirugía curativa. Los estadios avanzados engloban el estadio III (invasión de ganglios mediastínicos o estructuras torácicas, con cirugía frecuentemente inviable) y el estadio IV (metástasis a distancia), cuya proporción en la cohorte se determina a partir de la descripción de los datos cuando estos sean obtenidos.
+    \item \textbf{Histopatología:} subtipo celular del tumor determinado por biopsia. Comprende el carcinoma de células pequeñas (\gls{sclc}), de proliferación rápida y alta agresividad, y el carcinoma de células no pequeñas (\gls{nsclc}), que incluye el adenocarcinoma y el carcinoma epidermoide, con patrones biológicos y de supervivencia distintos.
+    \item \textbf{Comorbilidades:} enfermedades crónicas preexistentes (EPOC, diabetes, cardiopatías) que reducen la reserva fisiológica del paciente e influyen en la tolerancia al tratamiento y en el riesgo de muerte.
+    \item \textbf{Tabaquismo:} historial de exposición acumulada al tabaco; constituye el principal factor de riesgo del cáncer de pulmón y se asocia con diferencias en la respuesta terapéutica.
+    \item \textbf{Estado funcional del paciente (ECOG):} escala ordinal de 0 a 4 que mide el grado de autonomía del enfermo. Un valor ECOG mayor o igual a 2 denota limitación importante de la actividad y se asocia con mayor riesgo de mortalidad; su disponibilidad en el registro se verifica antes de incorporarlo como predictor.
+    \item \textbf{Censura a la derecha:} condición en la cual el seguimiento clínico finaliza antes de observar la muerte del paciente. Los clasificadores binarios que excluyen estas observaciones introducen un sesgo de selección; los modelos de supervivencia incorporan el tiempo parcial de seguimiento en la verosimilitud \parencite{denfeld2023survival}.
+    \item \textbf{Calibración probabilística:} grado de concordancia entre la probabilidad predicha por el algoritmo y la frecuencia observada del evento. Se evalúa con el \textit{Brier Score} y sus variantes dependientes del tiempo \parencite{zhu2025brier}.
+    \item \textbf{Fuga temporal (\textit{look-ahead bias}):} sesgo producido cuando se incluyen como predictoras variables que cronológicamente ocurrieron después del momento basal del diagnóstico, como cirugías o tratamientos posteriores, lo que infla artificialmente el rendimiento en laboratorio \parencite{vandemortel2025leakage}.
+    \item \textbf{Heterogeneidad de los datos clínicos:} variabilidad en el origen, la codificación, la completitud y la distribución de las variables de los registros clínicos, derivada de distintos servicios, periodos y prácticas de registro. Obliga a un proceso de preparación y estandarización previo al modelado.
 \end{enumerate}
 
 \section{Formulación del Problema}
@@ -42,79 +61,92 @@ Para garantizar la correcta interpretación y defensa técnica de los conceptos 
 
 \subsection{Problema General}
 \label{sec:problema_general}
-¿Cómo influye el desarrollo y la evaluación comparativa de modelos de aprendizaje automático en el rendimiento predictivo y la calibración para la predicción de supervivencia en pacientes con cáncer de pulmón, frente a sus configuraciones de referencia, bajo un protocolo validado sobre un conjunto de datos independiente?
+
+\begin{textoNuevoBloque}
+¿Cómo \colorProceso{optimizar y evaluar comparativamente} \colorMetodo{modelos de aprendizaje automático} para mejorar el rendimiento predictivo de la \colorContexto{supervivencia en pacientes con cáncer de pulmón mediante datos clínicos}?
+\end{textoNuevoBloque}
 
 \subsection{Problemas Específicos}
 \label{sec:problema_especifico}
+
+\begin{textoNuevoBloque}
 \begin{itemize}
-    \item[\textbf{PE1:}] ¿Qué procedimiento de preparación y depuración permite transformar los registros clínicos oncológicos en un conjunto de datos apto para el modelado de supervivencia, garantizando la representación correcta de la censura a la derecha y la exclusión de la información que no está disponible en el momento basal del diagnóstico?
-    \item[\textbf{PE2:}] ¿Qué rendimiento alcanzan los modelos de referencia —configuraciones por defecto o documentadas por sus autores, incluida la reproducción de la línea base de \textcite{cardoso2026cross}— en la predicción de la supervivencia de pacientes con cáncer de pulmón del RHC-SP?
-    \item[\textbf{PE3:}] ¿De qué manera cambia el rendimiento predictivo de los modelos candidatos cuando sus hiperparámetros se ajustan de manera sistemática frente a sus configuraciones de referencia, sin emplear para ello los datos de prueba?
-    \item[\textbf{PE4:}] ¿Se mantienen en un conjunto de datos independiente las diferencias observadas durante la optimización, en términos de discriminación ($C$-index, AUC), calibración probabilística (\textit{Brier Score}) y costo computacional?
-    \item[\textbf{PE5:}] ¿Qué variables clínicas sustentan las predicciones de los modelos optimizados y en qué medida su atribución es consistente con la exclusión de información posdiagnóstico?
+    \item[\textbf{PE1:}] ¿Cómo influyen el \colorProceso{preprocesamiento} de los datos clínicos y la \colorProceso{selección de características} en el rendimiento predictivo de los \colorMetodo{modelos de aprendizaje automático} para estimar la \colorContexto{supervivencia en pacientes con cáncer de pulmón}?
+    \item[\textbf{PE2:}] ¿En qué medida el \colorProceso{ajuste sistemático de hiperparámetros} mejora el rendimiento predictivo de los \colorMetodo{modelos de aprendizaje automático} respecto de sus configuraciones de referencia?
+    \item[\textbf{PE3:}] ¿Qué diferencias existen en el rendimiento predictivo de los \colorMetodo{modelos optimizados} para estimar la \colorContexto{supervivencia en pacientes con cáncer de pulmón}?
 \end{itemize}
+\end{textoNuevoBloque}
 
 \section{Delimitación de la Investigación}
 \label{sec:delimitacion}
 
 \subsection{Delimitación Espacial y Poblacional}
 \label{sec:delimitacion_espacial}
-La investigación se circunscribe a la cohorte de pacientes con diagnóstico histopatológico confirmado de cáncer de pulmón primario (código CIE-O-3: C34) registrados en el Registro Hospitalario de Cáncer de São Paulo (RHC-SP), coordinado y validado por la Fundación Oncocentro de São Paulo (FOSP).
 
-La delimitación explícita al código topográfico \textbf{C34} (\textit{Neoplasia maligna de bronquios y de pulmón}) garantiza precisión diagnóstica al analizar exclusivamente tumores primarios pulmonares, descartando metástasis originadas en otros órganos. La línea base directa de esta investigación, \textcite{cardoso2026cross}, reporta una cohorte de $N$ = 37,005 pacientes con cáncer de pulmón en este registro, ya filtrada según sus criterios de selección; el tamaño de la cohorte de la presente tesis se determina al aplicar los criterios documentados en el Capítulo~III, que incluye la auditoría de la discrepancia frente a la cifra de 38,831 registros que apareció en versiones anteriores de este documento sin fuente, cita ni script de extracción verificables (sección~\ref{sec:auditoria_cohorte}).
+La investigación se circunscribe a la cohorte de pacientes con diagnóstico histopatológico confirmado de cáncer de pulmón primario, identificado con el código topográfico C34 de la \gls{cieo3}, registrados en el \gls{rhcsp}, coordinado y validado por la \gls{fosp}. La delimitación al código topográfico C34 (\textit{neoplasia maligna de bronquios y de pulmón}) busca analizar exclusivamente tumores primarios pulmonares y descartar metástasis originadas en otros órganos.
 
-Asimismo, en el Perú y en la región Cusco, los sistemas hospitalarios públicos no disponen de repositorios abiertos de microdatos clínicos longitudinales. De conformidad con la \textbf{Ley N.{\textordmasculine} 29733 (Ley de Protección de Datos Personales en el Perú)} \parencite{ley29733}, las historias clínicas hospitalarias son confidenciales y carecen de plataformas públicas anonimizadas para experimentación computacional reproducible. Por ello, se fundamenta el uso del RHC-SP como un repositorio oncológico hospitalario público y auditable de Latinoamérica, cuyo volumen prescinde de la necesidad de fusionar bases de datos heterogéneas.
+El tamaño de la cohorte de esta investigación es un resultado del procedimiento de selección y no una cifra de partida. La línea base de \textcite{cardoso2026cross} reporta una cohorte de cáncer de pulmón en este registro, pero sus criterios de selección y su formulación binaria no se adoptan como propios. En el Capítulo~III se documentan los criterios de inclusión y exclusión, la depuración de duplicados y la construcción de los conjuntos de análisis; cualquier diferencia frente a tamaños publicados se explica en una tabla de conciliación.
+
+En el Perú, el acceso a microdatos oncológicos con seguimiento longitudinal y anonimización verificable es limitado. Por ello, y de conformidad con la normativa de protección de datos personales \parencite{anpd2025}, la investigación utiliza un registro hospitalario público y auditable de Latinoamérica, sin recurrir a historias clínicas identificables ni a datos personales de pacientes peruanos.
 
 \subsection{Delimitación Temporal}
 \label{sec:delimitacion_temporal}
-El estudio analiza los registros clínicos de pacientes diagnosticados entre el 1 de enero del año 2000 y el 31 de diciembre del año 2019, evaluando un horizonte de seguimiento longitudinal de tres años (1,095 días) posteriores a la fecha de diagnóstico basal.
 
-La justificación científica de fijar el corte en 2019 se sustenta directamente en la metodología de \textcite[p.~5]{cardoso2026cross}: \textit{«To exclude pandemic disruptions, only patients diagnosed between 2000 and 2019 were included, and all were residents of São Paulo, Brazil»}. Durante la emergencia sanitaria por COVID-19 (2020--2022), los servicios oncológicos sufrieron colapsos operativos masivos y alta mortalidad viral ajena al cáncer. Asimismo, los registros hospitalarios públicos presentan una latencia administrativa de 2 a 3 años para consolidar las defunciones con los registros civiles, por lo que los años posteriores a 2019 carecen de seguimiento cerrado a tres años.
+El estudio analiza los registros clínicos de pacientes diagnosticados entre el 1 de enero de 2000 y el 31 de diciembre de 2019, con un horizonte de seguimiento de tres años (1\,095 días) posterior a la fecha de diagnóstico basal. El corte en 2019 se adopta para excluir las disrupciones asistenciales asociadas a la pandemia de COVID-19 y para disponer de un cierre de seguimiento suficientemente consolidado, en línea con el criterio de la línea base que utilizó el mismo registro \parencite{cardoso2026cross}. La cobertura efectiva del archivo, la fecha de corte y la proporción de censura se verifican antes de modelar y se reportan como parte de la descripción de los datos.
 
 \subsection{Delimitación Teórica y Tecnológica}
 \label{sec:delimitacion_teorica}
-La investigación se restringe a la ciencia de datos y aprendizaje automático sobre \textbf{datos clínicos y demográficos estructurados (tabulares)}. Se consideran dos familias de modelos: clasificadores binarios basados en árboles (LightGBM y XGBoost), que operan sobre el horizonte fijo de tres años, y modelos de análisis de supervivencia que manejan censura a la derecha (Cox, \textit{Random Survival Forests}, \textit{DeepSurv} y \textit{XGBoost} con objetivo de supervivencia). La comparación entre ambas familias se realiza dentro de un procedimiento común de optimización de hiperparámetros y de evaluación en datos independientes, bajo las directrices del estándar internacional \textsc{tripod+ai} y con explicabilidad mediante valores \textsc{shap}.
 
-Se delimita igualmente el alcance de la optimización a estrategias de búsqueda sobre un espacio de hiperparámetros explícito, aplicadas exclusivamente sobre las particiones de entrenamiento y validación. Se excluye deliberadamente el procesamiento de bioimágenes médicas de alta resolución (TAC o PET) y secuenciación genómica de última generación (NGS), asegurando que los modelos resultantes sean computacionalmente viables y transferibles a sistemas de salud pública con recursos diagnósticos rutinarios estándar.
+La investigación se restringe a la ciencia de datos y al \gls{ml} sobre \textbf{datos clínicos y demográficos estructurados (tabulares)}. Se consideran modelos de análisis de supervivencia que manejan censura a la derecha (Cox penalizado, \gls{rsf}, \deepsurv{} y \xgboost{} con objetivo de supervivencia) y, de forma complementaria, clasificadores binarios a un horizonte fijo (\lightgbm{} y \xgboost) cuando el desenlace pueda construirse de forma válida. La comparación se realiza dentro de un procedimiento común de optimización y evaluación en datos independientes, bajo las directrices de \gls{tripodai} \parencite{collins2024tripod} y con interpretabilidad mediante valores \gls{shap} \parencite{salih2024shap}.
+
+Se excluye el procesamiento de bioimágenes médicas de alta resolución (TAC o PET) y la secuenciación genómica, de modo que los modelos resultantes sean computacionalmente viables y transferibles a sistemas de salud con recursos diagnósticos rutinarios. La optimización se limita a estrategias de búsqueda sobre un espacio de hiperparámetros explícito, aplicadas exclusivamente sobre las particiones de entrenamiento y validación.
 
 \section{Justificación de la Investigación}
 \label{sec:justificacion}
 
 \subsection{Justificación Teórica}
 \label{sec:justificacion_teorica}
+
 La investigación aporta evidencia sobre el efecto del ajuste sistemático de hiperparámetros en modelos que predicen la supervivencia de pacientes con cáncer de pulmón bajo censura a la derecha. La literatura consultada reporta el rendimiento de configuraciones puntuales, por lo que no permite determinar cuánto de ese rendimiento proviene de la estructura del modelo y cuánto de la búsqueda efectuada sobre los datos. El estudio permite contrastar, de manera cuantitativa, si las mejoras observadas durante la optimización persisten cuando los modelos se evalúan en datos independientes, y en qué medida el tratamiento de la censura y la calibración probabilística influyen en ese resultado. Este documento no asume que la optimización mejore necesariamente los indicadores: tal mejora es objeto de contraste experimental.
 
 \subsection{Justificación Práctica}
 \label{sec:justificacion_practica}
-Los servicios de salud con recursos limitados requieren criterios verificables antes de incorporar un modelo predictivo a su operación. El procedimiento propuesto produce evidencia comprobable sobre cuándo un modelo optimizado rinde mejor que su configuración de referencia, con qué costo de búsqueda y con qué nivel de calibración, lo cual es indispensable para decidir si su adopción está justificada. Asimismo, el resultado orienta a profesionales clínicos sobre las variables que el modelo considera relevantes, sin sustituir el juicio médico.
+
+Los servicios de salud con recursos limitados requieren criterios verificables antes de incorporar un modelo predictivo a su operación. El procedimiento propuesto produce evidencia comprobable sobre cuándo un modelo optimizado rinde mejor que su configuración de referencia, con qué costo de búsqueda y con qué nivel de calibración, lo cual es indispensable para decidir si su adopción está justificada. Asimismo, el resultado orienta a los profesionales clínicos sobre las variables que el modelo considera relevantes, sin sustituir el juicio médico.
 
 \subsection{Justificación Metodológica}
 \label{sec:justificacion_metodologica}
-El estudio incorpora e implementa formalmente las directrices del estándar internacional \textsc{tripod+ai} \parencite{collins2024tripod}. Con ello se establece un protocolo experimental riguroso que:
+
+El estudio incorpora las directrices de \gls{tripodai} \parencite{collins2024tripod} y las recomendaciones para el desarrollo y la validación de modelos predictivos clínicos \parencite{efthimiou2024developing,riley2024external}. Con ello se establece un protocolo experimental que:
 \begin{enumerate}
-    \item Elimina sesgos de fuga temporal (\textit{look-ahead bias}) garantizando que las predicciones operen estrictamente con variables basales conocidas al momento del diagnóstico.
-    \item Separa las particiones de entrenamiento, validación y prueba, de modo que la búsqueda de hiperparámetros no consulte los datos de prueba y la evaluación final se realice sobre un conjunto independiente.
-    \item Introduce la evaluación obligatoria de la calibración probabilística clínica mediante el \textit{Brier Score}, superando la práctica habitual de reportar únicamente métricas de discriminación ordinal (como AUC o exactitud balanceada).
-    \item Garantiza la interpretabilidad de los modelos mediante explicabilidad agnóstica con valores \textsc{shap}, identificando los factores de riesgo clínico de mayor peso para el soporte a decisiones médicas.
+    \item controla la fuga de información, garantizando que las predicciones utilicen variables disponibles en el momento basal del diagnóstico \parencite{vandemortel2025leakage};
+    \item separa las particiones de entrenamiento, validación y prueba, de modo que la búsqueda de hiperparámetros no consulte los datos de prueba;
+    \item evalúa la calibración probabilística mediante el \textit{Brier Score} y sus variantes dependientes del tiempo, además de la discriminación \parencite{zhu2025brier};
+    \item analiza la interpretabilidad de los modelos con valores \gls{shap}, sin atribuirles carácter causal \parencite{salih2024shap}.
 \end{enumerate}
 
 \subsection{Justificación Tecnológica}
 \label{sec:justificacion_tecnologica}
-Desde la perspectiva de la ingeniería de sistemas y ciencia de datos, se diseña y valida una canalización computacional reproducible y de código abierto para datos tabulares clínicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo y costo computacional de la búsqueda de hiperparámetros en arquitecturas basadas en árboles (LightGBM, XGBoost) frente a redes neuronales profundas de supervivencia (\textit{DeepSurv}), facilitando su eventual integración en sistemas de información hospitalaria con infraestructura computacional estándar. El espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto se fijan en el Capítulo~III (sección~\ref{sec:optimizacion}); el corte temporal definitivo de la partición depende de la verificación de las fechas del extracto y se registra al ejecutar la extracción.
+
+Desde la perspectiva de la ingeniería de sistemas y ciencia de datos, se diseña un procedimiento computacional reproducible para datos tabulares clínicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo y costo computacional de la búsqueda de hiperparámetros en arquitecturas basadas en árboles (\lightgbm, \xgboost) frente a redes neuronales de supervivencia (\deepsurv), facilitando su eventual integración en sistemas de información hospitalaria con infraestructura estándar. El espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto se fijan en el Capítulo~III (sección~\ref{sec:optimizacion}); el corte temporal definitivo de la partición depende de la verificación de las fechas del extracto.
 
 \section{Objetivos de la Investigación}
 \label{sec:objetivos}
 
 \subsection{Objetivo General}
 \label{sec:objetivo_general}
-Desarrollar y evaluar comparativamente modelos de aprendizaje automático para la predicción de supervivencia en pacientes con cáncer de pulmón a partir de datos clínicos, mediante un procedimiento reproducible de optimización de hiperparámetros y validación sobre un conjunto de datos independiente.
+
+\begin{textoNuevoBloque}
+\colorProceso{Optimizar y evaluar comparativamente} \colorMetodo{modelos de aprendizaje automático} para determinar su rendimiento predictivo en la estimación de la \colorContexto{supervivencia de pacientes con cáncer de pulmón mediante datos clínicos}.
+\end{textoNuevoBloque}
 
 \subsection{Objetivos Específicos}
 \label{sec:objetivo_especifico}
+
+\begin{textoNuevoBloque}
 \begin{itemize}
-    \item[\textbf{OE1:}] Preparar y depurar la cohorte clínica del RHC-SP, representando correctamente la censura a la derecha, excluyendo la información no disponible en el momento basal del diagnóstico y definiendo las particiones de entrenamiento, validación y prueba.
-    \item[\textbf{OE2:}] Implementar los modelos de referencia y sus configuraciones documentadas, incluida la reproducción de la línea base de \textcite{cardoso2026cross}, para establecer el rendimiento con el cual se compararán los modelos optimizados.
-    \item[\textbf{OE3:}] Ajustar sistemáticamente los hiperparámetros de los modelos candidatos mediante una estrategia de búsqueda definida y acotada, sin utilizar el conjunto de prueba.
-    \item[\textbf{OE4:}] Evaluar los modelos optimizados frente a sus configuraciones de referencia en el conjunto de prueba independiente, mediante métricas de discriminación ($C$-index, AUC), calibración probabilística (\textit{Brier Score}) y costo computacional.
-    \item[\textbf{OE5:}] Analizar, mediante valores \textsc{shap}, la atribución de las variables clínicas en los modelos optimizados y su consistencia con la exclusión de información posdiagnóstico.
+    \item[\textbf{OE1:}] \colorProceso{Analizar, preprocesar y estructurar} los datos clínicos para identificar \colorContexto{características predictivas relevantes asociadas con la supervivencia en pacientes con cáncer de pulmón}.
+    \item[\textbf{OE2:}] \colorProceso{Aplicar técnicas de optimización y ajuste de hiperparámetros} a los \colorMetodo{modelos de aprendizaje automático} seleccionados para mejorar su rendimiento predictivo respecto de sus configuraciones de referencia.
+    \item[\textbf{OE3:}] \colorProceso{Evaluar y comparar} el rendimiento de los \colorMetodo{modelos optimizados} mediante métricas apropiadas para determinar su capacidad predictiva en la estimación de la \colorContexto{supervivencia}.
 \end{itemize}
+\end{textoNuevoBloque}

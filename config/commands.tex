@@ -1,7 +1,10 @@
 % tesis/config/commands.tex
-% Definición de macros y comandos personalizados para notación matemática y clínica
+% Macros de notación, codificación semántica de colores, resaltado de cambios
+% y registro de abreviaturas.
 
-% Operadores matemáticos y estadísticos
+% ---------------------------------------------------------------------------
+% 1. Operadores matemáticos y estadísticos
+% ---------------------------------------------------------------------------
 \DeclareMathOperator*{\argmax}{arg\,max}
 \DeclareMathOperator*{\argmin}{arg\,min}
 \newcommand{\E}{\mathbb{E}}
@@ -20,16 +23,64 @@
 \newcommand{\catboost}{\textit{CatBoost}}
 \newcommand{\shap}{\textsc{shap}}
 
-% Resaltado de componentes estructurales de la investigación [P] + [T] + [C]
-% (Seminario de Investigación II - Msc. Raúl Huillca)
-\newcommand{\resaltar}[2]{%
-    \begingroup
-    \setlength{\fboxsep}{1.2pt}%
-    \colorbox{#1}{\strut #2}%
-    \endgroup
+% ---------------------------------------------------------------------------
+% 2. Codificación semántica de colores
+%    Marrón: procesos y acciones de investigación.
+%    Rojo: tecnología y métodos.
+%    Verde: contexto y aplicación.
+% ---------------------------------------------------------------------------
+\definecolor{procesobrown}{HTML}{8B4513}
+\definecolor{metodorojo}{HTML}{B22222}
+\definecolor{contextoverde}{HTML}{2E7D32}
+
+\newcommand{\colorProceso}[1]{\textcolor{procesobrown}{\textbf{#1}}}
+\newcommand{\colorMetodo}[1]{\textcolor{metodorojo}{\textbf{#1}}}
+\newcommand{\colorContexto}[1]{\textcolor{contextoverde}{\textbf{#1}}}
+
+% ---------------------------------------------------------------------------
+% 3. Resaltado amarillo de los cambios
+%    \textoNuevo para fragmentos breves sin comandos frágiles.
+%    textoNuevoBloque para párrafos completos con citas, referencias o matemáticas.
+% ---------------------------------------------------------------------------
+\sethlcolor{yellow}
+\newcommand{\textoNuevo}[1]{\hl{#1}}
+\soulregister\ref7
+\soulregister\eqref7
+
+\newtcolorbox{textoNuevoBloque}{
+    enhanced,
+    breakable,
+    colback=yellow!35,
+    colframe=yellow!35,
+    boxrule=0pt,
+    arc=0pt,
+    left=3pt,
+    right=3pt,
+    top=2pt,
+    bottom=2pt,
+    before skip=3pt,
+    after skip=3pt
 }
 
-% Atajos semánticos:
-\newcommand{\hlp}[1]{\resaltar{blue!20}{#1}}   % [P] Proceso / Acción
-\newcommand{\hlt}[1]{\resaltar{yellow!45}{#1}} % [T] Tecnología / Método
-\newcommand{\hlc}[1]{\resaltar{red!20}{#1}}    % [C] Contexto / Objeto / Propósito
+% ---------------------------------------------------------------------------
+% 4. Abreviaturas y acrónimos utilizados en el documento
+% ---------------------------------------------------------------------------
+\newacronym{ia}{IA}{inteligencia artificial}
+\newacronym{ml}{ML}{aprendizaje automático}
+\newacronym{dl}{DL}{aprendizaje profundo}
+\newacronym{auc}{AUC}{área bajo la curva}
+\newacronym{aucroc}{AUC-ROC}{área bajo la curva de características operativas del receptor}
+\newacronym{cindex}{C-index}{índice de concordancia}
+\newacronym{cieo3}{CIE-O-3}{Clasificación Internacional de Enfermedades para Oncología, tercera edición}
+\newacronym{fosp}{FOSP}{Fundação Oncocentro de São Paulo}
+\newacronym{rhcsp}{RHC/SP}{Registro Hospitalario de Cáncer de São Paulo}
+\newacronym{gbdt}{GBDT}{\textit{gradient-boosted decision trees}}
+\newacronym{ibs}{IBS}{\textit{Integrated Brier Score}}
+\newacronym{nsclc}{NSCLC}{cáncer de pulmón de células no pequeñas}
+\newacronym{sclc}{SCLC}{cáncer de pulmón de células pequeñas}
+\newacronym{rsf}{RSF}{\textit{Random Survival Forest}}
+\newacronym{shap}{SHAP}{\textit{SHapley Additive exPlanations}}
+\newacronym{tnm}{TNM}{tumor, ganglios y metástasis}
+\newacronym{tripodai}{TRIPOD+AI}{guía de reporte de modelos predictivos clínicos que utilizan regresión o aprendizaje automático}
+
+\makenoidxglossaries

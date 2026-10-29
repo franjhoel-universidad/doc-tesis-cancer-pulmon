@@ -14,11 +14,11 @@
 \midrule
 $C$-index de Harrell & Discriminación & \textbf{Métrica principal de contraste} en el análisis de supervivencia; se calcula sobre el conjunto de prueba con las predicciones de todos los modelos comparados. \\
 \addlinespace
-$C$-index con ponderación IPCW (Uno) & Discriminación & Análisis de sensibilidad de la métrica principal, orientado a reducir la dependencia de la función de censura \parencite{uno2011cstatistics}. \\
+$C$-index con ponderación IPCW (Uno) & Discriminación & Análisis de sensibilidad de la métrica principal, orientado a reducir la dependencia de la función de censura \parencite{hartman2023pitfalls}. \\
 \addlinespace
-AUC dependiente del tiempo, $t = 12$ y $36$ meses & Discriminación & Parejas acumulativas/dinámicas con ponderación por censura \parencite{heagerty2005survival}; evalúa el ordenamiento de riesgos en horizontes clínicamente interpretables. \\
+AUC dependiente del tiempo, $t = 12$ y $36$ meses & Discriminación & Parejas acumulativas/dinámicas con ponderación por censura \parencite{beyene2023tdroc}; evalúa el ordenamiento de riesgos en horizontes clínicamente interpretables. \\
 \addlinespace
-Brier Score a $t = 12$ y $36$ meses & Calibración & Error cuadrático medio de la probabilidad predicha con ponderación por la función de censura \parencite{graf1999assessment}; métrica de contraste de la hipótesis HE3. \\
+Brier Score a $t = 12$ y $36$ meses & Calibración & Error cuadrático medio de la probabilidad predicha con ponderación por la función de censura \parencite{zhu2025brier}; métrica de calibración. \\
 \addlinespace
 \textit{Integrated Brier Score} en $[0, 36]$ meses & Calibración & Resumen integrado de la calibración en todo el intervalo evaluado; se reporta siempre junto con el intervalo de tiempo de integración. \\
 \addlinespace
@@ -31,5 +31,5 @@ Tiempo total de búsqueda, número de configuraciones y tiempo de inferencia por
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} La discriminación y la calibración se reportan por separado: un modelo puede ordenar bien a los riesgos de los pacientes y, al mismo tiempo, producir probabilidades mal calibradas. Todas las métricas se calculan sobre el mismo conjunto de registros de prueba para cada comparación; la función de censura empleada en el ponderador se estima sobre el propio conjunto de evaluación \parencite{graf1999assessment}.}
+\footnotesize{\textit{Nota.} La discriminación y la calibración se reportan por separado: un modelo puede ordenar bien a los riesgos de los pacientes y, al mismo tiempo, producir probabilidades mal calibradas. Todas las métricas se calculan sobre el mismo conjunto de registros de prueba para cada comparación; la función de censura empleada en el ponderador se estima sobre el propio conjunto de evaluación \parencite{zhu2025brier}.}
 \end{table}

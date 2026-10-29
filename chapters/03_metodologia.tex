@@ -113,7 +113,7 @@ El diccionario distingue entre óbito por cáncer (código 3) y óbito por otras
 
 \begin{itemize}
     \item \textbf{No} se denomina al desenlace principal «mortalidad específica por cáncer» ni «supervivencia cáncer-específica».
-    \item Un análisis de riesgos competitivos \parencite{finegray1999} (muerte por cáncer frente a muerte por otras causas) se reserva como análisis \textbf{secundario exploratorio}, condicionado a verificar previamente la completitud de la atribución causal en el extracto; si esa verificación falla, el análisis no se reporta.
+    \item Un análisis de riesgos competitivos \parencite{monterrubio2024competing} (muerte por cáncer frente a muerte por otras causas) se reserva como análisis \textbf{secundario exploratorio}, condicionado a verificar previamente la completitud de la atribución causal en el extracto; si esa verificación falla, el análisis no se reporta.
 \end{itemize}
 
 \subsection{Horizonte de predicción y seguimientos incompletos}
@@ -122,11 +122,11 @@ El horizonte principal de seguimiento es de \textbf{tres años (1\,095 días)} d
 
 Las reglas de tratamiento del seguimiento incompleto son:
 \begin{enumerate}
-    \item Los pacientes vivos al último contacto se \textbf{censuran} en $\Delta t$ y se \textbf{conservan} en el análisis de supervivencia: su información parcial es legítima y su descarte introduciría un sesgo de selección \parencite{kaplanmeier1958}.
+    \item Los pacientes vivos al último contacto se \textbf{censuran} en $\Delta t$ y se \textbf{conservan} en el análisis de supervivencia: su información parcial es legítima y su descarte introduciría un sesgo de selección \parencite{denfeld2023survival}.
     \item Los pacientes con pérdida de seguimiento (\texttt{PERDASEG} = 1) se marcan como tales y se evalúan en un análisis de sensibilidad; la pérdida de seguimiento no se interpreta como supervivencia ni como muerte.
     \item Las muertes registradas el mismo día del diagnóstico ($\Delta t = 0$) se conservan como eventos, con $\Delta t = 0{,}5$ días, regla fijada previamente para evitar tiempos nulos; los empates se tratan según la implementación empleada (promedio de pares comparables).
     \item La censura administrativa se establece en la fecha de corte del extracto; ningún paciente se sigue más allá de esa fecha.
-    \item Antes de modelar se reportan: la distribución de $\Delta t$, la proporción de eventos y de censuras, y la mediana de seguimiento estimada por el método inverso de Kaplan-Meier \parencite{kaplanmeier1958}. Si la proporción de censura o el número de eventos resultan insuficientes, se ajusta el alcance del análisis y se documenta.
+    \item Antes de modelar se reportan: la distribución de $\Delta t$, la proporción de eventos y de censuras, y la mediana de seguimiento estimada por el método inverso de Kaplan-Meier \parencite{denfeld2023survival}. Si la proporción de censura o el número de eventos resultan insuficientes, se ajusta el alcance del análisis y se documenta.
 \end{enumerate}
 
 \subsection{Formulación binaria secundaria}
@@ -146,7 +146,7 @@ Esta tarea binaria es \emph{secundaria}: no sustituye al desenlace de superviven
 
 \subsection{Momento de predicción y regla de admisibilidad}
 
-El momento de predicción es el \textbf{diagnóstico}. Una variable se admite como predictor solo si cumple simultáneamente tres condiciones: (i) está disponible en el registro en ese momento; (ii) no forma parte del desenlace ni de su definición; (iii) no es un descendiente de las decisiones terapéuticas o del curso posterior de la enfermedad \parencite{kaufman2012leakage}. Todo lo demás se excluye, se justifica y se documenta.
+El momento de predicción es el \textbf{diagnóstico}. Una variable se admite como predictor solo si cumple simultáneamente tres condiciones: (i) está disponible en el registro en ese momento; (ii) no forma parte del desenlace ni de su definición; (iii) no es un descendiente de las decisiones terapéuticas o del curso posterior de la enfermedad \parencite{vandemortel2025leakage}. Todo lo demás se excluye, se justifica y se documenta.
 
 \subsection{Auditoría de \texttt{ULTINFO} y \texttt{DTULTINFO}}
 
@@ -167,7 +167,7 @@ Se declaran \textbf{dos conjuntos de predictores}, porque la línea base incluye
     \item \textbf{Conjunto B (basal auditorizado):} el conjunto de la Tabla~\ref{tab:predictores_admisibles}, obtenido eliminando del conjunto A todo lo que no supera la regla de admisibilidad (Tabla~\ref{tab:predictores_fuga}).
 \end{itemize}
 
-Las comparaciones entre configuración de referencia y configuración optimizada se realizan \emph{dentro} de cada conjunto; la comparación entre conjuntos A y B se reporta como análisis de sensibilidad y permite cuantificar el efecto de excluir información posdiagnóstico, en línea con el objetivo específico PE5. No se atribuye a priori superioridad a ninguno de los dos conjuntos.
+Las comparaciones entre configuración de referencia y configuración optimizada se realizan \emph{dentro} de cada conjunto; la comparación entre los conjuntos A y B se reporta como análisis de sensibilidad y permite cuantificar el efecto de excluir información posdiagnóstico. No se atribuye a priori superioridad a ninguno de los dos conjuntos ni se declara un objetivo adicional por esta comparación.
 
 \input{tables/predictores_admisibles.tex}
 
@@ -184,12 +184,29 @@ El preprocesamiento se ejecuta como una secuencia versionada de pasos, cada uno 
     \item \textbf{Duplicados y unicidad:} aplicación de la regla de un registro por paciente de la sección~\ref{sec:poblacion}, con reporte del número de duplicados detectados.
     \item \textbf{Armonización de la morfología:} el registro emplea la 2.ª edición de la CID-O para diagnósticos hasta 2005 y la 3.ª edición a partir de 2006 \parencite{fosp2026dicionario}; por ello la morfología se recodifica en categorías clínicas amplias (carcinoma de células pequeñas frente a no pequeñas, con sus subtipos principales) en lugar de códigos finos, y se incorpora el año de diagnóstico como proxy de la edición y de la práctica de registro.
     \item \textbf{Codificación y escalado:} la codificación de categóricas (one-hot u ordinal) y la estandarización z-score, necesaria para el modelo de Cox y para \deepsurv, se \textbf{aprenden exclusivamente con la partición de entrenamiento} de cada pliegue y se aplican después; para los modelos basados en árboles se emplean códigos enteros sin escalar.
-    \item \textbf{Valores faltantes:} no se imputan numéricamente códigos categóricos: las categorías «sin información» y «no se aplica» se conservan como categorías informativas del registro. Si fuera necesaria una imputación numérica, se realiza con mediana o moda del entrenamiento, dentro del pliegue, conforme a \textcite{little2019missing}. Las variables recién incorporadas al registro (raza/color, estado civil, ocupación, hábitos y antecedentes familiares) se someten a una \textbf{regla de cobertura mínima pre-registrada}: si más del 50\% de sus valores no son informativos en la partición de entrenamiento, se excluyen del modelo principal y se analizan en una sensibilidad.
-    \item \textbf{Desbalance de clases:} en la tarea binaria se asignan pesos inversamente proporcionales a la frecuencia de cada clase, calculados \emph{solo} con la partición de entrenamiento. No se emplean técnicas de sobremuestreo sintético en el análisis principal \parencite{he2009learning}, para no alterar la distribución de riesgo observada.
-    \item \textbf{Control de fuga por construcción:} ninguna transformación, selección de categorías, umbral ni escala se calcula con información de validación o de prueba \parencite{kaufman2012leakage}; el código de preprocesamiento es un transformador entrenable que se ajusta dentro del pliegue correspondiente.
+    \item \textbf{Valores faltantes:} no se imputan numéricamente códigos categóricos: las categorías «sin información» y «no se aplica» se conservan como categorías informativas del registro. Si fuera necesaria una imputación numérica, se realiza con mediana o moda del entrenamiento, dentro del pliegue, conforme a \textcite{nijman2022missing}. Las variables recién incorporadas al registro (raza/color, estado civil, ocupación, hábitos y antecedentes familiares) se someten a una \textbf{regla de cobertura mínima pre-registrada}: si más del 50\% de sus valores no son informativos en la partición de entrenamiento, se excluyen del modelo principal y se analizan en una sensibilidad.
+    \item \textbf{Desbalance de clases:} en la tarea binaria se asignan pesos inversamente proporcionales a la frecuencia de cada clase, calculados \emph{solo} con la partición de entrenamiento. No se emplean técnicas de sobremuestreo sintético en el análisis principal \parencite{werner2022imbalanced}, para no alterar la distribución de riesgo observada.
+    \item \textbf{Control de fuga por construcción:} ninguna transformación, selección de categorías, umbral ni escala se calcula con información de validación o de prueba \parencite{vandemortel2025leakage}; el código de preprocesamiento es un transformador entrenable que se ajusta dentro del pliegue correspondiente.
 \end{enumerate}
 
 Antes de modelar se publica una tabla de calidad: faltantes por variable, proporción de censura por año de diagnóstico, frecuencia de categorías raras (agrupadas si es necesario) y distribución de la variable de estadio.
+
+\subsection{Selección de Características y Ablación del Preprocesamiento}
+\label{sec:seleccion_caracteristicas}
+
+\begin{textoNuevoBloque}
+Para contrastar HE1 se define una \textbf{ablación pre-registrada} con tres configuraciones del mismo modelo y la misma partición:
+
+\begin{enumerate}
+    \item \textbf{R0 (referencia de preprocesamiento):} conjunto B de predictores admisibles, codificación categórica directa y sin tratamiento explícito de faltantes ni selección de características.
+    \item \textbf{R1 (preprocesamiento completo):} conjunto B con la secuencia de la sección~\ref{sec:preprocesamiento}, incluida la armonización de morfología, la codificación y el tratamiento de faltantes, pero \textbf{sin} selección de características.
+    \item \textbf{R2 (preprocesamiento y selección):} R1 más selección de características ajustada dentro de cada pliegue de entrenamiento.
+\end{enumerate}
+
+La selección de R2 combina un filtro y un criterio integrado. El filtro conserva las variables con asociación univariada al desenlace por encima de la mediana de su estadístico en el pliegue: puntuación de log-rank para supervivencia y información mutua para la tarea binaria. El criterio integrado ordena las variables por importancia de permutación obtenida de un modelo de árboles ajustado solo con el pliegue y retiene aquellas cuya importancia acumulada alcanza el 90\% de la importancia total, con un máximo de 20 variables. La intersección de ambos conjuntos se fija por pliegue; si la intersección queda vacía, se conserva el conjunto del filtro. El número de variables retenidas y su frecuencia de selección entre pliegues se reportan como parte del resultado, no como un supuesto.
+
+La comparación R0--R1 aísla el efecto del preprocesamiento y R1--R2 el de la selección. Ambas diferencias se estiman con la métrica principal de la sección~\ref{sec:metricas} y con bootstrap emparejado. Esta ablación se ejecuta para todos los modelos candidatos, de modo que HE1 no dependa de un único algoritmo.
+\end{textoNuevoBloque}
 
 \section{Pipeline Experimental}
 \label{sec:pipeline}
@@ -199,7 +216,7 @@ El procedimiento completo se ejecuta en 11 etapas, en este orden, y cada una dej
 \begin{enumerate}
     \item \textbf{Construcción documentada de la cohorte:} script que aplica los criterios de la sección~\ref{sec:criterios} y produce los conjuntos $S_0$--$S_3$ con su diagrama de flujo.
     \item \textbf{Auditoría del desenlace y de la fuga:} verificación de la construcción de $(T, \delta)$, de la lista de variables excluidas y de la disponibilidad temporal de cada predictor.
-    \item \textbf{Preprocesamiento por pliegue:} transformadores ajustados únicamente con el entrenamiento (sección~\ref{sec:preprocesamiento}).
+    \item \textbf{Preprocesamiento y selección de características por pliegue:} transformadores y selectores ajustados únicamente con el entrenamiento (secciones~\ref{sec:preprocesamiento} y~\ref{sec:seleccion_caracteristicas}).
     \item \textbf{Partición en entrenamiento, validación y prueba:} congelada y persistida como archivo, con su semilla y su regla de formación (sección~\ref{sec:validacion}).
     \item \textbf{Entrenamiento de las configuraciones de referencia:} modelos con valores por defecto o documentados, sin búsqueda alguna.
     \item \textbf{Fijación de los espacios de búsqueda y del presupuesto:} Tabla~\ref{tab:hiperparametros}, registrada antes de la primera búsqueda.
@@ -210,7 +227,7 @@ El procedimiento completo se ejecuta en 11 etapas, en este orden, y cada una dej
     \item \textbf{Registro de experimentos:} semillas, versiones, tiempos, parámetros y métricas en un manifiesto reproducible (sección~\ref{sec:reproducibilidad}).
 \end{enumerate}
 
-La separación entre las etapas 7--8 y la 9 es el mecanismo central de protección del conjunto de prueba: la búsqueda nunca consulta ese conjunto, y la evaluación se ejecuta una sola vez por configuración congelada \parencite{cawley2010overfitting}.
+La separación entre las etapas 7--8 y la 9 es el mecanismo central de protección del conjunto de prueba: la búsqueda nunca consulta ese conjunto, y la evaluación se ejecuta una sola vez por configuración congelada \parencite{barrenada2024overfitting}.
 
 \section{Modelos de Referencia y Modelos Candidatos}
 \label{sec:modelos}
@@ -219,15 +236,15 @@ No se persigue una colección exhaustiva de algoritmos, sino un conjunto mínimo
 
 \subsection{Vía binaria (tarea secundaria a tres años)}
 
-\lightgbm{} y \xgboost{} como clasificadores de potenciación de gradiente \parencite{ke2017lightgbm, chen2016xgboost}, reproduciendo la familia empleada por la línea base. Su \textbf{configuración de referencia} son los valores por defecto de las versiones registradas del software, más el pesado de clases descrito; la reproducción de las métricas publicadas por la línea base se reporta como verificación del marco, no como objetivo de rendimiento.
+\lightgbm{} y \xgboost{} como clasificadores de potenciación de gradiente \parencite{boldini2023gradient, wiens2025xgboost}, reproduciendo la familia empleada por la línea base. Su \textbf{configuración de referencia} son los valores por defecto de las versiones registradas del software, más el pesado de clases descrito; la reproducción de las métricas publicadas por la línea base se reporta como verificación del marco, no como objetivo de rendimiento.
 
 \subsection{Vía de supervivencia (desenlace primario)}
 
 \begin{itemize}
-    \item \textbf{Modelo de riesgos proporcionales de Cox} \parencite{cox1972regression}, en su versión penalizada (\textit{ridge} o red elástica neta) \parencite{verweij1994penalized}. Actúa como modelo de referencia interpretable: sus coeficientes aportan una línea base explicativa y su verificación de proporcionalidad de riesgos se evalúa con residuos ponderados \parencite{grambsch1994diagnostics}. Su incumplimiento se reporta, no se oculta.
-    \item \textbf{\textit{Random Survival Forests}} \parencite{ishwaran2008random}, que particiona los nodos con un criterio de log-rank adaptado a la censura y captura interacciones sin asumir linealidad.
-    \item \textbf{\deepsurv} \parencite{katzman2018deepsurv}, red neuronal que sustituye el predictor lineal de Cox por una función no lineal y se entrena con verosimilitud parcial negativa; precedente directo en cáncer de pulmón \parencite{jin2023deepsurv}.
-    \item \textbf{\xgboost{} con objetivo de supervivencia}, formulado preferentemente como modelo de tiempo de fallo acelerado (AFT) \parencite{klein2003survival}, que no exige proporcionalidad de riesgos y admite observaciones censuradas mediante límites inferior y superior del tiempo; se mantiene también la variante de riesgos proporcionales del mismo motor como contraste de formulación dentro del mismo algoritmo.
+    \item \textbf{Modelo de riesgos proporcionales de Cox} \parencite{wiegrebe2024deep}, en su versión penalizada (\textit{ridge} o red elástica neta) \parencite{dai2024penalized}. Actúa como modelo de referencia interpretable: sus coeficientes aportan una línea base explicativa y su verificación de proporcionalidad de riesgos se evalúa con residuos ponderados \parencite{sjolander2024why}. Su incumplimiento se reporta, no se oculta.
+    \item \textbf{\textit{Random Survival Forests}} \parencite{wiegrebe2024deep}, que particiona los nodos con un criterio de log-rank adaptado a la censura y captura interacciones sin asumir linealidad.
+    \item \textbf{\deepsurv} \parencite{wiegrebe2024deep}, red neuronal que sustituye el predictor lineal de Cox por una función no lineal y se entrena con verosimilitud parcial negativa; precedente directo en cáncer de pulmón \parencite{jin2023deepsurv}.
+    \item \textbf{\xgboost{} con objetivo de supervivencia}, formulado preferentemente como modelo de tiempo de fallo acelerado (AFT) \parencite{barnwal2022survival}, que no exige proporcionalidad de riesgos y admite observaciones censuradas mediante límites inferior y superior del tiempo; se mantiene también la variante de riesgos proporcionales del mismo motor como contraste de formulación dentro del mismo algoritmo.
 \end{itemize}
 
 \lightgbm{} no se incluye en la vía de supervivencia porque no ofrece un objetivo de supervivencia nativo: forzar una regresión sobre el tiempo observado ignoraría la censura y contaminaría la comparación. Tampoco se incluyen máquinas de vectores de soporte ni ensambles sin objetivo que trate la censura, por la misma razón y por su menor transferencia a entornos hospitalarios con recursos estándar. Con cuatro modelos de supervivencia y dos de clasificación, la comparación mantiene un tamaño manejable y cada familia está representada por un motivo explícito.
@@ -237,17 +254,17 @@ No se persigue una colección exhaustiva de algoritmos, sino un conjunto mínimo
 
 \subsection{Función objetivo y selección}
 
-En la vía de supervivencia, la función objetivo es la \textbf{media del $C$-index de Harrell} \parencite{harrell1996multivariable} en la partición de validación interna; en la vía binaria, la \textbf{media de la exactitud balanceada}, métrica de referencia de la literatura que se quiere reproducir. La calibración \textbf{no} se incorpora a la función objetivo: se reserva para la evaluación, de modo que la optimización responda a una sola dimensión y la degradación de la calibración pueda detectarse como resultado (hipótesis HE3).
+En la vía de supervivencia, la función objetivo es la \textbf{media del $C$-index de Harrell} \parencite{alabdallah2024concordance} en la partición de validación interna; en la vía binaria, la \textbf{media de la exactitud balanceada}, métrica de referencia de la literatura que se quiere reproducir. La calibración \textbf{no} se incorpora a la función objetivo: se reserva para la evaluación, de modo que la optimización responda a una sola dimensión y la degradación de la calibración pueda detectarse y reportarse como resultado secundario.
 
 \subsection{Estrategia y presupuesto}
 
-La estrategia principal es la \textbf{búsqueda bayesiana por proceso de estimadores de tamaños de muestras (TPE)} implementada en \textit{Optuna} \parencite{akiba2019optuna}, basada en la evidencia de que la búsqueda aleatoria bien acotada supera a la búsqueda en cuadrícula y que los métodos adaptativos aprovechan mejor el presupuesto \parencite{bergstra2012random}. Como estrategia de referencia se ejecuta, con el mismo presupuesto, una \textbf{búsqueda aleatoria}, lo que permite discernir si la adaptividad aporta algo medible en este problema.
+La estrategia principal es la \textbf{búsqueda bayesiana por proceso de estimadores de tamaños de muestras (TPE)} implementada en \textit{Optuna} \parencite{optuna2025docs}, basada en la evidencia de que la búsqueda aleatoria bien acotada supera a la búsqueda en cuadrícula y que los métodos adaptativos aprovechan mejor el presupuesto \parencite{bischl2023hyperparameter}. Como estrategia de referencia se ejecuta, con el mismo presupuesto, una \textbf{búsqueda aleatoria}, lo que permite discernir si la adaptividad aporta algo medible en este problema.
 
 El presupuesto pre-registrado es de \textbf{50 ensayos por modelo y vía}, con poda mediana (\textit{median pruning}) a partir de 5 evaluaciones intermedias, límite de tiempo por ensayo y detención temprana dentro de cada ensayo. Estos valores son decisiones de diseño: si el cómputo disponible o la estructura de los datos obligan a modificarlos, el cambio se decide y se registra \emph{antes} de examinar el conjunto de prueba, con su justificación.
 
 \subsection{Selección del modelo final}
 
-Para cada modelo se selecciona la configuración con mejor media de la función objetivo en la validación interna; en caso de empate se prefiere la menor \textit{Integrated Brier Score} y, después, la configuración de menor complejidad (menor número de parámetros activos o mayor regularización). Se fija entonces el número de iteraciones mediante detención temprana sobre la validación, se reentrena el modelo con esa configuración y ese número de iteraciones, y se \textbf{congela} antes de la evaluación. El número total de configuraciones exploradas se reporta junto con el rendimiento obtenido, porque el sobreajuste de selección crece con el presupuesto empleado \parencite{cawley2010overfitting}.
+Para cada modelo se selecciona la configuración con mejor media de la función objetivo en la validación interna; en caso de empate se prefiere la menor \textit{Integrated Brier Score} y, después, la configuración de menor complejidad (menor número de parámetros activos o mayor regularización). Se fija entonces el número de iteraciones mediante detención temprana sobre la validación, se reentrena el modelo con esa configuración y ese número de iteraciones, y se \textbf{congela} antes de la evaluación. El número total de configuraciones exploradas se reporta junto con el rendimiento obtenido, porque el sobreajuste de selección crece con el presupuesto empleado \parencite{barrenada2024overfitting}.
 
 \input{tables/hiperparametros.tex}
 
@@ -256,7 +273,7 @@ Para cada modelo se selecciona la configuración con mejor media de la función 
 
 \subsection{Partición principal}
 
-La partición primaria respeta el orden cronológico del registro: los pacientes se ordenan por año de diagnóstico y se asignan aproximadamente los primeros 60\% al entrenamiento, los 20\% siguientes a validación y el 20\% final a prueba, con los cortes fijados en años completos y registrados antes de modelar. Este esquema evita que información de periodos posteriores entre en el entrenamiento y constituye una validación temporal \parencite{steyerberg2016validation}.
+La partición primaria respeta el orden cronológico del registro: los pacientes se ordenan por año de diagnóstico y se asignan aproximadamente los primeros 60\% al entrenamiento, los 20\% siguientes a validación y el 20\% final a prueba, con los cortes fijados en años completos y registrados antes de modelar. Este esquema evita que información de periodos posteriores entre en el entrenamiento y constituye una validación temporal \parencite{riley2024external}.
 
 Como alternativa documentada, si la distribución de años de diagnóstico o el número de eventos no permite sostener una partición temporal (por ejemplo, si el horizonte de tres años no es ascensible para los últimos años), se recurre a una \textbf{división aleatoria estratificada} por estado del evento y estadio, con semilla fija. En ambos casos se registra el esquema utilizado, sus proporciones y su semilla, y se declara la consecuente clasificación del diseño (\textsc{tripod+ai} tipo 2b o 2a).
 
@@ -271,9 +288,9 @@ El conjunto de prueba no interviene en la selección de hiperparámetros, de var
 \section{Métricas}
 \label{sec:metricas}
 
-La \textbf{métrica principal de contraste se fija antes de los experimentos}: el \textbf{$C$-index de Harrell} \parencite{harrell1996multivariable}, calculado sobre el conjunto de prueba, para la vía de supervivencia. En la vía binaria secundaria, la métrica principal de contraste es la \textbf{exactitud balanceada}, por coherencia con la línea base, y se acompañan del área bajo la curva ROC.
+La \textbf{métrica principal de contraste se fija antes de los experimentos}: el \textbf{$C$-index de Harrell} \parencite{alabdallah2024concordance}, calculado sobre el conjunto de prueba, para la vía de supervivencia. En la vía binaria secundaria, la métrica principal de contraste es la \textbf{exactitud balanceada}, por coherencia con la línea base, y se acompañan del área bajo la curva ROC.
 
-Las métricas secundarias se agrupan por función (Tabla~\ref{tab:metricas}): discriminación ($C$-index con ponderación IPCW \parencite{uno2011cstatistics}, AUC dependiente del tiempo a 12 y 36 meses \parencite{heagerty2005survival}), calibración (\textit{Brier Score} a 12 y 36 meses \parencite{graf1999assessment}, \textit{Integrated Brier Score} en el intervalo 0--36 meses, pendiente e intersección de calibración) y costo computacional (tiempo total de búsqueda, número de configuraciones y tiempo de inferencia por caso).
+Las métricas secundarias se agrupan por función (Tabla~\ref{tab:metricas}): discriminación ($C$-index con ponderación IPCW \parencite{hartman2023pitfalls}, AUC dependiente del tiempo a 12 y 36 meses \parencite{beyene2023tdroc}), calibración (\textit{Brier Score} a 12 y 36 meses \parencite{zhu2025brier}, \textit{Integrated Brier Score} en el intervalo 0--36 meses, pendiente e intersección de calibración) y costo computacional (tiempo total de búsqueda, número de configuraciones y tiempo de inferencia por caso).
 
 \input{tables/metricas.tex}
 
@@ -285,10 +302,12 @@ Dos principios rigen el cálculo: primero, la \textbf{discriminación y la calib
 Las comparaciones son \textbf{emparejadas}: cada configuración optimizada se compara con su propia configuración de referencia sobre las mismas predicciones del conjunto de prueba, y los modelos optimizados se comparan entre sí sobre esos mismos registros.
 
 \begin{itemize}
-    \item \textbf{Intervalos de confianza:} para las diferencias de $C$-index, AUC dependiente del tiempo y \textit{Brier Score} se emplea \textbf{bootstrap por paciente} ($B = 1000$ réplicas), con intervalos percentiles del 95\%, respetando el carácter emparejado de las predicciones \parencite{graf1999assessment}.
-    \item \textbf{Contraste de hipótesis:} HE1 se contrasta estimando $\Delta C = C_{\text{optimizado}} - C_{\text{referencia}}$ con su intervalo; se considera apoyada si el intervalo excluye el cero a favor del optimizado. HE2 se contrasta con comparaciones por pares entre los modelos optimizados, con corrección de Holm para comparaciones múltiples. HE3 se contrasta con la diferencia de \textit{Brier Score} a 36 meses, cuyo signo no adverso (mejor o igual calibración) respalda la hipótesis.
-    \item \textbf{Métrica de sensibilidad:} el $C$-index con ponderación IPCW \parencite{uno2011cstatistics} se repite como contraste de robustez de la métrica principal frente a la dependencia de la función de censura.
-    \item \textbf{Vía binaria:} para el área bajo la curva ROC se emplea la prueba de \textcite{delong1988comparing}, adecuada para curvas ROC correlacionadas; para la comparación de aciertos sobre los mismos casos se emplea la prueba de \textcite{mcnemar1947note}, que es la que emplea la línea base.
+    \item \textbf{Intervalos de confianza:} para las diferencias de $C$-index, AUC dependiente del tiempo y \textit{Brier Score} se emplea \textbf{bootstrap por paciente} ($B = 1000$ réplicas), con intervalos percentiles del 95\%, respetando el carácter emparejado de las predicciones \parencite{zhu2025brier}.
+    \item \textbf{Contraste de HE1:} se estiman dos diferencias emparejadas de $C$-index, $\Delta C_{\text{pre}} = C_{\text{preprocesado}} - C_{\text{referencia}}$ y $\Delta C_{\text{sel}} = C_{\text{con selección}} - C_{\text{sin selección}}$, cada una con su intervalo bootstrap. La hipótesis se considera apoyada si ambas diferencias son positivas y sus intervalos excluyen el cero; si solo una lo hace, se reporta apoyo parcial y se discute. Los dos componentes se reportan por separado para atribuir el efecto.
+    \item \textbf{Contraste de HE2:} para cada modelo se estima $\Delta C = C_{\text{optimizado}} - C_{\text{referencia}}$ con su intervalo bootstrap; se considera apoyada si el intervalo excluye el cero a favor de la configuración optimizada, con corrección de Holm por el número de modelos comparados \parencite{barnett2022multiple}.
+    \item \textbf{Contraste de HE3:} se comparan por pares los modelos optimizados mediante $\Delta C$ con intervalos bootstrap y corrección de Holm para comparaciones múltiples; la hipótesis se apoya si al menos un par presenta una diferencia cuyo intervalo excluye el cero. La calibración y el costo computacional se reportan de forma descriptiva y complementan la comparación, sin sustituir la métrica principal.
+    \item \textbf{Métrica de sensibilidad:} el $C$-index con ponderación IPCW \parencite{hartman2023pitfalls} se repite como contraste de robustez de la métrica principal frente a la dependencia de la función de censura.
+    \item \textbf{Vía binaria:} las diferencias de ROC-AUC y de exactitud balanceada se estiman con el mismo bootstrap emparejado por paciente; no se aplican pruebas paramétricas sobre predicciones correlacionadas.
 \end{itemize}
 
 Se reportan siempre tamaños de efecto e intervalos de confianza, no solo valores $p$. Si un intervalo contiene el cero, la hipótesis respectiva no se rechaza y se declara así explícitamente: \textbf{no se presupone que la optimización mejore el rendimiento}, y ningún resultado de este tipo se afirma en este documento antes de ejecutar el procedimiento.
@@ -296,7 +315,7 @@ Se reportan siempre tamaños de efecto e intervalos de confianza, no solo valore
 \section{Interpretabilidad de los Modelos Optimizados}
 \label{sec:interpretabilidad}
 
-La interpretabilidad se evalúa con valores \textsc{shap} \parencite{lundberg2017unified}, aplicados al conjunto de prueba (o a una muestra aleatoria del mismo, con tamaño y semilla documentados, cuando el costo de cálculo lo exige). Se reportan: el ranking global de importancia, los gráficos de dependencia de las variables principales y el \textbf{contraste de atribución entre la configuración de referencia y la optimizada}, que responde al objetivo específico PE5.
+La interpretabilidad se evalúa con valores \textsc{shap} \parencite{salih2024shap}, aplicados al conjunto de prueba (o a una muestra aleatoria del mismo, con tamaño y semilla documentados, cuando el costo de cálculo lo exige). Se reportan: el ranking global de importancia, los gráficos de dependencia de las variables principales y el \textbf{contraste descriptivo de atribución entre la configuración de referencia y la optimizada}.
 
 Se presta atención específica a dos cuestiones. Primera, la \textbf{consistencia temporal}: si alguna variable posdiagnóstico alcanza una atribución alta, indica un fallo del procedimiento de exclusión y se investiga su origen. Segunda, la \textbf{correlación entre predictores}: las variables clínicas correlacionadas reparten la atribución de forma inestable, por lo que los rankings se leen como descriptivos del comportamiento del modelo y no como estimaciones de efecto causal. En el modelo de Cox se reportan además los coeficientes penalizados, que ofrecen una lectura aditiva directa.
 
@@ -306,7 +325,7 @@ Se presta atención específica a dos cuestiones. Primera, la \textbf{consistenc
 Se declara el conjunto de \textbf{herramientas previstas}; las versiones exactas se fijan y se registran en el manifiesto del experimento al momento de ejecutarse, y no se anticipan aquí.
 
 \begin{itemize}
-    \item \textbf{Lenguaje y bibliotecas:} Python con \texttt{pandas} y \texttt{numpy} para manipulación; \texttt{scikit\-learn} para particiones, transformadores y métricas de clasificación; \textit{Optuna} para la búsqueda \parencite{akiba2019optuna}; \xgboost{} y \lightgbm{} para los modelos de árboles \parencite{chen2016xgboost, ke2017lightgbm}; una biblioteca de análisis de supervivencia en Python, como \texttt{lifelines} \parencite{davidson2019lifelines} o su equivalente, para Cox, $C$-index y \textit{Brier Score}; un marco de aprendizaje profundo con la implementación de \deepsurv{} disponible, como \texttt{pycox} \parencite{kvamme2019pycox}; \textsc{shap} para la atribución \parencite{lundberg2017unified}.
+    \item \textbf{Lenguaje y bibliotecas:} Python con \texttt{pandas} y \texttt{numpy} para manipulación; \texttt{scikit\-learn} para particiones, transformadores y métricas de clasificación; \textit{Optuna} para la búsqueda \parencite{optuna2025docs}; \xgboost{} y \lightgbm{} para los modelos de árboles \parencite{wiens2025xgboost, boldini2023gradient}; una biblioteca de análisis de supervivencia en Python, como \texttt{lifelines} o \texttt{scikit-survival}, para Cox, $C$-index y \textit{Brier Score}; un marco de aprendizaje profundo con la implementación de \deepsurv{} disponible, como \texttt{pycox}; \textsc{shap} para la atribución \parencite{salih2024shap}.
     \item \textbf{Entorno:} definición del entorno mediante archivo de bloqueo de dependencias (\textit{lockfile}) o contenedor, para que la recreación del entorno no dependa de la máquina.
     \item \textbf{Registro de experimentos:} semilla maestra y lista explícita de semillas; hash criptográfico del archivo de datos extraídos; particiones persistidas como archivos; parámetros, métricas y tiempos de cada ensayo en un registro tabular; \textbf{commit} del repositorio de código correspondiente a cada ejecución; especificaciones de hardware y tiempo total de cómputo.
     \item \textbf{Reproducibilidad verificable:} un único punto de entrada (script de ejecución completa) reconstruye la cohorte, entrena las configuraciones de referencia, ejecuta la búsqueda, congela los modelos y emite las tablas de resultados; otro investigador con el mismo archivo de datos debe poder regenerar las mismas tablas con variaciones acotadas al azar controlado por semillas.
@@ -322,7 +341,7 @@ Se observan las siguientes previsiones:
 
 \begin{itemize}
     \item \textbf{Confidencialidad y minimización:} el diccionario del registro incluye campos identificativos o de contacto (por ejemplo, \texttt{TELEFONE}, \texttt{CIDADE}); el extracto de trabajo se limita estrictamente a las variables necesarias para el análisis y \textbf{no incluye} esos campos. No se realizan intentos de reidentificación ni se combinan los datos con fuentes externas.
-    \item \textbf{Marco normativo:} los datos proceden de un repositorio público brasileño y se analizan conforme a su normativa y a las condiciones de la FOSP; en el país de la investigación se respetan las disposiciones de la Ley N.{\textordmasculine} 29733 de protección de datos personales \parencite{ley29733}, que motivan además el uso de un registro anonimizado abierto en lugar de historias clínicas locales.
+    \item \textbf{Marco normativo:} los datos proceden de un repositorio público brasileño y se analizan conforme a su normativa y a las condiciones de la FOSP; en el país de la investigación se respetan las disposiciones de la Ley N.{\textordmasculine} 29733 de protección de datos personales \parencite{anpd2025}, que motivan además el uso de un registro anonimizado abierto en lugar de historias clínicas locales.
     \item \textbf{Autorizaciones:} antes de iniciar el análisis se tramitarán la autorización de uso de datos de la FOSP y el pronunciamiento del comité de ética de la institución de adscripción, y se documentarán sus referencias en la versión final de esta tesis. Este documento \textbf{no afirma} que esas aprobaciones existan todavía ni que el archivo obtenido esté anonimizado más allá de lo declarado por su productor.
     \item \textbf{Uso de los resultados:} los modelos aquí descritos tienen fines de investigación metodológica; no constituyen un dispositivo clínico ni una recomendación terapéutica, y su despliegue exigiría una validación externa y una evaluación de impacto que este estudio no contempla.
 \end{itemize}
@@ -330,7 +349,7 @@ Se observan las siguientes previsiones:
 \section{Correspondencia entre Objetivos, Procedimientos e Hipótesis}
 \label{sec:correspondencia}
 
-La Tabla~\ref{tab:objetivos_procedimiento} resume cómo cada objetivo específico del Capítulo~I se implementa en este diseño y qué hipótesis contrasta. Los objetivos OE1 y OE5 carecen de hipótesis, por ser procedimentales y descriptivos, tal como se declaró en el Capítulo~II; las hipótesis HE1, HE2 y HE3 encuentran en la sección~\ref{sec:comparacion} su definición operativa de contraste.
+La Tabla~\ref{tab:objetivos_procedimiento} resume cómo cada uno de los tres objetivos específicos del Capítulo~I se implementa en este diseño y qué hipótesis contrasta. OE1 se vincula con HE1, OE2 con HE2 y OE3 con HE3; las tres hipótesis encuentran en la sección~\ref{sec:comparacion} su definición operativa de contraste.
 
 \input{tables/objetivos_procedimiento.tex}
 

@@ -4,7 +4,7 @@
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Síntesis comparativa de los antecedentes: población, desenlace, modelos y aporte}
 \label{tab:antecedentes_sintesis}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
@@ -13,28 +13,26 @@
 \midrule
 \multicolumn{4}{l}{\textit{Antecedentes Internacionales}} \\
 \midrule
-Cardoso et al. (2026) & $N$ = 37,005 (RHC-SP) & LightGBM, XGBoost, Optuna & Pulmón; clasificación binaria a 3 años. Línea base directa. Brecha: sin censura ni calibración. \\
+Didier et al. (2024) & 12 estudios; 211\,068 pacientes & Regresión logística y modelos de ML (metaanálisis) & Pulmón; supervivencia global. Síntesis del rendimiento comparativo ($C$ = 0.78 frente a 0.70). Brecha: heterogeneidad y ausencia de optimización sistemática. \\
 \addlinespace
-Jin et al. (2023) & $N$ = 4,617 (SEER) & DeepSurv, RSF, Cox & Pulmón (NSCLC); supervivencia con censura. Fundamento algorítmico ($C$ = 0.834). \\
+Cardoso et al. (2026) & $N$ = 37\,005 (RHC-SP) & LightGBM, XGBoost, Optuna & Pulmón (C34); clasificación binaria a 3 años. Línea base directa (BACC = 0.7865). Brecha: sin censura ni modelado temporal. \\
 \addlinespace
-Yuan et al. (2025) & $N$ = 737 (China) & Random Forest, SVM, CatBoost & Pulmón; desenlace a 12 meses con métricas de clasificación. Control de fuga temporal. \\
+Jin et al. (2023) & $N$ = 4\,617 (SEER) & Red neuronal profunda, RSF, Cox & Pulmón (NSCLC estadio III); supervivencia con censura. Fundamento algorítmico ($C$ = 0.834). \\
 \addlinespace
-Astley et al. (2024) & $N$ = 471 (Reino Unido) & DeepSurv, RSF, lineales, SHAP & Pulmón (NSCLC); supervivencia con calibración. Exige Brier Score y SHAP. \\
+Yuan et al. (2025) & $N$ = 737 (China) & Random Forest, SVM, CatBoost & Pulmón; desenlace de supervivencia evaluado con clasificación y calibración. Aporta selección de variables y calibración; sin comparación de configuraciones optimizadas. \\
 \addlinespace
-Zhang et al. (2023) & $N$ = 21,093 (SEER) & DeepSurv, nomogramas & Pulmón (SCLC); supervivencia con censura. Escalabilidad y partición temporal. \\
+Astley et al. (2024) & $N$ = 471 (Reino Unido) & DeepSurv, RSF, Cox, LIME & Pulmón (NSCLC); supervivencia con censura y calibración. Exige Brier Score e interpretabilidad con LIME, no SHAP. \\
 \midrule
 \multicolumn{4}{l}{\textit{Antecedentes Nacionales (Perú)}} \\
 \midrule
-Mamani Barrios (2023) & $N$ = 472 (UNSAAC) & 9 modelos: SVM, RF, XGBoost & Anemia infantil; clasificación. Precedente institucional. Sin evidencia en cáncer. \\
+Mamani Barrios (2023) & ENDES 2019--2020 (UNSAAC) & KNN, SVM, redes neuronales & Anemia infantil; clasificación. Precedente institucional en la UNSAAC. Sin evidencia en cáncer ni censura. \\
 \addlinespace
-Gago et al. (2024) & $N$ = 1,980 (UPC) & Random Forest, DT, SVM, GB & Cáncer de mama; clasificación. Precedente en ingeniería. Sin evidencia en pulmón. \\
+Gago et al. (2024) & 569 + 1\,980 registros (UPC) & Random Forest, DT, SVM, NB, GB & Cáncer de mama; clasificación. Precedente en ingeniería; sin evidencia en pulmón ni análisis de censura. \\
 \addlinespace
-Gálvez-Nino et al. (2023) & $N$ = 613 (INEN / UPCH) & Kaplan-Meier, log-rank & Pulmón avanzado; supervivencia descriptiva. Evidencia nacional directa, sin aprendizaje automático. \\
-\addlinespace
-Páez Cumpa et al. (2023) & $N$ = 68,962 (PUCP) & Red neuronal (CRISP-DM) & Cáncer de mama; clasificación. Marco legal (Ley 29733). Sin evidencia en pulmón. \\
+Gálvez-Nino et al. (2023) & $N$ = 613 (INEN) & Kaplan-Meier, log-rank & Pulmón avanzado; supervivencia descriptiva. Evidencia nacional directa, sin aprendizaje automático. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Síntesis estructurada bajo la norma APA 7.ª edición a partir de los repositorios oficiales ALICIA, RENATI, Scopus y PubMed. «Pulmón» indica población de cáncer de pulmón; «clasificación» y «supervivencia» indican el tipo de desenlace modelado.}
+\footnotesize{\textit{Nota.} Síntesis estructurada bajo la norma APA 7.ª edición a partir de las fuentes citadas. «Pulmón» indica población de cáncer de pulmón; «clasificación» y «supervivencia» indican el tipo de desenlace modelado. No se incluyen estudios cuyos datos no pudieron verificarse en la fuente primaria.}
 \end{table}

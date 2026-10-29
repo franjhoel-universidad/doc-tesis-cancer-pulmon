@@ -34,6 +34,12 @@
 % Citas y entrecomillado formal exigido por biblatex-apa
 \usepackage{csquotes}
 
+% Resaltado amarillo de los cambios (soul permite cortes de línea)
+\usepackage{soul}
+
+% Cajas resaltadas que admiten párrafos, citas, referencias y ecuaciones
+\usepackage[most]{tcolorbox}
+
 % Enlaces e hipervínculos
 \usepackage{xcolor}
 \usepackage{hyperref}
@@ -42,6 +48,9 @@
     linkcolor=black,
     citecolor=blue!70!black,
     urlcolor=blue!70!black,
-    pdftitle={Desarrollo y evaluación comparativa de modelos de aprendizaje automático para la predicción de supervivencia en pacientes con cáncer de pulmón mediante datos clínicos},
-    pdfauthor={Fran Jhoel Yapo, Manuel Eduardo Quispe - UNSAAC}
+    pdftitle={Optimización y evaluación comparativa de modelos de aprendizaje automático para la predicción de supervivencia en cáncer de pulmón mediante datos clínicos},
+    pdfauthor={Fran Jhoel Yapo Huaraya, Manuel Eduardo Quispe - UNSAAC}
 }
+
+% Índice clicable de abreviaturas y acrónimos (sin herramienta externa)
+\usepackage[acronym,toc,nonumberlist,nopostdot]{glossaries}
