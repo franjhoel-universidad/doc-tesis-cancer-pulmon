@@ -1,6 +1,6 @@
 % tesis/chapters/02_marco_teorico.tex
 % Capítulo II: Marco Teórico
-% Antecedentes, bases teóricas, definición de términos e hipótesis.
+% Antecedentes, bases teóricas y definición de términos.
 
 \chapter{MARCO TEÓRICO}
 
@@ -9,52 +9,68 @@
 
 Los antecedentes se seleccionaron por su pertinencia con la predicción de supervivencia a partir de datos clínicos oncológicos y con los procedimientos de entrenamiento, validación y optimización de modelos. Para fines de esta revisión se distingue, en cada estudio, entre (i) el \textbf{tipo de desenlace}: modelado del tiempo hasta el evento con censura a la derecha (\textit{supervivencia}) frente a reducción del desenlace a una categoría fija (\textit{clasificación binaria}); y (ii) la \textbf{población estudiada}: cáncer de pulmón (evidencia directa sobre el problema aquí tratado) frente a otros tipos de cáncer o a otras enfermedades, cuyos aportes se circunscriben al fundamento metodológico y no a resultados de rendimiento en cáncer de pulmón.
 
-\subsection{Antecedentes Internacionales}
-
-\begin{enumerate}
-    \item \textbf{\textcite{didier2024meta} (revisión sistemática y metaanálisis).}
-    \textit{Alcance: cáncer de pulmón; desenlace: supervivencia global; síntesis de estudios con regresión logística y aprendizaje automático.}
-    Evaluaron el rendimiento discriminativo de los modelos de \gls{ml} frente a la regresión logística para predecir la supervivencia global en cáncer de pulmón. La búsqueda identificó 12 estudios con 211\,068 pacientes; seis aportaron intervalos de confianza para el metaanálisis. El estadístico $C$ de los modelos de \gls{ml} varió entre 0.60 y 0.85, con un promedio ponderado de 0.78 frente a 0.70 de la regresión logística. Los autores señalaron heterogeneidad metodológica y la necesidad de interpretar con cautela la superioridad reportada. Aporta el \textbf{panorama comparativo internacional}, pero no analiza el efecto de una búsqueda sistemática de hiperparámetros sobre datos independientes.
-
-    \item \textbf{\textcite{cardoso2026cross} (Brasil) --- \textit{Scientific Reports}.}
-    \textit{Alcance: cohorte de cáncer de pulmón del \gls{rhcsp} dentro de un estudio multi-tipo; desenlace: clasificación binaria a tres años.}
-    Emplearon datos de los registros hospitalarios de cáncer de São Paulo (2000--2019) para predecir la supervivencia a tres años mediante \xgboost{} y \lightgbm, con un protocolo de selección común entre topografías. La cohorte de pulmón (C34) comprendió 37\,005 registros, de los cuales 32\,025 correspondieron a la clase sin supervivencia a tres años y 4\,980 a la clase con supervivencia; el modelo especialista de pulmón alcanzó una exactitud balanceada de 0.7865 y un F1 de 0.6812. Constituye la \textbf{línea base directa} por utilizar el mismo registro, pero su desenlace es una clasificación binaria estática: no modela explícitamente el tiempo hasta el evento ni la censura a la derecha, y no evalúa el efecto de la optimización de hiperparámetros en un conjunto de prueba independiente.
-
-    \item \textbf{\textcite{jin2023deepsurv} (Estados Unidos) --- \textit{Frontiers in Oncology}.}
-    \textit{Alcance: cáncer de pulmón (\gls{nsclc}, estadio III, registro SEER); desenlace: supervivencia con censura.}
-    Compararon una red neuronal profunda de supervivencia con \gls{rsf} y con el modelo de riesgos proporcionales de Cox en 4\,617 pacientes con NSCLC en estadio III sometidos a resección, usando datos del registro SEER entre 2012 y 2017 y validación externa en una cohorte independiente. La red neuronal obtuvo un \gls{cindex} de 0.834 en la prueba interna, frente a 0.678 de RSF y 0.640 de Cox; en la validación externa superó al sistema \gls{tnm} (0.820 frente a 0.650). Proporciona el \textbf{fundamento algorítmico} para modelar interacciones pronósticas no lineales con censura, aunque no estudia el efecto aislado de la optimización de hiperparámetros.
-
-    \item \textbf{\textcite{astley2024calibration} (Reino Unido) --- \textit{Radiotherapy and Oncology}.}
-    \textit{Alcance: cáncer de pulmón (NSCLC); desenlace: supervivencia global con censura, calibración e interpretabilidad.}
-    Desarrollaron modelos de supervivencia en 471 pacientes con NSCLC tratados con radioterapia, comparando Cox, \gls{rsf} y \gls{dl} con variables clínicas y dosimétricas previas al tratamiento. El modelo de aprendizaje profundo alcanzó un \gls{cindex} de 0.670 y un \gls{ibs} de 0.121, con mejor calibración que Cox y RSF; la interpretabilidad se abordó con valores LIME adaptados a supervivencia. Evidenciaron que una buena discriminación no garantiza una calibración adecuada, lo que sustenta la \textbf{evaluación conjunta de discriminación y calibración} en esta investigación. No obstante, su análisis de interpretabilidad no emplea \gls{shap} y su cohorte es de un solo centro.
-
-    \item \textbf{\textcite{yuan2025bias} (China) --- \textit{Asia-Pacific Journal of Oncology Nursing}.}
-    \textit{Alcance: cáncer de pulmón; desenlace de supervivencia evaluado con modelos de clasificación y curvas de calibración.}
-    Evaluaron la viabilidad de un modelo de lenguaje de gran escala con análisis avanzado de datos para construir y evaluar tres modelos de \gls{ml} en 737 pacientes con cáncer de pulmón, utilizando variables sociodemográficas, clínicas, de tratamiento y comorbilidades. El bosque aleatorio mostró el mejor rendimiento y las curvas de calibración indicaron una fiabilidad razonable; las variables preoperatorias fueron las de mayor contribución. Los autores destacaron la necesidad de validación externa en contextos diversos. Aporta evidencia sobre la \textbf{importancia de la calibración y de la selección de variables}, aunque no compara configuraciones optimizadas frente a configuraciones de referencia.
-\end{enumerate}
+\subsection[Antecedentes internacionales]{\texorpdfstring{\textoNuevo{Antecedentes internacionales}}{Antecedentes internacionales}}
 
 \begin{textoNuevoBloque}
-De los antecedentes internacionales, cuatro se realizaron en cohortes de cáncer de pulmón. \textcite{cardoso2026cross} es la única referencia que utiliza la misma base hospitalaria (RHC/SP), pero con desenlace binario y sin modelar la censura. \textcite{jin2023deepsurv} y \textcite{astley2024calibration} modelan explícitamente el tiempo hasta el evento y fundamentan el tratamiento metodológico del desenlace; \textcite{yuan2025bias} aporta evidencia sobre calibración y selección de variables; \textcite{didier2024meta} sintetiza el rendimiento comparativo de la literatura. Ninguno de ellos aporta evidencia sobre el efecto de una búsqueda sistemática de hiperparámetros evaluada en datos independientes, que constituye el vacío que aborda esta investigación.
+\textcite{didier2024meta}, en su investigación titulada ``Application of machine learning for lung cancer survival prognostication---A systematic review and meta-analysis'', desarrollaron una revisión sistemática y metaanálisis sobre la aplicación de algoritmos de aprendizaje automático en la predicción de supervivencia de pacientes con cáncer de pulmón. El trabajo reunió investigaciones que utilizaron diferentes técnicas de aprendizaje automático y métodos estadísticos para estimar el pronóstico de los pacientes. Los autores identificaron el potencial de estos algoritmos para la predicción de supervivencia, aunque también señalaron la existencia de diferencias entre los estudios en cuanto a los datos utilizados, las variables consideradas y los procedimientos de evaluación. Este antecedente es importante para la presente investigación porque permite reconocer el desarrollo de modelos predictivos en cáncer de pulmón y la necesidad de evaluar rigurosamente su rendimiento.
 \end{textoNuevoBloque}
 
-\subsection{Antecedentes Nacionales}
-
-\begin{enumerate}
-    \item \textbf{\textcite{mamani2023machine} --- Universidad Nacional de San Antonio Abad del Cusco (UNSAAC).}
-    \textit{Alcance: predicción de anemia infantil (no cáncer); desenlace: clasificación.}
-    En su tesis de maestría en estadística, aplicó la metodología \textit{Knowledge Discovery in Databases} a información de la ENDES de 2019 y 2020 para predecir anemia en niños de 6 a 35 meses en Cusco. Evaluó los algoritmos KNN, SVM y redes neuronales con métricas de exactitud, sensibilidad y especificidad; el SVM obtuvo la mejor sensibilidad (100\%). Constituye el \textbf{precedente institucional directo en la UNSAAC} de comparación de algoritmos de \gls{ml} en salud; no aporta resultados en cáncer ni trata censura, calibración o interpretabilidad.
-
-    \item \textbf{\textcite{gago2024machine} --- Universidad Peruana de Ciencias Aplicadas (UPC).}
-    \textit{Alcance: cáncer de mama; desenlace: clasificación.}
-    Desarrollaron un sistema de \gls{ml} para el diagnóstico y la predicción de supervivencia en cáncer de mama, entrenando cinco algoritmos (árbol de decisión, bosque aleatorio, Naive Bayes, SVM y \textit{gradient boosting}) con 569 registros del conjunto Breast Cancer Wisconsin y 1\,980 registros de perfiles de expresión génica. El bosque aleatorio obtuvo la mejor exactitud para supervivencia (76.0\%). Demuestra la viabilidad de los ensambles de árboles sobre datos oncológicos tabulares, pero mantiene la limitación de tratar la supervivencia como clasificación binaria, sin censura temporal ni \gls{cindex}; no constituye evidencia en cáncer de pulmón.
-
-    \item \textbf{\textcite{galvez2023real} --- Instituto Nacional de Enfermedades Neoplásicas (INEN), Perú.}
-    \textit{Alcance: cáncer de pulmón (NSCLC avanzado, Perú); desenlace: supervivencia descriptiva, sin aprendizaje automático.}
-    Evaluaron los desenlaces clínicos del tratamiento con inhibidores de tirosina quinasa anti-EGFR en 613 pacientes peruanos con NSCLC avanzado o recurrente a quienes se realizó prueba de mutación EGFR en el INEN entre 2015 y 2020; se identificó una mutación patogénica en 39.5\% de los pacientes y 51.2\% recibió terapia anti-EGFR. La mediana de supervivencia global fue de 21.7 meses y la presencia de metástasis cerebrales se asoció significativamente con la supervivencia global ($p = 0.006$). Proporciona el \textbf{estándar clínico nacional de variables pronósticas en pulmón}, pero utiliza estadística descriptiva y de supervivencia sin modelos predictivos de \gls{ml}.
-\end{enumerate}
+\begin{textoNuevoBloque}
+\textcite{jin2023deepsurv}, en el estudio ``Development and validation of machine learning models to predict survival of patients with resected stage-III NSCLC'', desarrollaron y validaron modelos de aprendizaje automático para predecir la supervivencia de pacientes con cáncer de pulmón de células no pequeñas en estadio III sometidos a resección. La investigación se enfocó en una población clínica específica y utilizó información de los pacientes para construir modelos de predicción. Su aporte consiste en demostrar la aplicación de diferentes algoritmos para estimar la supervivencia en una población oncológica delimitada. Sin embargo, sus resultados deben interpretarse considerando las características de la población y el contexto clínico en el que fueron desarrollados, por lo que no pueden trasladarse automáticamente a otros registros hospitalarios.
+\end{textoNuevoBloque}
 
 \begin{textoNuevoBloque}
-De los antecedentes nacionales, únicamente \textcite{galvez2023real} aporta evidencia directa sobre cáncer de pulmón en el Perú y no emplea modelos de aprendizaje automático. \textcite{mamani2023machine} fundamenta el precedente institucional de comparación de algoritmos en la UNSAAC y \textcite{gago2024machine} demuestra la viabilidad de los ensambles de árboles sobre registros oncológicos, sin transferir resultados de otras enfermedades al problema del cáncer de pulmón. La Tabla~\ref{tab:antecedentes_sintesis} sintetiza el alcance de cada antecedente.
+\textcite{astley2024calibration}, en el trabajo ``Explainable deep learning-based survival prediction for non-small cell lung cancer patients undergoing radical radiotherapy'', investigaron el uso de aprendizaje profundo explicable para predecir la supervivencia de pacientes con cáncer de pulmón de células no pequeñas que recibieron radioterapia radical. El estudio abordó la utilización de modelos de aprendizaje profundo y mecanismos de explicabilidad para analizar las predicciones. Este antecedente resulta relevante porque muestra que las redes neuronales pueden emplearse en problemas de supervivencia oncológica y que la interpretación de las predicciones constituye un aspecto importante cuando los modelos se aplican a información clínica. No obstante, la población y el tratamiento considerados delimitan el alcance de sus resultados.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+\textcite{yuan2025bias}, en el estudio ``Artificial intelligence-assisted machine learning models for predicting lung cancer survival'', analizaron la aplicación de modelos de aprendizaje automático asistidos por inteligencia artificial para predecir la supervivencia de pacientes con cáncer de pulmón. La investigación representa un antecedente reciente sobre el empleo de técnicas computacionales para estimar el pronóstico de los pacientes. Su relevancia se encuentra en la aplicación de diferentes modelos predictivos en información clínica oncológica, lo que permite reconocer la importancia de comparar algoritmos y estudiar su capacidad para realizar predicciones. Este trabajo se relaciona con la presente investigación por el uso de aprendizaje automático en la estimación de supervivencia, aunque las diferencias en las fuentes de datos y los procedimientos de validación deben considerarse al comparar sus resultados.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+\textcite{cardoso2026cross}, en el artículo ``Cross-cancer survival prediction using machine learning models'', utilizaron información del Registro Hospitalario de Cáncer de São Paulo para desarrollar modelos de aprendizaje automático destinados a predecir la supervivencia en diferentes tipos de cáncer. El estudio constituye un antecedente especialmente relevante para esta investigación porque emplea la misma fuente institucional de información, lo que permite identificar posibilidades y limitaciones relacionadas con el uso del registro hospitalario. Sin embargo, debe precisarse que el enfoque de clasificación de supervivencia a un horizonte temporal de tres años no equivale necesariamente a un modelo de análisis de supervivencia que considere directamente el tiempo hasta el evento y las observaciones censuradas. Esta diferencia metodológica constituye un aspecto que debe tenerse en cuenta al plantear la presente investigación.
+\end{textoNuevoBloque}
+
+\subsection[Antecedentes nacionales]{\texorpdfstring{\textoNuevo{Antecedentes nacionales}}{Antecedentes nacionales}}
+
+\begin{textoNuevoBloque}
+\textcite{galvez2023real}, en el estudio ``Real-world outcomes of anti-EGFR therapy in advanced non-small cell lung cancer EGFR mutated in Peru'', analizaron resultados reales de la terapia anti-EGFR en pacientes peruanos con cáncer de pulmón de células no pequeñas avanzado y mutación EGFR. El trabajo aporta evidencia clínica nacional sobre el comportamiento de pacientes con características moleculares específicas y los resultados asociados al tratamiento. Este antecedente es importante porque aborda directamente el cáncer de pulmón en el contexto peruano y demuestra la relevancia de estudiar información clínica real. Sin embargo, su población se encuentra delimitada por la presencia de una mutación específica y el tratamiento recibido, por lo que no representa necesariamente a todos los pacientes con cáncer de pulmón.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+\textcite{gago2024machine}, en el trabajo ``Machine learning system for the effective diagnosis and survival prediction of breast cancer patients'', desarrollaron un sistema basado en aprendizaje automático para el diagnóstico y la predicción de supervivencia de pacientes con cáncer de mama. Aunque el estudio no aborda el cáncer de pulmón, constituye un antecedente nacional relacionado con la aplicación de modelos de aprendizaje automático en el análisis de información oncológica. Su contribución para la presente investigación se encuentra en el uso de técnicas computacionales para apoyar tareas de predicción en salud, considerando que los modelos deben evaluarse de acuerdo con las características de los datos y el problema clínico estudiado.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+\textcite{mamani2023machine}, en la tesis ``Algoritmos de machine learning para predecir la anemia en niños de 6 a 35 meses de edad en Cusco'', estudió la aplicación de algoritmos de aprendizaje automático para predecir una condición de salud utilizando información correspondiente a una población infantil de Cusco. Aunque el problema clínico es diferente al cáncer de pulmón, este trabajo constituye un antecedente académico regional y nacional sobre el uso de técnicas de aprendizaje automático en datos de salud. Su relación con la presente investigación se encuentra en la aplicación de modelos predictivos a información clínica, aunque el objetivo, la población y la naturaleza del desenlace son diferentes.
+\end{textoNuevoBloque}
+
+\subsection[Antecedentes regionales]{\texorpdfstring{\textoNuevo{Antecedentes regionales}}{Antecedentes regionales}}
+
+\begin{textoNuevoBloque}
+\textcite{quisperodriguez2022cancer}, en la tesis ``Cáncer de pulmón: características clínico epidemiológicas y sociodemográficas en el Hospital Antonio Lorena del Cusco, 2015--2021'', desarrolló un estudio descriptivo sobre pacientes diagnosticados con cáncer de pulmón en dicho establecimiento de salud. La investigación consideró 78 pacientes y describió características sociodemográficas, epidemiológicas y clínicas, entre ellas la edad, el sexo, los antecedentes de exposición y las características histológicas de la enfermedad. Este trabajo constituye un antecedente regional directamente relacionado con el cáncer de pulmón, debido a que permite conocer características de pacientes atendidos en Cusco. Sin embargo, su enfoque descriptivo no contempla la optimización ni la evaluación comparativa de modelos de aprendizaje automático para predecir supervivencia.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+Como complemento al contexto regional, la Gerencia Regional de Salud Cusco publicó información epidemiológica sobre las notificaciones de tumores malignos de tráquea, bronquios y pulmón durante el periodo 2021--2025 \parencite{geresacusco2026boletin}. En este periodo se registraron 226 notificaciones correspondientes a dicha localización. Esta información permite contextualizar la presencia de la enfermedad en la región, aunque no constituye un estudio de modelado predictivo ni una base longitudinal individual para estimar supervivencia. Por ello, debe utilizarse como información epidemiológica de contexto y no como antecedente experimental.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+El Hospital Regional del Cusco también ha publicado información sobre los casos de tumores malignos registrados en su establecimiento durante diferentes años \parencite{hospitalregionalcusco2025reporte}. Estos registros permiten reconocer la presencia de pacientes con cáncer de pulmón dentro de la atención hospitalaria regional. Sin embargo, los datos corresponden a un establecimiento específico y no deben interpretarse como una representación completa de la población de Cusco. Su utilidad en el presente trabajo consiste en complementar la descripción del contexto regional y mostrar la importancia de contar con información clínica organizada para desarrollar investigaciones sobre el comportamiento de las enfermedades oncológicas.
+\end{textoNuevoBloque}
+
+\subsection[Síntesis de los antecedentes y vacío de investigación]{\texorpdfstring{\textoNuevo{Síntesis de los antecedentes y vacío de investigación}}{Síntesis de los antecedentes y vacío de investigación}}
+
+\begin{textoNuevoBloque}
+Los antecedentes internacionales muestran que el aprendizaje automático y el aprendizaje profundo se han utilizado para estimar la supervivencia de pacientes con cáncer de pulmón mediante diferentes fuentes de información clínica. Las investigaciones de \textcite{didier2024meta}, \textcite{jin2023deepsurv}, \textcite{astley2024calibration} y \textcite{yuan2025bias} permiten reconocer la diversidad de algoritmos y enfoques aplicados a este problema. Asimismo, el trabajo de \textcite{cardoso2026cross} resulta relevante por utilizar información del Registro Hospitalario de Cáncer de São Paulo, aunque su enfoque de clasificación a un horizonte temporal definido debe distinguirse del análisis de supervivencia que considera censura y tiempo hasta el evento.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+En el ámbito nacional, los trabajos de \textcite{galvez2023real}, \textcite{gago2024machine} y \textcite{mamani2023machine} muestran la existencia de investigaciones relacionadas con el análisis clínico y la aplicación de técnicas computacionales en salud. En el ámbito regional, \textcite{quisperodriguez2022cancer} aporta información clínica sobre pacientes con cáncer de pulmón atendidos en Cusco, mientras que los boletines epidemiológicos permiten reconocer la presencia de esta enfermedad en la región.
+\end{textoNuevoBloque}
+
+\begin{textoNuevoBloque}
+A partir de estos antecedentes, se identifica la necesidad de desarrollar una investigación que se enfoque en la optimización y evaluación comparativa de modelos de aprendizaje automático para estimar la supervivencia de pacientes con cáncer de pulmón, utilizando información clínica del RHC/SP. La investigación considera como aspectos relevantes el tratamiento de datos faltantes, la selección de características, el control de fuga de información, la consideración de observaciones censuradas y la optimización sistemática de hiperparámetros. De esta manera, se busca estudiar el rendimiento de los modelos bajo procedimientos de evaluación adecuados para datos de supervivencia y establecer las diferencias entre sus configuraciones de referencia y optimizadas.
 \end{textoNuevoBloque}
 
 \input{tables/antecedentes_summary.tex}
@@ -179,25 +195,4 @@ La reproducibilidad exige que otro investigador, con los mismos datos y el mismo
     \item \textbf{Validación cruzada:} técnica que divide los datos de entrenamiento en $k$ partes y repite el ajuste y la evaluación para obtener una estimación estable del rendimiento durante la búsqueda.
 \end{itemize}
 
-\section{Hipótesis de la Investigación}
-\label{sec:hipotesis}
 
-\begin{textoNuevoBloque}
-Las hipótesis se formulan al cierre del marco teórico, después de haber definido el desenlace, los modelos y las métricas con los que se contrastarán. Como desenlace primario se toma el \textbf{tiempo desde el diagnóstico hasta la muerte por cualquier causa, con censura a la derecha} (supervivencia global), y como horizonte de predicción de la tarea binaria secundaria se fija el de \textbf{tres años (1\,095 días)} desde el diagnóstico basal, conforme a la delimitación temporal (sección~\ref{sec:delimitacion_temporal}) y a la definición operacional de la sección~\ref{sec:desenlace} del Capítulo~III. Como \textbf{métrica principal de contraste} se emplea el \gls{cindex} de Harrell en la vía de supervivencia y la exactitud balanceada en la vía binaria, con el \textit{Brier Score} como métrica de calibración. Estas hipótesis son objeto de contraste según el procedimiento de la sección~\ref{sec:comparacion}; este documento no presenta experimentos ejecutados ni asume su resultado.
-\end{textoNuevoBloque}
-
-\subsection{Hipótesis General}
-
-\begin{textoNuevoBloque}
-\textbf{HG:} La \colorProceso{optimización sistemática y la evaluación comparativa} de \colorMetodo{modelos de aprendizaje automático} permiten mejorar el rendimiento predictivo para estimar la \colorContexto{supervivencia de pacientes con cáncer de pulmón mediante datos clínicos}, en comparación con sus configuraciones de referencia.
-\end{textoNuevoBloque}
-
-\subsection{Hipótesis Específicas}
-
-\begin{textoNuevoBloque}
-\begin{itemize}
-    \item[\textbf{HE1:}] El \colorProceso{preprocesamiento adecuado} de los datos clínicos y la \colorProceso{selección de características predictivas admisibles} mejoran el rendimiento de los \colorMetodo{modelos de aprendizaje automático} para estimar la \colorContexto{supervivencia}.
-    \item[\textbf{HE2:}] El \colorProceso{ajuste sistemático de hiperparámetros} mejora el rendimiento predictivo de los \colorMetodo{modelos de aprendizaje automático} respecto de sus configuraciones de referencia.
-    \item[\textbf{HE3:}] Existen diferencias en el rendimiento predictivo entre los \colorMetodo{modelos optimizados} para estimar la \colorContexto{supervivencia de pacientes con cáncer de pulmón}.
-\end{itemize}
-\end{textoNuevoBloque}

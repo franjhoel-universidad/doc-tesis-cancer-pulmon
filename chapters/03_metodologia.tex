@@ -17,6 +17,29 @@ La investigación es de tipo \textbf{cuantitativa}: emplea mediciones numéricas
 
 El \textbf{enfoque} es cuantitativo-empírico, orientado a la predicción. No se persigue estimar el efecto causal de ninguna variable clínica sobre la supervivencia, sino cuantificar la capacidad de los modelos para anticipar el tiempo hasta el evento y la probabilidad de sobrevivir a un horizonte definido. En consecuencia, el \textbf{alcance} es \textbf{predictivo} y su unidad de reporte es el paciente individual, no la población agregada.
 
+\section[Hipótesis de investigación]{\texorpdfstring{\textoNuevo{Hipótesis de investigación}}{Hipótesis de investigación}}
+\label{sec:hipotesis}
+
+\begin{textoNuevoBloque}
+Las hipótesis se formulan en el capítulo metodológico, después de haber definido el desenlace, los modelos y las métricas con los que se contrastarán. Como desenlace primario se toma el \textbf{tiempo desde el diagnóstico hasta la muerte por cualquier causa, con censura a la derecha} (supervivencia global), y como horizonte de predicción de la tarea binaria secundaria se fija el de \textbf{tres años (1\,095 días)} desde el diagnóstico basal, conforme a la delimitación temporal (sección~\ref{sec:delimitacion_temporal}) y a la definición operacional de la sección~\ref{sec:desenlace} del Capítulo~III. Como \textbf{métrica principal de contraste} se emplea el \gls{cindex} de Harrell en la vía de supervivencia y la exactitud balanceada en la vía binaria, con el \textit{Brier Score} como métrica de calibración. Estas hipótesis son objeto de contraste según el procedimiento de la sección~\ref{sec:comparacion}; este documento no presenta experimentos ejecutados ni asume su resultado.
+\end{textoNuevoBloque}
+
+\subsection[Hipótesis General]{\texorpdfstring{\textoNuevo{Hipótesis General}}{Hipótesis General}}
+
+\begin{textoNuevoBloque}
+\textbf{HG:} La \colorProceso{optimización sistemática y la evaluación comparativa} de \colorMetodo{modelos de aprendizaje automático} permiten mejorar el rendimiento predictivo para estimar la \colorContexto{supervivencia de pacientes con cáncer de pulmón mediante datos clínicos}, en comparación con sus configuraciones de referencia.
+\end{textoNuevoBloque}
+
+\subsection[Hipótesis Específicas]{\texorpdfstring{\textoNuevo{Hipótesis Específicas}}{Hipótesis Específicas}}
+
+\begin{textoNuevoBloque}
+\begin{itemize}
+    \item[\textbf{HE1:}] El \colorProceso{preprocesamiento adecuado} de los datos clínicos y la \colorProceso{selección de características predictivas admisibles} mejoran el rendimiento de los \colorMetodo{modelos de aprendizaje automático} para estimar la \colorContexto{supervivencia}.
+    \item[\textbf{HE2:}] El \colorProceso{ajuste sistemático de hiperparámetros} mejora el rendimiento predictivo de los \colorMetodo{modelos de aprendizaje automático} respecto de sus configuraciones de referencia.
+    \item[\textbf{HE3:}] Existen diferencias en el rendimiento predictivo entre los \colorMetodo{modelos optimizados} para estimar la \colorContexto{supervivencia de pacientes con cáncer de pulmón}.
+\end{itemize}
+\end{textoNuevoBloque}
+
 \section{Diseño del Estudio}
 \label{sec:diseno}
 
@@ -283,7 +306,7 @@ Dentro de la partición de entrenamiento se emplea validación cruzada de 5 plie
 
 \subsection{Uso del conjunto de prueba y robustez}
 
-El conjunto de prueba no interviene en la selección de hiperparámetros, de variables, de umbral de clasificación ni de número de iteraciones; se evalúa una sola vez por configuración congelada. Adicionalmente, la configuración ganadora y su configuración de referencia se repiten con \textbf{cinco semillas distintas} para describir la variabilidad debida al azar del entrenamiento. Esta repetición es un análisis de sensibilidad descriptivo: el Capítulo~II deliberadamente no formula hipótesis de robustez, y este capítulo tampoco lo hace; lo que se reporta es el rango y la desviación de las métricas entre semillas.
+El conjunto de prueba no interviene en la selección de hiperparámetros, de variables, de umbral de clasificación ni de número de iteraciones; se evalúa una sola vez por configuración congelada. Adicionalmente, la configuración ganadora y su configuración de referencia se repiten con \textbf{cinco semillas distintas} para describir la variabilidad debida al azar del entrenamiento. Esta repetición es un análisis de sensibilidad descriptivo: \textoNuevo{este capítulo no formula hipótesis de robustez}; lo que se reporta es el rango y la desviación de las métricas entre semillas.
 
 \section{Métricas}
 \label{sec:metricas}
