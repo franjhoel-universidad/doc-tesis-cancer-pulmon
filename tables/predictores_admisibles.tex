@@ -1,30 +1,30 @@
 % tesis/tables/predictores_admisibles.tex
-% Predictores admisibles en el momento basal (diagnóstico), con su campo en el
-% Diccionario de Datos RHC/SP-FOSP (revisión 20/07/2026) y su tratamiento.
+% Predictores admisibles en el momento basal (diagnóstico), con su
+% correspondencia con las variables documentadas de SEER y su tratamiento.
 
 \begin{table}[htbp]
 \centering
 \small
 \caption{Predictores admisibles al momento basal y su tratamiento}
 \label{tab:predictores_admisibles}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.9cm} X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.1cm} X}
 \toprule
-\textbf{Bloque} & \textbf{Campos del diccionario} & \textbf{Tratamiento} \\
+\textbf{Bloque} & \textbf{Variables de SEER} & \textbf{Tratamiento} \\
 \midrule
-Demográficos & \texttt{IDADE}, \texttt{SEXO}, \texttt{FAIXAETAR} & Edad en años al diagnóstico (numérica) y sexo; se retiene una sola de las dos representaciones de edad para evitar redundancia. \\
+\rowcolor{yellow!30}
+Demográficos & Edad al diagnóstico, sexo, raza o grupo étnico y año de diagnóstico, de acuerdo con la codificación disponible. & Edad continua y categorías clínicas; sexo y raza como categóricas; año de diagnóstico como variable numérica y, si se justifica, por periodos. \\
 \addlinespace
-Socioeconómicos y étnicos & \texttt{ESCOLARI}, \texttt{RACACOR}, \texttt{ESTADOCIVIL}, \texttt{CBO}, \texttt{TEMPROF} & Codificación categórica con la categoría «sin información» explícita; sometidas a la regla de cobertura mínima (sección~\ref{sec:preprocesamiento}) por ser variables de incorporación reciente al registro. \\
+\rowcolor{yellow!30}
+Tumor y localización & Localización primaria, morfología y grado tumoral codificados según la CIE-O-3. & Topografía restringida a cáncer de pulmón; histología agrupada en categorías clínicas amplias; grado armonizado y categorías poco frecuentes agrupadas. \\
 \addlinespace
-Antecedentes y hábitos & \texttt{HISTORICOTABACO}, \texttt{HISTORICOBEBIDA}, \texttt{HISTORICO\-CANCER\-FAMILIA} & Categóricas con sus dominios originales (incluidos «no se aplica» y «sin información»); cobertura por año de diagnóstico reportada antes de su uso. \\
+\rowcolor{yellow!30}
+Estadio y extensión & Estadio derivado, extensión regional, tamaño tumoral y presencia de metástasis, cuando estén disponibles para el año de diagnóstico. & Estadio ordinal; variables derivadas de extensión y metástasis; tamaño tumoral numérico y por categorías si su cobertura es suficiente. \\
 \addlinespace
-Vía de acceso al diagnóstico & \texttt{CATEATEND}, \texttt{DIAGPREV}, \texttt{DTCONSULT}, \texttt{BASEDIAG} & Categóricas; \texttt{BASEDIAG} permite verificar la confirmación microscópica exigida por los criterios de selección. \texttt{DTCONSULT} se usa solo para controles de coherencia temporal, no como predictor. \\
-\addlinespace
-Tumor y estadio & \texttt{TOPO}, \texttt{TOPOGRUP}, \texttt{MORFO}, \texttt{CIDO}, \texttt{DESCMORFO}, \texttt{EC}, \texttt{ECGRUP}, \texttt{LATERALI}, \texttt{ANODIAG} & Topografía restringida a C34; histología por morfología (microcítico frente a no microcítico y subtipos); estadio clínico como marcador principal de severidad; \texttt{ANODIAG} como proxy de práctica clínica y de corte administrativo. \\
-\addlinespace
-Contexto geográfico y asistencial & \texttt{UFRESID}, \texttt{IBGE}, \texttt{DRS}, \texttt{RRAS}, \texttt{RS}, \texttt{IBGEATEN}, \texttt{HABILIT2} & Residencia y características de la institución tratante como contexto de registro; se excluyen los identificadores institucionales libres de texto. \\
+\rowcolor{yellow!30}
+Tratamiento & Indicadores de cirugía, radioterapia y quimioterapia, cuando su registro corresponda al momento basal y su codificación sea verificable. & Indicadores binarios o categóricos; se excluyen del modelo principal si la fecha de tratamiento no permite verificar su disponibilidad basal. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} El diccionario del registro no documenta una variable de estado funcional (por ejemplo, \textsc{ecog}); por tanto, el estadio clínico (\texttt{EC}/\texttt{ECGRUP}) es el marcador de severidad disponible y las afirmaciones sobre el estado funcional quedan fuera del alcance de este análisis.}
+\footnotesize{\textit{Nota.} La disponibilidad y la codificación de cada variable se verifican en el diccionario de la versión de SEER seleccionada \parencite{seer2025docs}. No se asume que todas las variables estén disponibles para todos los años del periodo 2015--2023.}
 \end{table}

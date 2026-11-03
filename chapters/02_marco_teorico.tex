@@ -1,198 +1,280 @@
 % tesis/chapters/02_marco_teorico.tex
 % Capítulo II: Marco Teórico
-% Antecedentes, bases teóricas y definición de términos.
+% Antecedentes, bases teóricas y definición de términos para el estudio de
+% supervivencia en cáncer de pulmón con SEER, modelos ensemble y SHAP.
 
 \chapter{MARCO TEÓRICO}
 
 \section{Antecedentes de la Investigación}
 \label{sec:antecedentes}
 
-Los antecedentes se seleccionaron por su pertinencia con la predicción de supervivencia a partir de datos clínicos oncológicos y con los procedimientos de entrenamiento, validación y optimización de modelos. Para fines de esta revisión se distingue, en cada estudio, entre (i) el \textbf{tipo de desenlace}: modelado del tiempo hasta el evento con censura a la derecha (\textit{supervivencia}) frente a reducción del desenlace a una categoría fija (\textit{clasificación binaria}); y (ii) la \textbf{población estudiada}: cáncer de pulmón (evidencia directa sobre el problema aquí tratado) frente a otros tipos de cáncer o a otras enfermedades, cuyos aportes se circunscriben al fundamento metodológico y no a resultados de rendimiento en cáncer de pulmón.
+\begin{cambioBloque}
+Los antecedentes se seleccionaron por su pertinencia con la predicción de supervivencia a partir de datos clínicos oncológicos y con los procedimientos de entrenamiento, validación, optimización e interpretación de modelos. Para fines de esta revisión se distingue, en cada estudio, el tipo de desenlace modelado, la población estudiada y el grado de relación con la base de datos SEER. Esta distinción permite identificar qué aportes son directamente aplicables al problema y cuáles constituyen fundamento metodológico.
+\end{cambioBloque}
 
-\subsection[Antecedentes internacionales]{\texorpdfstring{\textoNuevo{Antecedentes internacionales}}{Antecedentes internacionales}}
+\subsection[Antecedentes internacionales]{\texorpdfstring{\cambio{Antecedentes internacionales}}{Antecedentes internacionales}}
 
-\begin{textoNuevoBloque}
-\textcite{didier2024meta}, en su investigación titulada ``Application of machine learning for lung cancer survival prognostication---A systematic review and meta-analysis'', desarrollaron una revisión sistemática y metaanálisis sobre la aplicación de algoritmos de aprendizaje automático en la predicción de supervivencia de pacientes con cáncer de pulmón. El trabajo reunió investigaciones que utilizaron diferentes técnicas de aprendizaje automático y métodos estadísticos para estimar el pronóstico de los pacientes. Los autores identificaron el potencial de estos algoritmos para la predicción de supervivencia, aunque también señalaron la existencia de diferencias entre los estudios en cuanto a los datos utilizados, las variables consideradas y los procedimientos de evaluación. Este antecedente es importante para la presente investigación porque permite reconocer el desarrollo de modelos predictivos en cáncer de pulmón y la necesidad de evaluar rigurosamente su rendimiento.
-\end{textoNuevoBloque}
+\begin{cambioBloque}
+\textcite{didier2024meta}, en su investigación titulada ``Application of machine learning for lung cancer survival prognostication---A systematic review and meta-analysis'', desarrollaron una revisión sistemática y metaanálisis sobre la aplicación de algoritmos de aprendizaje automático en la predicción de supervivencia de pacientes con cáncer de pulmón. El trabajo reunió investigaciones que utilizaron diferentes técnicas de aprendizaje automático y métodos estadísticos para estimar el pronóstico de los pacientes. Los autores identificaron el potencial de estos algoritmos para la predicción de supervivencia, aunque también señalaron diferencias entre los estudios en cuanto a los datos utilizados, las variables consideradas y los procedimientos de evaluación. Este antecedente es importante porque permite reconocer el desarrollo de modelos predictivos en cáncer de pulmón y la necesidad de evaluar rigurosamente su rendimiento.
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
-\textcite{jin2023deepsurv}, en el estudio ``Development and validation of machine learning models to predict survival of patients with resected stage-III NSCLC'', desarrollaron y validaron modelos de aprendizaje automático para predecir la supervivencia de pacientes con cáncer de pulmón de células no pequeñas en estadio III sometidos a resección. La investigación se enfocó en una población clínica específica y utilizó información de los pacientes para construir modelos de predicción. Su aporte consiste en demostrar la aplicación de diferentes algoritmos para estimar la supervivencia en una población oncológica delimitada. Sin embargo, sus resultados deben interpretarse considerando las características de la población y el contexto clínico en el que fueron desarrollados, por lo que no pueden trasladarse automáticamente a otros registros hospitalarios.
-\end{textoNuevoBloque}
+\begin{cambioBloque}
+\textcite{jin2023deepsurv}, en el estudio ``Development and validation of machine learning models to predict survival of patients with resected stage-III NSCLC'', desarrollaron y validaron modelos de aprendizaje automático para predecir la supervivencia de pacientes con cáncer de pulmón de células no pequeñas en estadio III sometidos a resección. La investigación utilizó información de la base de datos SEER y comparó modelos de supervivencia con censura, lo que la convierte en un antecedente metodológico directo para el presente estudio. Su aporte consiste en demostrar la aplicación de diferentes algoritmos para estimar la supervivencia en una población oncológica delimitada y en evidenciar la utilidad de SEER para el desarrollo de modelos predictivos. Sin embargo, sus resultados deben interpretarse considerando la población clínica específica y el contexto de tratamiento en el que fueron desarrollados.
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
+\begin{cambioBloque}
 \textcite{astley2024calibration}, en el trabajo ``Explainable deep learning-based survival prediction for non-small cell lung cancer patients undergoing radical radiotherapy'', investigaron el uso de aprendizaje profundo explicable para predecir la supervivencia de pacientes con cáncer de pulmón de células no pequeñas que recibieron radioterapia radical. El estudio abordó la utilización de modelos de aprendizaje profundo y mecanismos de explicabilidad para analizar las predicciones. Este antecedente resulta relevante porque muestra que las redes neuronales pueden emplearse en problemas de supervivencia oncológica y que la interpretación de las predicciones constituye un aspecto importante cuando los modelos se aplican a información clínica. No obstante, la población y el tratamiento considerados delimitan el alcance de sus resultados.
-\end{textoNuevoBloque}
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
+\begin{cambioBloque}
 \textcite{yuan2025bias}, en el estudio ``Artificial intelligence-assisted machine learning models for predicting lung cancer survival'', analizaron la aplicación de modelos de aprendizaje automático asistidos por inteligencia artificial para predecir la supervivencia de pacientes con cáncer de pulmón. La investigación representa un antecedente reciente sobre el empleo de técnicas computacionales para estimar el pronóstico de los pacientes. Su relevancia se encuentra en la aplicación de diferentes modelos predictivos en información clínica oncológica, lo que permite reconocer la importancia de comparar algoritmos y estudiar su capacidad para realizar predicciones. Este trabajo se relaciona con la presente investigación por el uso de aprendizaje automático en la estimación de supervivencia, aunque las diferencias en las fuentes de datos y los procedimientos de validación deben considerarse al comparar sus resultados.
-\end{textoNuevoBloque}
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
-\textcite{cardoso2026cross}, en el artículo ``Cross-cancer survival prediction using machine learning models'', utilizaron información del Registro Hospitalario de Cáncer de São Paulo para desarrollar modelos de aprendizaje automático destinados a predecir la supervivencia en diferentes tipos de cáncer. El estudio constituye un antecedente especialmente relevante para esta investigación porque emplea la misma fuente institucional de información, lo que permite identificar posibilidades y limitaciones relacionadas con el uso del registro hospitalario. Sin embargo, debe precisarse que el enfoque de clasificación de supervivencia a un horizonte temporal de tres años no equivale necesariamente a un modelo de análisis de supervivencia que considere directamente el tiempo hasta el evento y las observaciones censuradas. Esta diferencia metodológica constituye un aspecto que debe tenerse en cuenta al plantear la presente investigación.
-\end{textoNuevoBloque}
+\begin{cambioBloque}
+\textcite{cardoso2026cross}, en el artículo ``Cross-cancer survival prediction using machine learning models'', desarrollaron modelos de aprendizaje automático destinados a predecir la supervivencia en diferentes tipos de cáncer. El estudio constituye un antecedente sobre el uso de modelos ensemble y técnicas de optimización en datos oncológicos, aunque no emplea la base de datos SEER ni un enfoque centrado en la ingeniería de características y la interpretación mediante SHAP. Su aporte se relaciona con la comparación de algoritmos y con la necesidad de documentar los procedimientos de validación, aspectos que se retoman en esta investigación.
+\end{cambioBloque}
 
-\subsection[Antecedentes nacionales]{\texorpdfstring{\textoNuevo{Antecedentes nacionales}}{Antecedentes nacionales}}
+\subsection[Antecedentes nacionales]{\texorpdfstring{\cambio{Antecedentes nacionales}}{Antecedentes nacionales}}
 
-\begin{textoNuevoBloque}
+\begin{cambioBloque}
 \textcite{galvez2023real}, en el estudio ``Real-world outcomes of anti-EGFR therapy in advanced non-small cell lung cancer EGFR mutated in Peru'', analizaron resultados reales de la terapia anti-EGFR en pacientes peruanos con cáncer de pulmón de células no pequeñas avanzado y mutación EGFR. El trabajo aporta evidencia clínica nacional sobre el comportamiento de pacientes con características moleculares específicas y los resultados asociados al tratamiento. Este antecedente es importante porque aborda directamente el cáncer de pulmón en el contexto peruano y demuestra la relevancia de estudiar información clínica real. Sin embargo, su población se encuentra delimitada por la presencia de una mutación específica y el tratamiento recibido, por lo que no representa necesariamente a todos los pacientes con cáncer de pulmón.
-\end{textoNuevoBloque}
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
+\begin{cambioBloque}
 \textcite{gago2024machine}, en el trabajo ``Machine learning system for the effective diagnosis and survival prediction of breast cancer patients'', desarrollaron un sistema basado en aprendizaje automático para el diagnóstico y la predicción de supervivencia de pacientes con cáncer de mama. Aunque el estudio no aborda el cáncer de pulmón, constituye un antecedente nacional relacionado con la aplicación de modelos de aprendizaje automático en el análisis de información oncológica. Su contribución para la presente investigación se encuentra en el uso de técnicas computacionales para apoyar tareas de predicción en salud, considerando que los modelos deben evaluarse de acuerdo con las características de los datos y el problema clínico estudiado.
-\end{textoNuevoBloque}
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
+\begin{cambioBloque}
 \textcite{mamani2023machine}, en la tesis ``Algoritmos de machine learning para predecir la anemia en niños de 6 a 35 meses de edad en Cusco'', estudió la aplicación de algoritmos de aprendizaje automático para predecir una condición de salud utilizando información correspondiente a una población infantil de Cusco. Aunque el problema clínico es diferente al cáncer de pulmón, este trabajo constituye un antecedente académico regional y nacional sobre el uso de técnicas de aprendizaje automático en datos de salud. Su relación con la presente investigación se encuentra en la aplicación de modelos predictivos a información clínica, aunque el objetivo, la población y la naturaleza del desenlace son diferentes.
-\end{textoNuevoBloque}
+\end{cambioBloque}
 
-\subsection[Antecedentes regionales]{\texorpdfstring{\textoNuevo{Antecedentes regionales}}{Antecedentes regionales}}
+\subsection[Antecedentes regionales]{\texorpdfstring{\cambio{Antecedentes regionales}}{Antecedentes regionales}}
 
-\begin{textoNuevoBloque}
-\textcite{quisperodriguez2022cancer}, en la tesis ``Cáncer de pulmón: características clínico epidemiológicas y sociodemográficas en el Hospital Antonio Lorena del Cusco, 2015--2021'', desarrolló un estudio descriptivo sobre pacientes diagnosticados con cáncer de pulmón en dicho establecimiento de salud. La investigación consideró 78 pacientes y describió características sociodemográficas, epidemiológicas y clínicas, entre ellas la edad, el sexo, los antecedentes de exposición y las características histológicas de la enfermedad. Este trabajo constituye un antecedente regional directamente relacionado con el cáncer de pulmón, debido a que permite conocer características de pacientes atendidos en Cusco. Sin embargo, su enfoque descriptivo no contempla la optimización ni la evaluación comparativa de modelos de aprendizaje automático para predecir supervivencia.
-\end{textoNuevoBloque}
+\begin{cambioBloque}
+\textcite{quisperodriguez2022cancer}, en la tesis ``Cáncer de pulmón: características clínico epidemiológicas y sociodemográficas en el Hospital Antonio Lorena del Cusco, 2015--2021'', desarrolló un estudio descriptivo sobre pacientes diagnosticados con cáncer de pulmón en dicho establecimiento de salud. La investigación consideró 78 pacientes y describió características sociodemográficas, epidemiológicas y clínicas, entre ellas la edad, el sexo, los antecedentes de exposición y las características histológicas de la enfermedad. Este trabajo constituye un antecedente regional directamente relacionado con el cáncer de pulmón, debido a que permite conocer características de pacientes atendidos en Cusco. Sin embargo, su enfoque descriptivo no contempla la optimización de modelos ensemble ni la interpretación mediante SHAP.
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
+\begin{cambioBloque}
 Como complemento al contexto regional, la Gerencia Regional de Salud Cusco publicó información epidemiológica sobre las notificaciones de tumores malignos de tráquea, bronquios y pulmón durante el periodo 2021--2025 \parencite{geresacusco2026boletin}. En este periodo se registraron 226 notificaciones correspondientes a dicha localización. Esta información permite contextualizar la presencia de la enfermedad en la región, aunque no constituye un estudio de modelado predictivo ni una base longitudinal individual para estimar supervivencia. Por ello, debe utilizarse como información epidemiológica de contexto y no como antecedente experimental.
-\end{textoNuevoBloque}
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
-El Hospital Regional del Cusco también ha publicado información sobre los casos de tumores malignos registrados en su establecimiento durante diferentes años \parencite{hospitalregionalcusco2025reporte}. Estos registros permiten reconocer la presencia de pacientes con cáncer de pulmón dentro de la atención hospitalaria regional. Sin embargo, los datos corresponden a un establecimiento específico y no deben interpretarse como una representación completa de la población de Cusco. Su utilidad en el presente trabajo consiste en complementar la descripción del contexto regional y mostrar la importancia de contar con información clínica organizada para desarrollar investigaciones sobre el comportamiento de las enfermedades oncológicas.
-\end{textoNuevoBloque}
+\begin{cambioBloque}
+El Hospital Regional del Cusco también ha publicado información sobre los casos de tumores malignos registrados en su establecimiento durante diferentes años \parencite{hospitalregionalcusco2025reporte}. Estos registros permiten reconocer la presencia de pacientes con cáncer de pulmón dentro de la atención hospitalaria regional. Sin embargo, los datos corresponden a un establecimiento específico y no deben interpretarse como una representación completa de la población de Cusco. Su utilidad consiste en complementar la descripción del contexto regional y mostrar la importancia de contar con información clínica organizada para desarrollar investigaciones sobre el comportamiento de las enfermedades oncológicas.
+\end{cambioBloque}
 
-\subsection[Síntesis de los antecedentes y vacío de investigación]{\texorpdfstring{\textoNuevo{Síntesis de los antecedentes y vacío de investigación}}{Síntesis de los antecedentes y vacío de investigación}}
+\subsection[Síntesis de los antecedentes y vacío de investigación]{\texorpdfstring{\cambio{Síntesis de los antecedentes y vacío de investigación}}{Síntesis de los antecedentes y vacío de investigación}}
 
-\begin{textoNuevoBloque}
-Los antecedentes internacionales muestran que el aprendizaje automático y el aprendizaje profundo se han utilizado para estimar la supervivencia de pacientes con cáncer de pulmón mediante diferentes fuentes de información clínica. Las investigaciones de \textcite{didier2024meta}, \textcite{jin2023deepsurv}, \textcite{astley2024calibration} y \textcite{yuan2025bias} permiten reconocer la diversidad de algoritmos y enfoques aplicados a este problema. Asimismo, el trabajo de \textcite{cardoso2026cross} resulta relevante por utilizar información del Registro Hospitalario de Cáncer de São Paulo, aunque su enfoque de clasificación a un horizonte temporal definido debe distinguirse del análisis de supervivencia que considera censura y tiempo hasta el evento.
-\end{textoNuevoBloque}
+\begin{cambioBloque}
+Los antecedentes internacionales muestran que el aprendizaje automático y el aprendizaje profundo se han utilizado para estimar la supervivencia de pacientes con cáncer de pulmón mediante diferentes fuentes de información clínica. Las investigaciones de \textcite{didier2024meta}, \textcite{jin2023deepsurv}, \textcite{astley2024calibration} y \textcite{yuan2025bias} permiten reconocer la diversidad de algoritmos y enfoques aplicados a este problema. El trabajo de \textcite{jin2023deepsurv} resulta especialmente cercano porque emplea SEER y un desenlace de supervivencia con censura, mientras que \textcite{cardoso2026cross} aporta evidencia sobre la comparación de modelos en datos oncológicos.
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
+\begin{cambioBloque}
 En el ámbito nacional, los trabajos de \textcite{galvez2023real}, \textcite{gago2024machine} y \textcite{mamani2023machine} muestran la existencia de investigaciones relacionadas con el análisis clínico y la aplicación de técnicas computacionales en salud. En el ámbito regional, \textcite{quisperodriguez2022cancer} aporta información clínica sobre pacientes con cáncer de pulmón atendidos en Cusco, mientras que los boletines epidemiológicos permiten reconocer la presencia de esta enfermedad en la región.
-\end{textoNuevoBloque}
+\end{cambioBloque}
 
-\begin{textoNuevoBloque}
-A partir de estos antecedentes, se identifica la necesidad de desarrollar una investigación que se enfoque en la optimización y evaluación comparativa de modelos de aprendizaje automático para estimar la supervivencia de pacientes con cáncer de pulmón, utilizando información clínica del RHC/SP. La investigación considera como aspectos relevantes el tratamiento de datos faltantes, la selección de características, el control de fuga de información, la consideración de observaciones censuradas y la optimización sistemática de hiperparámetros. De esta manera, se busca estudiar el rendimiento de los modelos bajo procedimientos de evaluación adecuados para datos de supervivencia y establecer las diferencias entre sus configuraciones de referencia y optimizadas.
-\end{textoNuevoBloque}
+\begin{cambioBloque}
+A partir de estos antecedentes, se identifica la necesidad de desarrollar una investigación que se enfoque en la optimización de un modelo ensemble mediante ingeniería de características y selección con SHAP para estimar la supervivencia de pacientes con cáncer de pulmón, utilizando la base de datos SEER durante el periodo 2015--2023. La investigación considera como aspectos relevantes el tratamiento de datos faltantes, la construcción de variables derivadas, la selección de características, el control de fuga de información, la consideración de observaciones censuradas, la optimización de hiperparámetros y la interpretación de las contribuciones de las variables. De esta manera, se busca estudiar el rendimiento del modelo bajo procedimientos de evaluación adecuados para datos de supervivencia y aportar evidencia sobre las características que más contribuyen a sus predicciones.
+\end{cambioBloque}
 
 \input{tables/antecedentes_summary.tex}
 
 \section{Bases Teóricas}
 
-\subsection{Cáncer de Pulmón y Datos Clínicos}
+\subsection{Cáncer de Pulmón y Datos de SEER}
 
+\begin{cambioBloque}
 El cáncer de pulmón engloba un conjunto diverso de neoplasias malignas con comportamiento biológico y agresividad disímiles. La clasificación anatomopatológica distingue el \gls{nsclc}, que representa cerca del 85\% de los casos y comprende principalmente el adenocarcinoma y el carcinoma epidermoide, y el \gls{sclc}, que abarca el 15\% restante y se caracteriza por una proliferación celular rápida y un pronóstico desfavorable \parencite{bray2024globocan,didier2024meta}.
+\end{cambioBloque}
 
-La extensión anatómica se evalúa mediante el sistema \gls{tnm} (8.ª edición AJCC/UICC): el tumor primario (T1 a T4 según tamaño e invasión), los nódulos ganglionares regionales (N0 a N3) y la presencia de metástasis a distancia (M0 a M1c). Aunque la combinación de estas categorías define los estadios I al IV y orienta las decisiones terapéuticas, el sistema TNM resulta insuficiente como predictor univariado de la supervivencia individual, porque no integra la edad, las comorbilidades, la histología ni la reserva funcional del paciente. En la clínica oncológica, la escala de rendimiento funcional ECOG (de 0 a 4) mide la autonomía del enfermo y se asocia con el riesgo de mortalidad precoz; su disponibilidad en el registro se verifica antes de incorporarla como predictor.
+\begin{cambioBloque}
+La extensión anatómica se evalúa mediante el sistema \gls{tnm}, que combina el tamaño y la invasión del tumor primario, la afectación de ganglios regionales y la presencia de metástasis a distancia. Aunque esta clasificación define los estadios y orienta las decisiones terapéuticas, resulta insuficiente como predictor univariado de la supervivencia individual, porque no integra la edad, el tipo histológico, el grado tumoral ni otras características demográficas y clínicas del paciente. Por ello, el modelado predictivo requiere considerar un conjunto amplio de variables y evaluar su contribución conjunta.
+\end{cambioBloque}
 
-Los registros hospitalarios de cáncer aportan variables demográficas (edad, sexo), de diagnóstico (topografía, morfología, histopatología, estadio), de tratamiento y de seguimiento (fecha de diagnóstico, vitalidad y fecha de última observación). Su tratamiento para el modelado exige atender dos características: la \textbf{heterogeneidad} de codificación y completitud entre servicios y periodos, y el hecho de que varias variables de tratamiento se registran después del diagnóstico basal, lo que las convierte en información no disponible para una predicción emitida en ese momento \parencite{vandemortel2025leakage}.
+\begin{cambioBloque}
+La base de datos \gls{seer} reúne registros de cáncer de base poblacional y proporciona información sobre características demográficas, fecha de diagnóstico, localización y morfología tumoral, estadio, tratamiento y seguimiento de la supervivencia. Su documentación oficial describe los diccionarios de variables, los códigos de la \gls{cieo3}, las reglas de codificación y los periodos de disponibilidad \parencite{seer2025docs}. El acceso a estos registros permite construir cohortes retrospectivas y analizar la supervivencia de pacientes oncológicos en un contexto poblacional amplio.
+\end{cambioBloque}
 
-\subsection{Aprendizaje Automático sobre Datos Tabulares en Salud}
+\begin{cambioBloque}
+El uso de SEER exige atender la heterogeneidad de codificación entre periodos, la disponibilidad diferencial de variables y la presencia de valores faltantes o categorías especiales. Asimismo, varias variables de tratamiento o de seguimiento pueden registrarse después del diagnóstico, por lo que su incorporación como predictores debe evaluarse con una regla explícita de admisibilidad temporal \parencite{vandemortel2025leakage}.
+\end{cambioBloque}
 
+\subsection{Aprendizaje Automático sobre Datos Tabulares y Modelos Ensemble}
+
+\begin{cambioBloque}
 En problemas con datos clínicos estructurados, los algoritmos basados en árboles de decisión potenciados por gradiente (\gls{gbdt}) son ampliamente utilizados por su manejo de variables heterogéneas, valores faltantes y relaciones no lineales, y siguen siendo competitivos o superiores a las redes profundas en datos tabulares \parencite{grinsztajn2022tree,shwartzziv2022tabular,boldini2023gradient}. El principio de \textit{boosting} opera de forma aditiva minimizando una pérdida diferenciable $\mathcal{L}$:
+\end{cambioBloque}
 
 \begin{equation}
 \hat{y}_i^{(M)} = \sum_{m=1}^M f_m(x_i)
 \end{equation}
 
-El algoritmo \lightgbm{} introduce el muestreo unilateral basado en gradientes y el empaquetado exclusivo de características, con crecimiento de árbol por hojas, lo que reduce el costo computacional y el consumo de memoria \parencite{lightgbm2025docs}. Por su parte, \xgboost{} optimiza el entrenamiento mediante una aproximación de Taylor de segundo orden con regularización $\ell_1$ y $\ell_2$, y admite objetivos de supervivencia \parencite{wiens2025xgboost,barnwal2022survival}. Estos mismos algoritmos se emplean sobre el horizonte fijo de tres años cuando el desenlace se formula como clasificación binaria, en cuyo caso el desbalance entre supervivientes y fallecidos se corrige mediante un peso inversamente proporcional a la frecuencia de clase:
+\begin{cambioBloque}
+El algoritmo \lightgbm{} introduce el muestreo unilateral basado en gradientes y el empaquetado exclusivo de características, con crecimiento de árbol por hojas, lo que reduce el costo computacional y el consumo de memoria \parencite{lightgbm2025docs}. Por su parte, \xgboost{} optimiza el entrenamiento mediante una aproximación de Taylor de segundo orden con regularización $\ell_1$ y $\ell_2$, y admite objetivos de supervivencia \parencite{wiens2025xgboost,barnwal2022survival}.
+\end{cambioBloque}
 
-\begin{equation}
-\text{scale\_pos\_weight} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}}
-\end{equation}
+\begin{cambioBloque}
+Los modelos ensemble combinan varios aprendices para obtener una predicción agregada. En datos tabulares, las estrategias más frecuentes son el \textit{bagging} de árboles, la potenciación de gradiente y el apilamiento de modelos. Los bosques aleatorios de supervivencia (\gls{rsf}) constituyen un caso particular de ensemble basado en árboles, en el que cada árbol se ajusta sobre una muestra bootstrap y los nodos se dividen con un criterio adaptado a la censura. La combinación de predicciones permite reducir la varianza y capturar interacciones complejas, aunque su rendimiento depende de la calidad de las variables, del número de árboles, de la profundidad y de los hiperparámetros de regularización \parencite{wiegrebe2024deep,grinsztajn2022tree}.
+\end{cambioBloque}
 
-El valor concreto de este hiperparámetro, como el de cualquier otro, depende de la partición de entrenamiento utilizada y debe fijarse sin consultar el conjunto de prueba \parencite{werner2022imbalanced,richardson2024roc}.
+\begin{cambioBloque}
+El apilamiento (\textit{stacking}) combina las predicciones de varios modelos base mediante un metamodelo entrenado sobre las salidas de estos. Su implementación requiere una partición interna que evite que el metamodelo se ajuste sobre predicciones generadas con los mismos datos de entrenamiento, porque ello produciría sobreajuste y fuga de información. Por esta razón, cualquier estrategia de ensemble debe documentar las particiones, el procedimiento de combinación y la forma en que se seleccionan los modelos base \parencite{bischl2023hyperparameter,collins2024tripod}.
+\end{cambioBloque}
 
 \subsection{Análisis de Supervivencia}
 
-El análisis de supervivencia modela la ocurrencia del evento (muerte) y el tiempo transcurrido hasta el mismo \parencite{denfeld2023survival}. El comportamiento temporal se define mediante la función de supervivencia $S(t) = P(T > t)$ y la función de riesgo instantáneo $\lambda(t)$:
+\begin{cambioBloque}
+El análisis de supervivencia modela la ocurrencia del evento y el tiempo transcurrido hasta el mismo \parencite{denfeld2023survival}. El comportamiento temporal se define mediante la función de supervivencia $S(t) = P(T > t)$ y la función de riesgo instantáneo $\lambda(t)$:
+\end{cambioBloque}
 
 \begin{equation}
 S(t) = \exp\left( -\int_0^t \lambda(u) \, du \right), \quad \lambda(t) = \lim_{\Delta t \to 0} \frac{P(t \le T < t + \Delta t \mid T \ge t)}{\Delta t}
 \end{equation}
 
+\begin{cambioBloque}
 El modelo semiparamétrico de Cox, base de los métodos de supervivencia actuales, formula $\lambda(t \mid X) = \lambda_0(t) \exp(\beta^T X)$ y estima los coeficientes mediante la verosimilitud parcial:
+\end{cambioBloque}
 
 \begin{equation}
 L_p(\beta) = \prod_{i: \delta_i = 1} \frac{\exp(\beta^T X_i)}{\sum_{j \in R(T_i)} \exp(\beta^T X_j)}
 \end{equation}
 
+\begin{cambioBloque}
 donde $R(T_i)$ es el conjunto de pacientes en riesgo en el tiempo $T_i$. La red neuronal de supervivencia \deepsurv{} supera la asunción de linealidad de Cox sustituyendo $\beta^T X$ por una función no lineal $h_\theta(X)$ y minimizando la verosimilitud parcial negativa con regularización \parencite{wiegrebe2024deep}. Asimismo, los bosques aleatorios de supervivencia (\gls{rsf}) dividen los nodos maximizando la discrepancia mediante un criterio de \textit{log-rank} adaptado a la censura \parencite{wiegrebe2024deep}.
+\end{cambioBloque}
 
 \subsection{Censura a la Derecha y su Tratamiento}
 
+\begin{cambioBloque}
 Siendo $T^*$ el tiempo real hasta el evento y $C$ el tiempo de censura a la derecha, se observa el par $(T, \delta)$:
+\end{cambioBloque}
 
 \begin{equation}
 T = \min(T^*, C), \quad \delta = \mathbb{I}(T^* \le C)
 \end{equation}
 
-El parámetro $\delta$ indica si el evento fue observado ($\delta = 1$) o si el seguimiento se interrumpió antes de observarlo ($\delta = 0$). La estimación de la supervivencia utiliza la información parcial de las observaciones censuradas, mientras que la formulación binaria a un horizonte fijo descarta los casos cuyo seguimiento no alcanza ese horizonte, introduciendo un sesgo de selección \parencite{denfeld2023survival,wiegrebe2024deep}. Esta distinción es el fundamento teórico que permite comparar, dentro de un mismo procedimiento, modelos de clasificación y modelos de supervivencia.
+\begin{cambioBloque}
+El parámetro $\delta$ indica si el evento fue observado ($\delta = 1$) o si el seguimiento se interrumpió antes de observarlo ($\delta = 0$). La estimación de la supervivencia utiliza la información parcial de las observaciones censuradas, mientras que una formulación binaria a un horizonte fijo descarta los casos cuyo seguimiento no alcanza ese horizonte, introduciendo un sesgo de selección \parencite{denfeld2023survival,wiegrebe2024deep}. Por esta razón, el desenlace principal de esta investigación es la supervivencia global con censura a la derecha.
+\end{cambioBloque}
 
 \subsection{Riesgos Competitivos}
 
+\begin{cambioBloque}
 Cuando el evento de interés es la muerte por cáncer y existen otras causas de muerte que impiden observarlo, las muertes por otras causas no son censuras ordinarias, sino eventos competitivos \parencite{monterrubio2024competing}. Ignorar esta estructura puede sobreestimar la probabilidad acumulada del evento de interés. La presente investigación adopta la supervivencia global como desenlace principal y reserva el análisis de riesgos competitivos como análisis secundario exploratorio, condicionado a que la calidad de la codificación de la causa de muerte permita distinguir las categorías \parencite{vangeloven2022validation}.
+\end{cambioBloque}
+
+\subsection{Ingeniería de Características}
+
+\begin{cambioBloque}
+La ingeniería de características comprende el conjunto de transformaciones que convierten las variables originales en representaciones más adecuadas para el modelo. Incluye la armonización de códigos, la agrupación de categorías poco frecuentes, la construcción de variables derivadas, la codificación de variables categóricas y el tratamiento de valores faltantes \parencite{buyukkececi2023feature}. En datos oncológicos, una representación adecuada puede facilitar la identificación de relaciones no lineales entre la edad, el estadio, la histología y la supervivencia.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+La ingeniería de características debe realizarse dentro de cada partición de entrenamiento y repetirse en cada pliegue de validación. Calcular transformaciones con todos los datos antes de separar las particiones introduce fuga de información y produce estimaciones de rendimiento optimistas \parencite{vandemortel2025leakage}. Por ello, los parámetros de las transformaciones se aprenden exclusivamente con los datos de entrenamiento y se aplican después a validación y prueba.
+\end{cambioBloque}
+
+\subsection{Selección de Características y SHAP}
+
+\begin{cambioBloque}
+La selección de características busca reducir la dimensionalidad y conservar las variables con mayor capacidad predictiva, evitando el sobreajuste y mejorando la estabilidad del modelo \parencite{buyukkececi2023feature}. Los métodos se agrupan en filtros, envolventes e integrados. En modelos clínicos, la selección debe realizarse dentro de la partición de entrenamiento y repetirse en cada pliegue de validación, porque una selección efectuada con todos los datos filtra información del conjunto de prueba \parencite{takefuji2025beyond,vandemortel2025leakage}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+SHAP proporciona una descomposición aditiva de la predicción de un modelo en contribuciones de sus características, basada en los valores de Shapley de la teoría de juegos cooperativos \parencite{lundberg2017unified,salih2024shap}. Para un modelo $f$ y una instancia $x$, la explicación se expresa como:
+\end{cambioBloque}
+
+\begin{equation}
+f(x) = \phi_0 + \sum_{j=1}^{p} \phi_j
+\end{equation}
+
+\begin{cambioBloque}
+donde $\phi_0$ es el valor base y $\phi_j$ es la contribución de la característica $j$ a la predicción. Los valores SHAP permiten analizar la importancia global mediante el promedio de las magnitudes de las contribuciones y la importancia local en predicciones individuales. Su cálculo exacto puede ser costoso; por ello, para modelos basados en árboles se emplean implementaciones eficientes como TreeSHAP. La atribución SHAP describe cómo el modelo utiliza las variables y no establece relaciones causales entre ellas y el desenlace.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Cuando SHAP se utiliza para apoyar la selección de características, el procedimiento debe definirse explícitamente y ejecutarse únicamente con datos de entrenamiento o validación. El conjunto de prueba no debe emplearse para seleccionar variables ni para ajustar hiperparámetros. Además, cualquier mejora atribuida a la selección basada en SHAP debe demostrarse mediante una comparación experimental adecuada, porque SHAP no mejora automáticamente el rendimiento del modelo.
+\end{cambioBloque}
 
 \subsection{Optimización de Hiperparámetros}
 
-La optimización de hiperparámetros es el procedimiento mediante el cual se selecciona, entre un conjunto de configuraciones posibles de un modelo, la que produce el mejor rendimiento según un criterio definido sobre los datos de validación \parencite{bischl2023hyperparameter}. Sus componentes son: el \textbf{espacio de búsqueda} (los hiperparámetros que se ajustan y sus rangos permitidos), la \textbf{función objetivo} (la métrica evaluada en la partición de validación), el \textbf{presupuesto de búsqueda} (el número de configuraciones evaluadas) y la \textbf{estrategia de búsqueda}, que puede ser exhaustiva, aleatoria o adaptativa, como la búsqueda bayesiana y las variantes de validación sucesiva empleadas en herramientas como \textit{Optuna} \parencite{optuna2025docs}.
+\begin{cambioBloque}
+La optimización de hiperparámetros es el procedimiento mediante el cual se selecciona, entre un conjunto de configuraciones posibles de un modelo, la que produce el mejor rendimiento según un criterio definido sobre los datos de validación \parencite{bischl2023hyperparameter}. Sus componentes son: el espacio de búsqueda, la función objetivo, el presupuesto de búsqueda y la estrategia de búsqueda, que puede ser exhaustiva, aleatoria o adaptativa, como la búsqueda bayesiana y las variantes de validación sucesiva empleadas en herramientas como \textit{Optuna} \parencite{optuna2025docs}.
+\end{cambioBloque}
 
-Dos riesgos condicionan el diseño: un presupuesto insuficiente no llega a explorar el espacio y reporta una configuración arbitraria; un presupuesto elevado sin partición separada de validación conduce a \textbf{sobreajuste de selección}, es decir, a elegir la configuración que mejor se ajusta al ruido de la validación \parencite{tetko2024overfitting}. Por ello, la optimización se ejecuta exclusivamente sobre las particiones de entrenamiento y validación, y la configuración ganadora se congela antes de evaluarla en el conjunto de prueba. El espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto se fijan en el Capítulo~III (sección~\ref{sec:optimizacion}).
-
-\subsection{Selección de Características}
-
-La selección de características busca reducir la dimensionalidad y conservar las variables con mayor capacidad predictiva, evitando el sobreajuste y mejorando la estabilidad del modelo \parencite{buyukkececi2023feature}. Los métodos se agrupan en filtros (evaluación univariada o multivariada independiente del modelo), envolventes (búsqueda guiada por el rendimiento de un modelo) e integrados (selección durante el entrenamiento, como la regularización). En modelos clínicos, la selección debe realizarse dentro de la partición de entrenamiento y repetirse en cada pliegue de validación, porque una selección efectuada con todos los datos filtra información del conjunto de prueba \parencite{takefuji2025beyond,vandemortel2025leakage}. La presente investigación compara una configuración sin selección explícita con una configuración con selección de características, manteniendo el mismo procedimiento de evaluación.
+\begin{cambioBloque}
+Dos riesgos condicionan el diseño: un presupuesto insuficiente no llega a explorar el espacio y reporta una configuración arbitraria; un presupuesto elevado sin partición separada de validación conduce a sobreajuste de selección, es decir, a elegir la configuración que mejor se ajusta al ruido de la validación \parencite{tetko2024overfitting}. Por ello, la optimización se ejecuta exclusivamente sobre las particiones de entrenamiento y validación, y la configuración ganadora se congela antes de evaluarla en el conjunto de prueba.
+\end{cambioBloque}
 
 \subsection{Validación y Evaluación en Datos Independientes}
 
-La separación en particiones cumple funciones distintas: el conjunto de \textbf{entrenamiento} ajusta los pesos o los árboles; el de \textbf{validación} guía la selección de hiperparámetros; y el de \textbf{prueba} produce la estimación final del rendimiento de la configuración ya elegida \parencite{efthimiou2024developing}. Mezclar estas funciones produce estimaciones optimistas, porque la información del conjunto de prueba habría participado en la selección.
+\begin{cambioBloque}
+La separación en particiones cumple funciones distintas: el conjunto de entrenamiento ajusta los pesos o los árboles; el de validación guía la selección de hiperparámetros y de características; y el de prueba produce la estimación final del rendimiento de la configuración ya elegida \parencite{efthimiou2024developing}. Mezclar estas funciones produce estimaciones optimistas, porque la información del conjunto de prueba habría participado en la selección.
+\end{cambioBloque}
 
-Cuando los datos tienen estructura temporal, la partición aleatoria simple puede filtrar información futura hacia el entrenamiento; en esos casos se prefieren esquemas que respeten el orden cronológico del registro, además de la validación cruzada convencional cuando el tamaño de la muestra lo permite \parencite{riley2024external}. El estándar internacional \gls{tripodai} \parencite{collins2024tripod} prescribe reportar explícitamente el diseño de desarrollo y validación, el manejo de datos faltantes, las métricas con sus incertidumbres y las decisiones de modelado, condiciones que se adoptan como referencia de esta investigación. El esquema concreto de partición se define en la sección~\ref{sec:validacion} del Capítulo~III.
+\begin{cambioBloque}
+Cuando los datos tienen estructura temporal, la partición aleatoria simple puede filtrar información futura hacia el entrenamiento; en esos casos se prefieren esquemas que respeten el orden cronológico del registro, además de la validación cruzada convencional cuando el tamaño de la muestra lo permite \parencite{riley2024external}. El estándar internacional \gls{tripodai} \parencite{collins2024tripod} prescribe reportar explícitamente el diseño de desarrollo y validación, el manejo de datos faltantes, las métricas con sus incertidumbres y las decisiones de modelado, condiciones que se adoptan como referencia de esta investigación.
+\end{cambioBloque}
 
 \subsection{Métricas de Rendimiento}
 
-\textbf{Discriminación.} La capacidad de ordenar a los pacientes según su riesgo se mide, para el desenlace binario a un horizonte, mediante el \gls{aucroc}, la \textbf{exactitud balanceada} (promedio de sensibilidad y especificidad) y el \textbf{F1-Score}. Para los modelos de supervivencia, la medida de referencia es el \gls{cindex} de Harrell, cuyas limitaciones de interpretación y uso se discuten en \textcite{hartman2023pitfalls} y \textcite{sonabend2022chacking}, y cuya descomposición se analiza en \textcite{alabdallah2024concordance}:
+\begin{cambioBloque}
+\textbf{Discriminación.} La capacidad de ordenar a los pacientes según su riesgo se mide mediante el \gls{cindex} de Harrell, cuyas limitaciones de interpretación y uso se discuten en \textcite{hartman2023pitfalls} y \textcite{sonabend2022chacking}, y cuya descomposición se analiza en \textcite{alabdallah2024concordance}:
+\end{cambioBloque}
 
 \begin{equation}
 C = \frac{\sum_{i \ne j} \mathbb{I}(T_i < T_j) \cdot \mathbb{I}(\hat{R}_i > \hat{R}_j) \cdot \delta_i}{\sum_{i \ne j} \mathbb{I}(T_i < T_j) \cdot \delta_i}
 \end{equation}
 
+\begin{cambioBloque}
 \textbf{Calibración.} La precisión de las probabilidades predichas se evalúa con el \textbf{\textit{Brier Score}} dependiente del tiempo \parencite{zhu2025brier,wiegrebe2024deep}, ponderado por la función de censura $\hat{G}(t)$:
+\end{cambioBloque}
 
 \begin{equation}
 BS(t) = \frac{1}{N} \sum_{i=1}^N \left[ \frac{(0 - \hat{S}(t \mid X_i))^2 \cdot \mathbb{I}(T_i \le t, \delta_i = 1)}{\hat{G}(T_i^-)} + \frac{(1 - \hat{S}(t \mid X_i))^2 \cdot \mathbb{I}(T_i > t)}{\hat{G}(t)} \right]
 \end{equation}
 
-cuya integral define el \gls{ibs}. Para modelos de clasificación, la calibración se evalúa comparando la probabilidad predicha con la frecuencia observada en intervalos. El \gls{auc} dependiente del tiempo se estima con métodos que incorporan la censura y la correlación entre observaciones \parencite{beyene2023tdroc}.
+\begin{cambioBloque}
+cuya integral define el \gls{ibs}. El \gls{auc} dependiente del tiempo se estima con métodos que incorporan la censura y la correlación entre observaciones \parencite{beyene2023tdroc}. La evaluación de calibración puede complementarse con la pendiente y la intersección de calibración en horizontes clínicamente interpretables.
+\end{cambioBloque}
 
-\textbf{Costo computacional.} Se cuantifica mediante el tiempo total de búsqueda, el número de configuraciones evaluadas y el tiempo de inferencia por caso. Esta dimensión permite comparar el beneficio reportado frente al esfuerzo requerido.
-
-La \textbf{métrica principal de contraste} se fija antes de ejecutar los experimentos: el \gls{cindex} de Harrell sobre el conjunto de prueba en la vía de supervivencia; en la tarea binaria secundaria, la exactitud balanceada, por coherencia con la línea base. El \textit{Brier Score} a los horizontes de evaluación se establece como métrica de calibración. Todas ellas se reportan en el conjunto de prueba independiente (sección~\ref{sec:metricas} del Capítulo~III).
+\begin{cambioBloque}
+La \textbf{métrica principal de contraste} se fija antes de ejecutar los experimentos: el \gls{cindex} de Harrell sobre el conjunto de prueba. El área bajo la curva dependiente del tiempo, el \textit{Brier Score} y el \gls{ibs} se establecen como métricas de discriminación y calibración complementarias. No se utiliza la exactitud (\textit{accuracy}) como métrica principal, porque no representa adecuadamente el tiempo hasta el evento ni la censura. Todas las métricas se reportan en el conjunto de prueba independiente.
+\end{cambioBloque}
 
 \subsection{Interpretabilidad de los Modelos}
 
-Para garantizar la interpretabilidad clínica, se emplean los valores \gls{shap} \parencite{salih2024shap}, basados en la teoría de juegos cooperativos, que calculan la contribución marginal aditiva de cada variable a la predicción individual. Su uso persigue dos finalidades: identificar los factores de riesgo clínico de mayor peso y verificar que los predictores relevantes correspondan a información disponible en el momento basal. La atribución SHAP describe cómo el modelo utiliza las variables; no establece relaciones causales entre ellas y el desenlace.
+\begin{cambioBloque}
+Para garantizar la interpretabilidad clínica, se emplean los valores \gls{shap} \parencite{salih2024shap,lundberg2017unified}, basados en la teoría de juegos cooperativos, que calculan la contribución marginal aditiva de cada variable a la predicción individual. Su uso persigue dos finalidades: identificar los factores de riesgo clínico de mayor peso y verificar que los predictores relevantes correspondan a información disponible en el momento basal. La atribución SHAP describe cómo el modelo utiliza las variables; no establece relaciones causales entre ellas y el desenlace.
+\end{cambioBloque}
 
 \subsection{Fuga de Información}
 \label{sec:fuga}
 
-La fuga de información (\textit{data leakage} o \textit{look-ahead bias}) ocurre cuando una variable disponible solo después del momento en que se emite la predicción participa en el entrenamiento o en la evaluación. En datos clínicos oncológicos el caso típico son las variables terapéuticas o de seguimiento posteriores al diagnóstico, que elevan el rendimiento en laboratorio sin ser utilizables en la práctica \parencite{vandemortel2025leakage}. Su control se aborda mediante la definición explícita del momento basal, la verificación de las marcas de tiempo de cada variable y la exclusión de todo lo que no esté disponible en ese instante; esta auditoría forma parte del objetivo específico de preparación de datos (OE1).
+\begin{cambioBloque}
+La fuga de información (\textit{data leakage} o \textit{look-ahead bias}) ocurre cuando una variable disponible solo después del momento en que se emite la predicción participa en el entrenamiento o en la evaluación. En datos clínicos oncológicos el caso típico son las variables de seguimiento o de desenlace, como el estado vital final y el tiempo de supervivencia, que elevan el rendimiento en laboratorio sin ser utilizables en la práctica \parencite{vandemortel2025leakage}. Su control se aborda mediante la definición explícita del momento basal, la verificación de las marcas de tiempo de cada variable y la exclusión de todo lo que no esté disponible en ese instante; esta auditoría forma parte del objetivo específico de preparación de datos (OE1).
+\end{cambioBloque}
 
 \subsection{Reproducibilidad}
 
-La reproducibilidad exige que otro investigador, con los mismos datos y el mismo procedimiento, obtenga resultados equivalentes. En este trabajo se concreta en: registro de la versión de los datos y de los criterios de selección; fijación de semillas y de las particiones; documentación del espacio y del presupuesto de búsqueda; publicación del código de la canalización de experimentos, y reporte conforme a \gls{tripodai} \parencite{collins2024tripod}. Toda cifra presentada como resultado de un experimento deberá provenir de la ejecución documentada de dicho procedimiento; los resultados no se anticipan en este plan de tesis.
+\begin{cambioBloque}
+La reproducibilidad exige que otro investigador, con los mismos datos y el mismo procedimiento, obtenga resultados equivalentes. En este trabajo se concreta en: registro de la versión de SEER y de los criterios de selección; fijación de semillas y de las particiones; documentación del espacio y del presupuesto de búsqueda; publicación del código de la canalización de experimentos, y reporte conforme a \gls{tripodai} \parencite{collins2024tripod}. Toda cifra presentada como resultado de un experimento deberá provenir de la ejecución documentada de dicho procedimiento; los resultados no se anticipan en este plan de tesis.
+\end{cambioBloque}
 
 \section{Definición de Términos Básicos}
 
+\begin{cambioBloque}
 \begin{itemize}
     \item \textbf{Configuración de referencia (línea base):} valores iniciales de los hiperparámetros de un modelo, elegidos por defecto o documentados por sus autores, con los cuales se compara el rendimiento del modelo optimizado.
-    \item \textbf{Conjunto de entrenamiento, validación y prueba:} divisiones mutuamente excluyentes de los datos destinadas, respectivamente, a ajustar el modelo, a guiar la selección de hiperparámetros y a producir la evaluación final.
+    \item \textbf{Conjunto de entrenamiento, validación y prueba:} divisiones mutuamente excluyentes de los datos destinadas, respectivamente, a ajustar el modelo, a guiar la selección de hiperparámetros y de características, y a producir la evaluación final.
     \item \textbf{Espacio de búsqueda:} conjunto de hiperparámetros que se someten a optimización y de los rangos de valores permitidos para cada uno.
     \item \textbf{Hiperparámetro:} parámetro externo del algoritmo que no se aprende de los datos durante el entrenamiento, sino que se fija antes de él (por ejemplo, profundidad del árbol, tasa de aprendizaje o número de estimadores).
+    \item \textbf{Ingeniería de características:} proceso de transformación, combinación y construcción de variables a partir de los datos originales para mejorar su representación en el modelo.
+    \item \textbf{Modelo ensemble:} modelo que combina las predicciones de varios aprendices para obtener una estimación agregada.
     \item \textbf{Optimización de hiperparámetros:} procedimiento sistemático de búsqueda de la configuración que maximiza una métrica de validación dentro de un presupuesto definido.
     \item \textbf{Partición temporal:} división de los datos que respeta el orden cronológico del registro, asignando periodos anteriores al entrenamiento y posteriores a la evaluación.
     \item \textbf{Presupuesto de búsqueda:} número máximo de configuraciones evaluadas durante la optimización.
     \item \textbf{Reproducibilidad:} capacidad de repetir un experimento obteniendo resultados equivalentes al documentar datos, particiones, semillas y procedimiento.
     \item \textbf{Sobreajuste de selección:} sesgo producido por elegir la mejor configuración de muchas candidatas atendiendo a su rendimiento en la validación, sin comprobación posterior en un conjunto independiente.
+    \item \textbf{Valores SHAP:} contribuciones aditivas de las características a la predicción de un modelo, calculadas a partir de la teoría de juegos cooperativos.
     \item \textbf{Validación cruzada:} técnica que divide los datos de entrenamiento en $k$ partes y repite el ajuste y la evaluación para obtener una estimación estable del rendimiento durante la búsqueda.
 \end{itemize}
-
-
+\end{cambioBloque}

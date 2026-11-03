@@ -39,13 +39,42 @@
 
 % ---------------------------------------------------------------------------
 % 3. Resaltado amarillo de los cambios
-%    \textoNuevo para fragmentos breves sin comandos frágiles.
-%    textoNuevoBloque para párrafos completos con citas, referencias o matemáticas.
+%    \textoNuevo conserva el resaltado amarillo de ediciones anteriores.
+%    \cambio agrega resaltado amarillo a fragmentos breves.
+%    cambioBloque aplica resaltado amarillo a párrafos completos.
 % ---------------------------------------------------------------------------
 \sethlcolor{yellow}
 \newcommand{\textoNuevo}[1]{\hl{#1}}
 \soulregister\ref7
 \soulregister\eqref7
+\soulregister\parencite7
+\soulregister\textcite7
+\soulregister\gls7
+\soulregister\glspl7
+\soulregister\colorProceso7
+\soulregister\colorMetodo7
+\soulregister\colorContexto7
+\soulregister\deepsurv7
+\soulregister\lightgbm7
+\soulregister\xgboost7
+\soulregister\catboost7
+\soulregister\shap7
+
+\newcommand{\cambio}[1]{\colorbox{yellow}{#1}}
+\newtcolorbox{cambioBloque}{
+    enhanced,
+    breakable,
+    colback=yellow!35,
+    colframe=yellow!35,
+    boxrule=0pt,
+    arc=0pt,
+    left=3pt,
+    right=3pt,
+    top=2pt,
+    bottom=2pt,
+    before skip=3pt,
+    after skip=3pt
+}
 
 \newtcolorbox{textoNuevoBloque}{
     enhanced,
@@ -72,8 +101,8 @@
 \newacronym{aucroc}{AUC-ROC}{área bajo la curva de características operativas del receptor}
 \newacronym{cindex}{C-index}{índice de concordancia}
 \newacronym{cieo3}{CIE-O-3}{Clasificación Internacional de Enfermedades para Oncología, tercera edición}
-\newacronym{fosp}{FOSP}{Fundação Oncocentro de São Paulo}
-\newacronym{rhcsp}{RHC/SP}{Registro Hospitalario de Cáncer de São Paulo}
+\newacronym{seer}{SEER}{\textit{Surveillance, Epidemiology, and End Results}}
+\newacronym{nci}{NCI}{\textit{National Cancer Institute}}
 \newacronym{gbdt}{GBDT}{\textit{gradient-boosted decision trees}}
 \newacronym{ibs}{IBS}{\textit{Integrated Brier Score}}
 \newacronym{nsclc}{NSCLC}{cáncer de pulmón de células no pequeñas}

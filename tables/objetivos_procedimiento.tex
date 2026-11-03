@@ -11,11 +11,14 @@
 \toprule
 \textbf{Objetivo} & \textbf{Procedimiento que lo implementa} & \textbf{Producto verificable} & \textbf{Hipótesis} \\
 \midrule
-\textbf{OE1} & Construcción documentada de la cohorte ($S_0$--$S_3$), definición del desenlace, auditoría de fuga, preprocesamiento ajustado por partición y ablación de selección de características. Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Diagrama de flujo con conteos, tabla de variables admisibles/excluidas y tabla de ablación R0--R2. & HE1 \\
+\rowcolor{yellow!30}
+\textbf{OE1} & Construcción documentada de la cohorte ($S_0$--$S_2$), definición del desenlace, auditoría de fuga, preprocesamiento ajustado por partición e ingeniería de características con ablación R0--R2. Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Diagrama de flujo con conteos, tabla de variables admisibles/excluidas y tabla de ablación R0--R2. & HE1 \\
 \addlinespace
-\textbf{OE2} & Definición de configuraciones de referencia y búsqueda sobre espacios pre-registrados, exclusivamente con entrenamiento y validación, con selección y congelamiento de la configuración ganadora. Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:validacion}. & Registro de ensayos, configuración seleccionada y costo de búsqueda. & HE2 \\
+\rowcolor{yellow!30}
+\textbf{OE2} & Definición de la configuración de referencia y búsqueda sobre espacios pre-registrados, exclusivamente con entrenamiento y validación, con selección y congelamiento de la configuración ganadora. Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:validacion}. & Registro de ensayos, configuración seleccionada y costo de búsqueda. & HE2 \\
 \addlinespace
-\textbf{OE3} & Evaluación única en el conjunto de prueba, con métricas de discriminación, calibración y costo, y contraste por comparación emparejada entre modelos optimizados. Secciones~\ref{sec:metricas} y~\ref{sec:comparacion}. & Tabla de contraste con efectos, intervalos de confianza y valores $p$ corregidos. & HE3 \\
+\rowcolor{yellow!30}
+\textbf{OE3} & Análisis de valores SHAP sobre el modelo optimizado, con importancia global, contribuciones locales, dependencia y estabilidad entre pliegues o semillas. Sección~\ref{sec:interpretabilidad}. & Ranking de importancia, gráficos de dependencia y reporte de estabilidad de las contribuciones. & HE3 \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
