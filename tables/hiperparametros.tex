@@ -12,16 +12,12 @@
 \toprule
 \textbf{Componente} & \textbf{Hiperparámetros y rangos permitidos} & \textbf{Tipo de muestreo} \\
 \midrule
-\rowcolor{yellow!30}
 Cox penalizado & $\lambda \in [10^{-4}, 10^{2}]$ (logarítmico) y $\alpha \in [0,1]$ (mezcla elástica neta); enlace con la penalización de \textit{ridge} cuando $\alpha = 0$. & Log-uniforme / uniforme \\
 \addlinespace
-\rowcolor{yellow!30}
 \textit{Random Survival Forest} & \texttt{n\_estimators} $\in [200, 1000]$; \texttt{max\_depth} $\in [3, 12]$; \texttt{min\_samples\_split} $\in [2, 20]$; \texttt{min\_node\_size} $\in [1, 30]$; \texttt{max\_features} $\in \{\sqrt{p}, p/3, 0.5p\}$. & Entera, uniforme y categórica \\
 \addlinespace
-\rowcolor{yellow!30}
 \xgboost{} (supervivencia) & \texttt{n\_estimators} $\le 2000$ con detención temprana; tasa de aprendizaje $\in [10^{-3}, 3 \times 10^{-1}]$ (logarítmico); \texttt{max\_depth} $\in [2, 12]$; \texttt{min\_child\_weight} $\in [1, 20]$; \texttt{subsample} $\in [0.5, 1]$; \texttt{colsample\_bytree} $\in [0.5, 1]$; $\ell_1$ y $\ell_2 \in [10^{-8}, 10^{2}]$ (logarítmicos); escala de la pérdida AFT $\in [0.5, 2]$. & Mixta \\
 \addlinespace
-\rowcolor{yellow!30}
 Metamodelo del ensemble & Tipo de combinación (promedio o apilamiento); regularización del metamodelo $\in [10^{-6}, 10^{1}]$ (logarítmica); número de pliegues internos de apilamiento $\in \{3, 5\}$. & Categórica y log-uniforme \\
 \bottomrule
 \end{tabularx}

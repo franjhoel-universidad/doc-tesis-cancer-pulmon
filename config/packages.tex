@@ -17,15 +17,17 @@
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{makecell}
-% Tablas multipágina (matriz de consistencia de los anexos)
+% Tablas multipágina (matriz de consistencia de los anexos y tablas extensas)
 \usepackage{longtable}
+\usepackage{xltabular}
 
 % Gráficos y figuras
 \usepackage{graphicx}
 
-% Cronograma de actividades del Capítulo IV (diagrama de Gantt)
-\usepackage{pgfgantt}
-% Página horizontal exclusiva del diagrama de Gantt
+% Encabezados y numeración superior derecha según APA 7
+\usepackage{fancyhdr}
+
+% Página horizontal para tablas y figuras en formato apaisado
 \usepackage{pdflscape}
 
 % Microtipografía para mejorar justificación de texto
@@ -34,10 +36,8 @@
 % Citas y entrecomillado formal exigido por biblatex-apa
 \usepackage{csquotes}
 
-% Resaltado amarillo de los cambios (soul permite cortes de línea)
-\usepackage{soul}
-
-% Cajas resaltadas que admiten párrafos, citas, referencias y ecuaciones
+% Herramientas auxiliares y cajas de texto
+\usepackage{etoolbox}
 \usepackage[most]{tcolorbox}
 
 % Enlaces e hipervínculos
@@ -53,5 +53,5 @@
     pdfauthor={Fran Jhoel Yapo Huaraya, Manuel Eduardo Quispe - UNSAAC}
 }
 
-% Índice clicable de abreviaturas y acrónimos (sin herramienta externa)
-\usepackage[acronym,toc,nonumberlist,nopostdot]{glossaries}
+% Índice de abreviaturas y acrónimos con rastreo automático de páginas
+\usepackage{acro}

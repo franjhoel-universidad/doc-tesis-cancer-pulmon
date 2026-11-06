@@ -4,9 +4,9 @@
 % características y SHAP para predecir la supervivencia en cáncer de pulmón
 % con la base de datos SEER, 2015-2023.
 
-\chapter{PLANTEAMIENTO DEL PROBLEMA}
+\chapter{Planteamiento del problema}
 
-\section{Descripción de la Realidad Problemática}
+\section{Descripción de la realidad problemática}
 \label{sec:realidad}
 
 \begin{cambioBloque}
@@ -65,7 +65,7 @@ Además, la construcción de modelos predictivos presenta dificultades relaciona
 Ante esta problemática, la presente investigación plantea optimizar un modelo ensemble mediante ingeniería de características y selección con SHAP para predecir la supervivencia de pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015--2023. Para ello, se propone analizar y preprocesar los datos clínicos y demográficos, construir variables predictivas relevantes, desarrollar y optimizar el modelo ensemble, y evaluar su rendimiento mediante métricas apropiadas para análisis de supervivencia. Asimismo, se analizarán las contribuciones de las características mediante SHAP, con el propósito de interpretar los factores que influyen en las predicciones y de aportar evidencia sobre el comportamiento del modelo en un conjunto de prueba independiente.
 \end{cambioBloque}
 
-\subsection{Glosario y Fundamentación Conceptual de la Realidad Problemática}
+\subsection{Glosario y fundamentación conceptual de la realidad problemática}
 
 A continuación se precisan los términos clínicos y computacionales empleados en el planteamiento:
 
@@ -83,17 +83,17 @@ A continuación se precisan los términos clínicos y computacionales empleados 
     \item \textbf{Interpretabilidad con SHAP:} conjunto de técnicas que descomponen una predicción en contribuciones aditivas de las características, permitiendo analizar la importancia global y local de las variables \parencite{salih2024shap,lundberg2017unified}.
 \end{enumerate}
 
-\section{Formulación del Problema}
+\section{Formulación del problema}
 \label{sec:formulacion}
 
-\subsection{Problema General}
+\subsection{Problema general}
 \label{sec:problema_general}
 
 \begin{cambioBloque}
 ¿De qué manera \colorProceso{optimizar el rendimiento predictivo} de un \colorMetodo{modelo ensemble mediante ingeniería de características y selección con SHAP} para la predicción de la \colorContexto{supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015-2023}?
 \end{cambioBloque}
 
-\subsection{Problemas Específicos}
+\subsection{Problemas específicos}
 \label{sec:problema_especifico}
 
 \begin{cambioBloque}
@@ -104,10 +104,10 @@ A continuación se precisan los términos clínicos y computacionales empleados 
 \end{itemize}
 \end{cambioBloque}
 
-\section{Delimitación de la Investigación}
+\section{Delimitación de la investigación}
 \label{sec:delimitacion}
 
-\subsection{Delimitación Espacial y Poblacional}
+\subsection{Delimitación espacial y poblacional}
 \label{sec:delimitacion_espacial}
 
 \begin{cambioBloque}
@@ -118,14 +118,14 @@ La investigación utilizará registros de pacientes diagnosticados con cáncer d
 El tamaño de la cohorte de esta investigación es un resultado del procedimiento de selección y no una cifra de partida. En el Capítulo~III se documentan los criterios de inclusión y exclusión, la depuración de registros y la construcción de los conjuntos de análisis. La unidad de análisis será el registro oncológico del paciente, y la definición de unicidad se establecerá de acuerdo con los identificadores disponibles en la versión de SEER utilizada.
 \end{cambioBloque}
 
-\subsection{Delimitación Temporal}
+\subsection{Delimitación temporal}
 \label{sec:delimitacion_temporal}
 
 \begin{cambioBloque}
 Se considerarán los diagnósticos registrados entre los años 2015 y 2023. Se deberá especificar la versión de SEER utilizada y la fecha de corte del seguimiento. No se debe afirmar que todos los registros cuentan con cinco años de seguimiento, porque el periodo de diagnóstico no es equivalente al periodo de seguimiento. La cobertura efectiva, la fecha de corte, la proporción de censura y la mediana de seguimiento se verificarán antes de modelar y se reportarán como parte de la descripción de los datos.
 \end{cambioBloque}
 
-\subsection{Delimitación Teórica y Tecnológica}
+\subsection{Delimitación teórica y tecnológica}
 \label{sec:delimitacion_teorica}
 
 \begin{cambioBloque}
@@ -136,24 +136,24 @@ La investigación se centrará en el preprocesamiento de datos estructurados, la
 No se incluirá procesamiento de imágenes médicas, análisis genómico ni automatización del diagnóstico clínico. Tampoco se utilizarán variables posteriores al diagnóstico que comprometan la validez temporal del modelo. La optimización se limitará a estrategias de búsqueda sobre un espacio de hiperparámetros explícito, aplicadas exclusivamente sobre las particiones de entrenamiento y validación.
 \end{cambioBloque}
 
-\section{Justificación de la Investigación}
+\section{Justificación de la investigación}
 \label{sec:justificacion}
 
-\subsection{Justificación Teórica}
+\subsection{Justificación teórica}
 \label{sec:justificacion_teorica}
 
 \begin{cambioBloque}
 La investigación aporta evidencia sobre el efecto de la ingeniería de características y de la optimización de hiperparámetros en modelos ensemble que predicen la supervivencia de pacientes con cáncer de pulmón bajo censura a la derecha. La literatura consultada reporta el rendimiento de configuraciones puntuales, por lo que no siempre permite determinar cuánto de ese rendimiento proviene de la estructura del modelo, cuánto de la representación de las variables y cuánto de la búsqueda efectuada sobre los datos. El estudio permite contrastar, de manera cuantitativa, si las mejoras observadas durante la optimización persisten cuando el modelo se evalúa en datos independientes. Este documento no asume que la optimización o el uso de SHAP mejoren necesariamente los indicadores: tal mejora es objeto de contraste experimental.
 \end{cambioBloque}
 
-\subsection{Justificación Práctica}
+\subsection{Justificación práctica}
 \label{sec:justificacion_practica}
 
 \begin{cambioBloque}
 Los servicios de salud con recursos limitados requieren criterios verificables antes de incorporar un modelo predictivo a su operación. El procedimiento propuesto produce evidencia comprobable sobre cuándo un modelo ensemble optimizado rinde mejor que su configuración de referencia, con qué costo de búsqueda y con qué nivel de calibración, lo cual es indispensable para decidir si su adopción está justificada. Asimismo, el análisis mediante SHAP orienta a los profesionales clínicos sobre las variables que el modelo considera relevantes, sin sustituir el juicio médico ni establecer relaciones causales.
 \end{cambioBloque}
 
-\subsection{Justificación Metodológica}
+\subsection{Justificación metodológica}
 \label{sec:justificacion_metodologica}
 
 \begin{cambioBloque}
@@ -169,24 +169,24 @@ El estudio incorpora las directrices de \gls{tripodai} \parencite{collins2024tri
 \end{enumerate}
 \end{cambioBloque}
 
-\subsection{Justificación Tecnológica}
+\subsection{Justificación tecnológica}
 \label{sec:justificacion_tecnologica}
 
 \begin{cambioBloque}
 Desde la perspectiva de la ingeniería de sistemas y ciencia de datos, se diseña un procedimiento computacional reproducible para datos tabulares clínicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo, interpretabilidad y costo computacional de la búsqueda de hiperparámetros en arquitecturas ensemble basadas en árboles y en modelos de supervivencia, facilitando su eventual integración en sistemas de información hospitalaria con infraestructura estándar. El espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto se fijan en el Capítulo~III (sección~\ref{sec:optimizacion}).
 \end{cambioBloque}
 
-\section{Objetivos de la Investigación}
+\section{Objetivos de la investigación}
 \label{sec:objetivos}
 
-\subsection{Objetivo General}
+\subsection{Objetivo general}
 \label{sec:objetivo_general}
 
 \begin{cambioBloque}
 \colorProceso{Optimizar el rendimiento predictivo} de un \colorMetodo{modelo ensemble mediante ingeniería de características y selección con SHAP} para la predicción de la \colorContexto{supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015-2023}.
 \end{cambioBloque}
 
-\subsection{Objetivos Específicos}
+\subsection{Objetivos específicos}
 \label{sec:objetivo_especifico}
 
 \begin{cambioBloque}

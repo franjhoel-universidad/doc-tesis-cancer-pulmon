@@ -4,7 +4,7 @@
 % ingeniería de características, modelo ensemble, optimización, validación,
 % métricas, interpretabilidad con SHAP, ética y reproducibilidad.
 
-\chapter{DISEÑO METODOLÓGICO Y EXPERIMENTAL}
+\chapter{Diseño metodológico y experimental}
 
 \begin{cambioBloque}
 Este capítulo define el procedimiento mediante el cual se construye la cohorte, se formaliza el desenlace de supervivencia, se auditan los predictores, se realiza la ingeniería de características, se entrena y optimiza un modelo ensemble y se evalúa su rendimiento en un conjunto de datos independiente. Las decisiones aquí descritas se fijan antes de examinar el conjunto de prueba, conforme a las directrices \textsc{tripod+ai} \parencite{collins2024tripod}.
@@ -14,22 +14,22 @@ Este capítulo define el procedimiento mediante el cual se construye la cohorte,
 La definición de los campos se apoya en la documentación oficial de la base de datos \gls{seer}, administrada por el \gls{nci}, y en la clasificación \gls{cieo3} \parencite{seer2025docs}. La versión específica de SEER, la fecha de corte del seguimiento y los diccionarios de variables se registran al ejecutar la extracción. El capítulo no contiene métricas obtenidas, ni tamaños muestrales propios, ni afirmaciones sobre el efecto de la optimización: todo ello depende de la obtención de los microdatos y de la ejecución del procedimiento descrito.
 \end{cambioBloque}
 
-\section{Tipo, Nivel y Diseño de Investigación}
+\section{Tipo, nivel y diseño de investigación}
 \label{sec:tipo}
 
-\subsection{Enfoque de Investigación}
+\subsection{Enfoque de investigación}
 
 \begin{cambioBloque}
 La investigación tendrá un enfoque cuantitativo, debido a que utilizará datos estructurados de pacientes con cáncer de pulmón registrados en SEER y aplicará procedimientos estadísticos y computacionales para desarrollar, optimizar y evaluar un modelo predictivo de supervivencia. Se utilizarán métricas numéricas para evaluar el desempeño del modelo y técnicas de interpretación para analizar la contribución de las características a las predicciones.
 \end{cambioBloque}
 
-\subsection{Tipo y Nivel de Investigación}
+\subsection{Tipo y nivel de investigación}
 
 \begin{cambioBloque}
 La investigación será de tipo aplicada, porque busca desarrollar una solución computacional para un problema específico relacionado con la predicción de supervivencia en pacientes con cáncer de pulmón. El nivel será predictivo, debido a que se pretende estimar la supervivencia de los pacientes mediante un modelo ensemble optimizado. Asimismo, se realizará una fase descriptiva para examinar las características de los registros utilizados.
 \end{cambioBloque}
 
-\subsection{Diseño de Investigación}
+\subsection{Diseño de investigación}
 
 \begin{cambioBloque}
 El diseño será no experimental, retrospectivo y longitudinal, debido a que se analizarán registros secundarios existentes en la base de datos SEER, sin manipular las condiciones clínicas de los pacientes ni intervenir sobre ellos. La dimensión longitudinal se relaciona con el análisis del tiempo hasta el evento de interés y la consideración de observaciones censuradas.
@@ -51,20 +51,20 @@ El procedimiento se organizará en tres fases:
 \end{enumerate}
 \end{cambioBloque}
 
-\section[Hipótesis de investigación]{\texorpdfstring{\cambio{Hipótesis de investigación}}{Hipótesis de investigación}}
+\section{Hipótesis de investigación}
 \label{sec:hipotesis}
 
 \begin{cambioBloque}
 Las hipótesis se formulan después de haber definido el desenlace, los modelos y las métricas con los que se contrastarán. Como desenlace primario se toma la \textbf{supervivencia global}, entendida como el tiempo desde el diagnóstico hasta la muerte por cualquier causa, con censura a la derecha. Como \textbf{métrica principal de contraste} se emplea el \gls{cindex} de Harrell, con el \textit{Brier Score}, el \gls{ibs} y el área bajo la curva dependiente del tiempo como métricas complementarias. Estas hipótesis son objeto de contraste según el procedimiento de la sección~\ref{sec:comparacion}; este documento no presenta experimentos ejecutados ni asume su resultado.
 \end{cambioBloque}
 
-\subsection[Hipótesis General]{\texorpdfstring{\cambio{Hipótesis General}}{Hipótesis General}}
+\subsection{Hipótesis general}
 
 \begin{cambioBloque}
 \textbf{HG:} La \colorProceso{optimización del rendimiento predictivo} de un \colorMetodo{modelo ensemble mediante ingeniería de características y selección con SHAP} permite mejorar la predicción de la \colorContexto{supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015-2023}.
 \end{cambioBloque}
 
-\subsection[Hipótesis Específicas]{\texorpdfstring{\cambio{Hipótesis Específicas}}{Hipótesis Específicas}}
+\subsection{Hipótesis específicas}
 
 \begin{cambioBloque}
 \begin{itemize}
@@ -74,7 +74,7 @@ Las hipótesis se formulan después de haber definido el desenlace, los modelos 
 \end{itemize}
 \end{cambioBloque}
 
-\section{Población, Muestra y Unidad de Análisis}
+\section{Población, muestra y unidad de análisis}
 \label{sec:poblacion}
 
 \begin{cambioBloque}
@@ -87,7 +87,7 @@ Las muestras de trabajo se forman por aplicación secuencial de criterios (Tabla
 
 \input{tables/cohorte_conjuntos.tex}
 
-\section{Fuente de Datos y Periodo Disponible}
+\section{Fuente de datos y periodo disponible}
 \label{sec:fuente}
 
 \begin{cambioBloque}
@@ -102,7 +102,7 @@ El periodo de diagnóstico no se interpreta como periodo de seguimiento. Un paci
 La construcción de la variable de tiempo seguirá las definiciones documentadas de SEER, verificando la unidad de tiempo (meses o días) y su conversión. No se asumirá que todos los registros cuentan con el mismo horizonte de seguimiento ni se declarará cobertura superior a la documentada por la versión utilizada.
 \end{cambioBloque}
 
-\section{Criterios de Inclusión y Exclusión}
+\section{Criterios de inclusión y exclusión}
 \label{sec:criterios}
 
 \begin{cambioBloque}
@@ -136,7 +136,7 @@ Los criterios se aplican en orden y se documenta el número de registros retirad
 La disponibilidad de cada variable se verifica contra el diccionario de la versión de SEER seleccionada. No se asume que todas las variables estén disponibles para todos los años del periodo 2015--2023. Las variables con cobertura insuficiente se excluyen del modelo principal y se analizan, si corresponde, en un análisis de sensibilidad.
 \end{cambioBloque}
 
-\section{Definición Operacional del Desenlace}
+\section{Definición operacional del desenlace}
 \label{sec:desenlace}
 
 \subsection{Origen temporal, tiempo y estado}
@@ -182,7 +182,7 @@ Las reglas de tratamiento del seguimiento incompleto son las siguientes:
 \end{enumerate}
 \end{cambioBloque}
 
-\section{Predictores y Control de la Fuga de Información}
+\section{Predictores y control de la fuga de información}
 \label{sec:predictores}
 
 \subsection{Momento de predicción y regla de admisibilidad}
@@ -211,7 +211,7 @@ Las variables de tratamiento se incluyen únicamente si su registro corresponde 
 
 \input{tables/predictores_fuga.tex}
 
-\section{Preprocesamiento e Ingeniería de Características}
+\section{Preprocesamiento e ingeniería de características}
 \label{sec:preprocesamiento}
 
 \begin{cambioBloque}
@@ -230,7 +230,7 @@ El preprocesamiento se ejecuta como una secuencia versionada de pasos, cada uno 
 \end{enumerate}
 \end{cambioBloque}
 
-\subsection{Ingeniería de Características}
+\subsection{Ingeniería de características}
 
 \begin{cambioBloque}
 La ingeniería de características se define antes de modelar y se aplica de forma consistente en todas las particiones. Las transformaciones previstas son:
@@ -252,7 +252,7 @@ La ingeniería de características se define antes de modelar y se aplica de for
 El número de variables derivadas se mantiene acotado para evitar un aumento innecesario de la dimensionalidad. Cada transformación se documenta con su fórmula, su justificación clínica y su tratamiento de valores faltantes. La comparación entre el conjunto original y el conjunto con ingeniería de características permite aislar el efecto de esta fase.
 \end{cambioBloque}
 
-\subsection{Selección de Características y Ablación}
+\subsection{Selección de características y ablación}
 \label{sec:seleccion_caracteristicas}
 
 \begin{cambioBloque}
@@ -271,7 +271,7 @@ Para contrastar HE1 se define una \textbf{ablación pre-registrada} con tres con
 La selección de R2 puede combinar un filtro univariado y un criterio basado en la importancia de las variables. Si se emplea SHAP para apoyar la selección, el procedimiento se define explícitamente: se ajusta el modelo ensemble con los datos de entrenamiento del pliegue, se calculan los valores SHAP sobre la partición de validación interna y se retienen las variables cuya contribución acumulada alcance un umbral pre-registrado. El conjunto de prueba no participa en esta selección. La comparación R0--R1 aísla el efecto de la ingeniería de características y R1--R2 el de la selección. Ambas diferencias se estiman con la métrica principal y con bootstrap emparejado.
 \end{cambioBloque}
 
-\section{Pipeline Experimental}
+\section{Pipeline experimental}
 \label{sec:pipeline}
 
 \begin{cambioBloque}
@@ -297,7 +297,7 @@ El procedimiento completo se ejecuta en diez etapas, en este orden, y cada una d
 La separación entre las etapas de optimización y la evaluación es el mecanismo central de protección del conjunto de prueba: la búsqueda nunca consulta ese conjunto, y la evaluación se ejecuta una sola vez por configuración congelada \parencite{barrenada2024overfitting}.
 \end{cambioBloque}
 
-\section{Modelo Ensemble y Configuración de Referencia}
+\section{Modelo ensemble y configuración de referencia}
 \label{sec:modelos}
 
 \begin{cambioBloque}
@@ -317,7 +317,7 @@ No se persigue una colección exhaustiva de algoritmos, sino un conjunto mínimo
 La \textbf{configuración de referencia} del ensemble se define con valores por defecto o documentados de los modelos base y una regla de combinación simple, sin búsqueda de hiperparámetros. La configuración optimizada se obtiene mediante la búsqueda descrita en la sección~\ref{sec:optimizacion}. No se atribuye superioridad al ensemble frente a los modelos individuales antes de obtener los resultados; la comparación se reporta como parte del contraste experimental.
 \end{cambioBloque}
 
-\section{Optimización de Hiperparámetros}
+\section{Optimización de hiperparámetros}
 \label{sec:optimizacion}
 
 \subsection{Función objetivo y selección}
@@ -344,7 +344,7 @@ Se selecciona la configuración con mejor media de la función objetivo en la va
 
 \input{tables/hiperparametros.tex}
 
-\section{Partición y Validación}
+\section{Partición y validación}
 \label{sec:validacion}
 
 \subsection{Partición principal}
@@ -369,7 +369,7 @@ Dentro de la partición de entrenamiento se emplea validación cruzada de 5 plie
 El conjunto de prueba no interviene en la selección de hiperparámetros, de variables ni de número de iteraciones; se evalúa una sola vez por configuración congelada. Adicionalmente, la configuración ganadora y su configuración de referencia se repiten con \textbf{cinco semillas distintas} para describir la variabilidad debida al azar del entrenamiento. Esta repetición es un análisis de sensibilidad descriptivo: lo que se reporta es el rango y la desviación de las métricas entre semillas.
 \end{cambioBloque}
 
-\section{Métricas de Evaluación}
+\section{Métricas de evaluación}
 \label{sec:metricas}
 
 \begin{cambioBloque}
@@ -382,7 +382,7 @@ La \textbf{métrica principal de contraste se fija antes de los experimentos}: e
 Dos principios rigen el cálculo: primero, la \textbf{discriminación y la calibración se reportan por separado}, porque un modelo puede ordenar bien a los pacientes y producir al mismo tiempo probabilidades mal calibradas; segundo, \textbf{todos los modelos se comparan sobre los registros equivalentes} para cada métrica, con ponderación por censura cuando la métrica lo requiere, de modo que las diferencias no sean artefactos de muestras distintas.
 \end{cambioBloque}
 
-\section{Comparación e Incertidumbre Estadística}
+\section{Comparación e incertidumbre estadística}
 \label{sec:comparacion}
 
 \begin{cambioBloque}
@@ -418,7 +418,7 @@ Se presta atención específica a tres cuestiones. Primera, la \textbf{consisten
 Si se contempla una selección de características basada en SHAP, el procedimiento se define explícitamente y se realiza únicamente con datos de entrenamiento o validación, sin utilizar el conjunto de prueba para seleccionar variables. Cualquier mejora del modelo atribuida a esta selección deberá demostrarse mediante la comparación experimental de la sección~\ref{sec:comparacion}.
 \end{cambioBloque}
 
-\section{Herramientas y Reproducibilidad}
+\section{Herramientas y reproducibilidad}
 \label{sec:reproducibilidad}
 
 \begin{cambioBloque}
@@ -435,7 +435,7 @@ Se declara el conjunto de \textbf{herramientas previstas}; las versiones exactas
 \end{itemize}
 \end{cambioBloque}
 
-\section{Consideraciones Éticas}
+\section{Consideraciones éticas}
 \label{sec:etica}
 
 \begin{cambioBloque}
@@ -455,7 +455,7 @@ Se observan las siguientes previsiones:
 \end{itemize}
 \end{cambioBloque}
 
-\section{Correspondencia entre Objetivos, Procedimientos e Hipótesis}
+\section{Correspondencia entre objetivos, procedimientos e hipótesis}
 \label{sec:correspondencia}
 
 \begin{cambioBloque}
