@@ -200,11 +200,15 @@ Las variables de estado vital, tiempo de supervivencia, causa de muerte y fecha 
 \subsection{Conjuntos de predictores}
 
 \begin{cambioBloque}
-Se consideran como posibles variables predictoras la edad al diagnóstico, el sexo, la raza o grupo étnico de acuerdo con la codificación disponible, el año de diagnóstico, la localización del tumor, el tipo histológico, el grado tumoral, el tamaño del tumor si está disponible, el estadio de la enfermedad, la extensión regional, la presencia de metástasis y el tratamiento recibido cuando esté disponible y su uso sea metodológicamente válido. No se asume que todas las variables estén disponibles para todos los años del periodo 2015--2023; su disponibilidad se verifica en el diccionario de datos y en la documentación de la versión SEER seleccionada (Tabla~\ref{tab:predictores_admisibles}).
+Se consideran como posibles variables predictoras la edad al diagnóstico, el sexo, la raza o grupo étnico de acuerdo con la codificación disponible, el año de diagnóstico, la localización del tumor, el tipo histológico, el grado tumoral, el tamaño del tumor si está disponible, el estadio de la enfermedad, la extensión regional, la presencia de metástasis y el tratamiento recibido cuando esté disponible y su uso sea metodológicamente válido.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Las variables de tratamiento se incluyen únicamente si su registro corresponde al momento basal o si pueden construirse sin incorporar información posterior al diagnóstico. Cuando la fecha de tratamiento no sea verificable, la variable se excluye del modelo principal y se analiza en un análisis de sensibilidad.
+No se asume que todas las variables estén disponibles para todos los años del periodo 2015--2023; su disponibilidad se verifica en el diccionario de datos y en la documentación de la versión SEER seleccionada, tal como se resume en la Tabla~\ref{tab:predictores_admisibles}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Por su parte, las variables de tratamiento se incluyen únicamente si su registro corresponde al momento basal o si pueden construirse sin incorporar información posterior al diagnóstico. Cuando la fecha de tratamiento no sea verificable, la variable se excluye del modelo principal y se analiza en un análisis de sensibilidad. Asimismo, en la Tabla~\ref{tab:predictores_fuga} se detallan las variables excluidas del modelo por producir fuga de información o constituir derivaciones directas del desenlace.
 \end{cambioBloque}
 
 \input{tables/predictores_admisibles.tex}
@@ -268,7 +272,11 @@ Para contrastar HE1 se define una \textbf{ablación pre-registrada} con tres con
 \end{cambioBloque}
 
 \begin{cambioBloque}
-La selección de R2 puede combinar un filtro univariado y un criterio basado en la importancia de las variables. Si se emplea SHAP para apoyar la selección, el procedimiento se define explícitamente: se ajusta el modelo ensemble con los datos de entrenamiento del pliegue, se calculan los valores SHAP sobre la partición de validación interna y se retienen las variables cuya contribución acumulada alcance un umbral pre-registrado. El conjunto de prueba no participa en esta selección. La comparación R0--R1 aísla el efecto de la ingeniería de características y R1--R2 el de la selección. Ambas diferencias se estiman con la métrica principal y con bootstrap emparejado.
+La selección de R2 puede combinar un filtro univariado y un criterio basado en la importancia de las variables. Si se emplea SHAP para apoyar la selección, el procedimiento se define explícitamente: se ajusta el modelo ensemble con los datos de entrenamiento del pliegue, se calculan los valores SHAP sobre la partición de validación interna y se retienen las variables cuya contribución acumulada alcance un umbral pre-registrado.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+En ningún caso el conjunto de prueba participa en esta selección. De este modo, la comparación R0--R1 aísla el efecto de la ingeniería de características y R1--R2 el de la selección, estimándose ambas diferencias con la métrica principal y con bootstrap emparejado.
 \end{cambioBloque}
 
 \section{Pipeline experimental}
@@ -339,7 +347,11 @@ El presupuesto pre-registrado es de \textbf{50 ensayos por configuración}, con 
 \subsection{Selección del modelo final}
 
 \begin{cambioBloque}
-Se selecciona la configuración con mejor media de la función objetivo en la validación interna; en caso de empate se prefiere la menor \gls{ibs} y, después, la configuración de menor complejidad. Se fija entonces el número de iteraciones mediante detención temprana sobre la validación, se reentrena el modelo con esa configuración y ese número de iteraciones, y se congela antes de la evaluación. El número total de configuraciones exploradas se reporta junto con el rendimiento obtenido, porque el sobreajuste de selección crece con el presupuesto empleado \parencite{barrenada2024overfitting}.
+Se selecciona la configuración con mejor media de la función objetivo en la validación interna; en caso de empate se prefiere la menor \gls{ibs} y, después, la configuración de menor complejidad. Se fija entonces el número de iteraciones mediante detención temprana sobre la validación, se reentrena el modelo con esa configuración y ese número de iteraciones, y se congela antes de la evaluación.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+El número total de configuraciones exploradas se reporta junto con el rendimiento obtenido, dado que el sobreajuste de selección crece con el presupuesto empleado \parencite{barrenada2024overfitting}. En la Tabla~\ref{tab:hiperparametros} se especifican los espacios de búsqueda y los tipos de muestreo pre-registrados para cada componente del modelo ensemble.
 \end{cambioBloque}
 
 \input{tables/hiperparametros.tex}
@@ -373,7 +385,11 @@ El conjunto de prueba no interviene en la selección de hiperparámetros, de var
 \label{sec:metricas}
 
 \begin{cambioBloque}
-La \textbf{métrica principal de contraste se fija antes de los experimentos}: el \textbf{$C$-index de Harrell} \parencite{alabdallah2024concordance}, calculado sobre el conjunto de prueba. Las métricas secundarias se agrupan por función (Tabla~\ref{tab:metricas}): discriminación ($C$-index con ponderación IPCW \parencite{hartman2023pitfalls}, AUC dependiente del tiempo a 12 y 36 meses \parencite{beyene2023tdroc}), calibración (\textit{Brier Score} a 12 y 36 meses \parencite{zhu2025brier}, \gls{ibs} en el intervalo evaluado, pendiente e intersección de calibración) y costo computacional. No se utiliza la exactitud como métrica principal, porque no representa adecuadamente el tiempo hasta el evento ni la censura.
+La \textbf{métrica principal de contraste se fija antes de los experimentos}: el \textbf{$C$-index de Harrell} \parencite{alabdallah2024concordance}, calculado sobre el conjunto de prueba. No se utiliza la exactitud como métrica principal, porque no representa adecuadamente el tiempo hasta el evento ni la censura.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Por su parte, las métricas secundarias se agrupan por función en la Tabla~\ref{tab:metricas}: discriminación ($C$-index con ponderación IPCW \parencite{hartman2023pitfalls} y AUC dependiente del tiempo a 12 y 36 meses \parencite{beyene2023tdroc}), calibración (\textit{Brier Score} a 12 y 36 meses \parencite{zhu2025brier}, \gls{ibs} en el intervalo evaluado, pendiente e intersección de calibración) y costo computacional.
 \end{cambioBloque}
 
 \input{tables/metricas.tex}
@@ -411,7 +427,11 @@ La interpretabilidad se evalúa con valores \gls{shap} \parencite{salih2024shap,
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Se presta atención específica a tres cuestiones. Primera, la \textbf{consistencia temporal}: si alguna variable posterior al diagnóstico alcanza una atribución alta, indica un fallo del procedimiento de exclusión y se investiga su origen. Segunda, la \textbf{correlación entre predictores}: las variables clínicas correlacionadas reparten la atribución de forma inestable, por lo que los rankings se leen como descriptivos del comportamiento del modelo y no como estimaciones de efecto causal. Tercera, la \textbf{estabilidad}: se compara el ranking de importancia entre pliegues o semillas para evaluar si las variables principales se mantienen. En el modelo de Cox se reportan además los coeficientes penalizados, que ofrecen una lectura aditiva directa.
+Se presta atención específica a tres cuestiones metodológicas. Primera, la \textbf{consistencia temporal}: si alguna variable posterior al diagnóstico alcanza una atribución alta, indica un fallo del procedimiento de exclusión y se investiga su origen. Segunda, la \textbf{correlación entre predictores}: las variables clínicas correlacionadas reparten la atribución de forma inestable, por lo que los rankings se leen como descriptivos del comportamiento del modelo y no como estimaciones de efecto causal.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Tercera, se verifica la \textbf{estabilidad} comparando el ranking de importancia entre pliegues o semillas para evaluar si las variables principales se mantienen. Asimismo, en el modelo de Cox se reportan los coeficientes penalizados, los cuales ofrecen una lectura aditiva directa.
 \end{cambioBloque}
 
 \begin{cambioBloque}

@@ -10,31 +10,60 @@
 \label{sec:realidad}
 
 \begin{cambioBloque}
-El cáncer de pulmón representa uno de los principales problemas de salud pública a nivel mundial debido a su elevada incidencia y mortalidad. Las estimaciones de \textsc{globocan} para 2022 registraron aproximadamente 2,48 millones de casos nuevos y 1,8 millones de defunciones por esta enfermedad en el mundo \parencite{bray2024globocan}. La Organización Mundial de la Salud señala que el cáncer constituye una de las principales causas de muerte prematura y que el cáncer de pulmón concentra una parte importante de esa carga, especialmente en países con transiciones epidemiológicas y demográficas aceleradas \parencite{who2025cancer}. En el Perú, las estimaciones de \textsc{globocan} 2024 reportan 3\,727 casos nuevos y 3\,100 defunciones por cáncer de pulmón \parencite{iarc2026peru}, lo que evidencia la necesidad de fortalecer las herramientas analíticas que permitan estudiar la evolución de esta enfermedad y apoyar la planificación sanitaria.
+El cáncer de pulmón representa uno de los principales problemas de salud pública a nivel mundial debido a su elevada incidencia y mortalidad. Las estimaciones de \textsc{globocan} para 2022 registraron aproximadamente 2,48 millones de casos nuevos y 1,8 millones de defunciones por esta enfermedad en el mundo \parencite{bray2024globocan}. La Organización Mundial de la Salud señala que el cáncer constituye una de las principales causas de muerte prematura y que el cáncer de pulmón concentra una parte importante de esa carga, especialmente en países con transiciones epidemiológicas y demográficas aceleradas \parencite{who2025cancer}. 
 \end{cambioBloque}
 
 \begin{cambioBloque}
-El comportamiento clínico del cáncer de pulmón es heterogéneo y la supervivencia de los pacientes depende de diversos factores, entre ellos la edad, las características demográficas, el tipo histológico, el estadio al momento del diagnóstico, la extensión de la enfermedad y los tratamientos recibidos. Aunque el sistema de estadificación \gls{tnm} permite clasificar la enfermedad y orientar las decisiones terapéuticas, no representa por sí solo todas las características que pueden influir en la supervivencia individual. Variables como la localización del tumor, el grado de diferenciación, la presencia de metástasis y las condiciones demográficas del paciente también pueden estar relacionadas con la evolución clínica. Por ello, el análisis conjunto de información clínica y poblacional permite estudiar el pronóstico desde una perspectiva más amplia.
+En el Perú, las estimaciones de \textsc{globocan} 2024 reportan 3\,727 casos nuevos y 3\,100 defunciones por cáncer de pulmón \parencite{iarc2026peru}, lo que evidencia la necesidad de fortalecer las herramientas analíticas que permitan estudiar la evolución de esta enfermedad y apoyar la planificación sanitaria.
+\end{cambioBloque}
+
+
+\begin{cambioBloque}
+El comportamiento clínico del cáncer de pulmón es heterogéneo y la supervivencia de los pacientes depende de diversos factores, entre ellos la edad, las características demográficas, el tipo histológico, el estadio al momento del diagnóstico, la extensión de la enfermedad y los tratamientos recibidos. Aunque el sistema de estadificación \gls{tnm} permite clasificar la enfermedad y orientar las decisiones terapéuticas, no representa por sí solo todas las características que pueden influir en la supervivencia individual.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-La predicción de supervivencia en pacientes con cáncer constituye un problema complejo, debido a que no basta con determinar si un paciente sobrevive o fallece. Es necesario considerar el tiempo transcurrido hasta el evento de interés y los casos en los que no se conoce el desenlace definitivo durante el periodo de observación. Estos últimos se conocen como observaciones censuradas y requieren métodos estadísticos y computacionales apropiados para el análisis de supervivencia. Ignorar la censura o reducir el desenlace a una categoría binaria puede descartar información longitudinal valiosa y producir sesgos de selección \parencite{denfeld2023survival,wiegrebe2024deep}.
+Variables como la localización del tumor, el grado de diferenciación, la presencia de metástasis y las condiciones demográficas del paciente también pueden estar relacionadas con la evolución clínica. Por ello, el análisis conjunto de información clínica y poblacional permite estudiar el pronóstico desde una perspectiva más amplia.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Los modelos tradicionales de supervivencia, como el modelo de riesgos proporcionales de Cox, han sido ampliamente utilizados porque ofrecen una interpretación directa de los coeficientes y una base estadística consolidada. Sin embargo, pueden presentar limitaciones cuando existen relaciones no lineales, interacciones complejas y estructuras de datos de alta dimensionalidad. En este contexto, los métodos de aprendizaje automático ofrecen alternativas para identificar patrones complejos y mejorar la capacidad predictiva, siempre que su desarrollo se realice con procedimientos de validación adecuados y con un control riguroso de la fuga de información \parencite{didier2024meta,vandemortel2025leakage}.
+La predicción de supervivencia en pacientes con cáncer constituye un problema complejo, debido a que no basta con determinar si un paciente sobrevive o fallece. Es necesario considerar el tiempo transcurrido hasta el evento de interés y los casos en los que no se conoce el desenlace definitivo durante el periodo de observación.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Los modelos ensemble permiten combinar diferentes modelos o algoritmos con el propósito de obtener predicciones más robustas. Su fundamento consiste en agregar las predicciones de varios aprendices para reducir la varianza, el sesgo o ambos, dependiendo de la estrategia de combinación empleada. No obstante, su rendimiento depende de la calidad de los datos, la selección de variables, la representación de las características y la configuración de sus hiperparámetros. Por esta razón, la construcción de un ensemble no garantiza por sí misma una mejora predictiva y requiere una evaluación experimental que compare configuraciones de referencia frente a configuraciones optimizadas \parencite{grinsztajn2022tree,bischl2023hyperparameter}.
+Estos últimos casos se conocen como observaciones censuradas y requieren métodos estadísticos y computacionales apropiados para el análisis de supervivencia. Ignorar la censura o reducir el desenlace a una categoría binaria puede descartar información longitudinal valiosa y producir sesgos de selección \parencite{denfeld2023survival,wiegrebe2024deep}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-La ingeniería de características permite transformar, combinar y construir variables a partir de los datos originales para representar mejor los factores relacionados con la supervivencia. Un proceso adecuado puede mejorar la calidad de la información que recibe el modelo, reducir redundancias y facilitar la identificación de patrones relevantes. En el contexto oncológico, la creación de categorías clínicas interpretables, la armonización de códigos histológicos, el tratamiento explícito de valores faltantes y la construcción de variables derivadas a partir de la edad, el estadio y la extensión tumoral constituyen decisiones metodológicas que deben documentarse y evaluarse \parencite{buyukkececi2023feature,nijman2022missing}.
+Los modelos tradicionales de supervivencia, como el modelo de riesgos proporcionales de Cox, han sido ampliamente utilizados porque ofrecen una interpretación directa de los coeficientes y una base estadística consolidada. Sin embargo, pueden presentar limitaciones cuando existen relaciones no lineales, interacciones complejas y estructuras de datos de alta dimensionalidad.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Por otro lado, los modelos complejos pueden presentar dificultades de interpretación. \gls{shap} (\textit{SHapley Additive exPlanations}) proporciona herramientas para explicar las contribuciones de las características a las predicciones de un modelo. Mediante sus valores es posible analizar la importancia global de las variables y la contribución de estas en predicciones individuales, a partir de un marco teórico basado en la teoría de juegos cooperativos \parencite{salih2024shap,lundberg2017unified}. En esta investigación, SHAP podrá utilizarse para analizar la importancia de las características y, si el procedimiento metodológico lo contempla, apoyar una selección de características basada en su contribución predictiva. Es importante no presentar SHAP como un algoritmo que mejora automáticamente el rendimiento del modelo: su función principal es la interpretación y explicación de las predicciones.
+En este contexto, los métodos de aprendizaje automático ofrecen alternativas para identificar patrones complejos y mejorar la capacidad predictiva, siempre que su desarrollo se realice con procedimientos de validación adecuados y con un control riguroso de la fuga de información \parencite{didier2024meta,vandemortel2025leakage}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Los modelos ensemble permiten combinar diferentes modelos o algoritmos con el propósito de obtener predicciones más robustas. Su fundamento consiste en agregar las predicciones de varios aprendices para reducir la varianza, el sesgo o ambos, dependiendo de la estrategia de combinación empleada.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+No obstante, el rendimiento de un ensemble depende de la calidad de los datos, la selección de variables, la representación de las características y la configuración de sus hiperparámetros. Por esta razón, su construcción no garantiza por sí misma una mejora predictiva y requiere una evaluación experimental que compare configuraciones de referencia frente a configuraciones optimizadas \parencite{grinsztajn2022tree,bischl2023hyperparameter}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+La ingeniería de características permite transformar, combinar y construir variables a partir de los datos originales para representar mejor los factores relacionados con la supervivencia. Un proceso adecuado puede mejorar la calidad de la información que recibe el modelo, reducir redundancias y facilitar la identificación de patrones relevantes.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+En el contexto oncológico, la creación de categorías clínicas interpretables, la armonización de códigos histológicos, el tratamiento explícito de valores faltantes y la construcción de variables derivadas a partir de la edad, el estadio y la extensión tumoral constituyen decisiones metodológicas que deben documentarse y evaluarse \parencite{buyukkececi2023feature,nijman2022missing}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Por otro lado, los modelos complejos pueden presentar dificultades de interpretación. \gls{shap} (\textit{SHapley Additive exPlanations}) proporciona herramientas para explicar las contribuciones de las características a las predicciones de un modelo. Mediante sus valores es posible analizar la importancia global de las variables y la contribución de estas en predicciones individuales, a partir de un marco teórico basado en la teoría de juegos cooperativos \parencite{salih2024shap,lundberg2017unified}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+En esta investigación, SHAP podrá utilizarse para analizar la importancia de las características y, si el procedimiento metodológico lo contempla, apoyar una selección de características basada en su contribución predictiva. Es importante no presentar SHAP como un algoritmo que mejora automáticamente el rendimiento del modelo: su función principal es la interpretación y explicación de las predicciones.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -42,7 +71,11 @@ La base de datos \gls{seer} constituye una fuente relevante para investigaciones
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Sin embargo, trabajar con SEER también presenta desafíos. Es necesario conocer la documentación de las variables, los periodos de disponibilidad, los criterios de inclusión, los datos faltantes, las categorías codificadas y las limitaciones del seguimiento. Asimismo, debe definirse correctamente el evento de interés y el tiempo de supervivencia, considerando las observaciones censuradas y diferenciando la supervivencia global de la supervivencia específica por cáncer. No se debe asumir que todas las variables están disponibles para todos los años del periodo 2015--2023 ni que todos los registros cuentan con el mismo tiempo de seguimiento.
+Sin embargo, trabajar con SEER también presenta desafíos. Es necesario conocer la documentación de las variables, los periodos de disponibilidad, los criterios de inclusión, los datos faltantes, las categorías codificadas y las limitaciones del seguimiento.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Asimismo, debe definirse correctamente el evento de interés y el tiempo de supervivencia, considerando las observaciones censuradas y diferenciando la supervivencia global de la supervivencia específica por cáncer. No se debe asumir que todas las variables están disponibles para todos los años del periodo 2015--2023 ni que todos los registros cuentan con el mismo tiempo de seguimiento.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -50,19 +83,35 @@ El periodo de diagnóstico 2015--2023 debe delimitarse de manera rigurosa. No se
 \end{cambioBloque}
 
 \begin{cambioBloque}
-En el contexto peruano también existen investigaciones clínicas relacionadas con el cáncer de pulmón. \textcite{galvez2023real} analizaron resultados reales de la terapia anti-EGFR en pacientes peruanos con cáncer de pulmón de células no pequeñas avanzado y mutación EGFR, aportando información sobre una población clínica específica. Asimismo, \textcite{gago2024machine} desarrollaron un sistema basado en aprendizaje automático para el diagnóstico y la predicción de supervivencia de pacientes con cáncer de mama, mientras que \textcite{mamani2023machine} estudió algoritmos de aprendizaje automático para predecir anemia infantil en Cusco. Aunque estos trabajos abordan problemas y poblaciones diferentes, muestran la aplicación de métodos computacionales en el análisis de información sanitaria y la necesidad de adaptar las técnicas a las características de cada fuente de datos.
+En el contexto peruano también existen investigaciones clínicas relacionadas con el cáncer de pulmón. \textcite{galvez2023real} analizaron resultados reales de la terapia anti-EGFR en pacientes peruanos con cáncer de pulmón de células no pequeñas avanzado y mutación EGFR, aportando información sobre una población clínica específica.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-En la región Cusco, los boletines de la Gerencia Regional de Salud registraron 226 notificaciones de tumores malignos de tráquea, bronquios y pulmón durante el periodo 2021--2025 \parencite{geresacusco2026boletin}. Por su parte, \textcite{quisperodriguez2022cancer} estudió las características clínico-epidemiológicas y sociodemográficas de 78 pacientes con cáncer de pulmón atendidos en el Hospital Antonio Lorena durante 2015--2021. Estas fuentes evidencian la importancia del problema en Cusco, aunque sus datos epidemiológicos y descriptivos no constituyen por sí mismos modelos predictivos de supervivencia. La presente investigación no utiliza esos registros locales, sino la base poblacional SEER, con el propósito de disponer de una fuente estructurada y auditable para el desarrollo metodológico.
+Asimismo, \textcite{gago2024machine} desarrollaron un sistema basado en aprendizaje automático para el diagnóstico y la predicción de supervivencia de pacientes con cáncer de mama, mientras que \textcite{mamani2023machine} estudió algoritmos de aprendizaje automático para predecir anemia infantil en Cusco. Aunque estos trabajos abordan problemas y poblaciones diferentes, muestran la aplicación de métodos computacionales en el análisis de información sanitaria y la necesidad de adaptar las técnicas a las características de cada fuente de datos.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Además, la construcción de modelos predictivos presenta dificultades relacionadas con la heterogeneidad de los registros, los datos faltantes, la selección de variables disponibles al momento de la predicción y el riesgo de incorporar información posterior al diagnóstico. La inclusión de variables que revelan acontecimientos futuros puede producir una fuga de información y generar estimaciones de rendimiento artificialmente elevadas \parencite{vandemortel2025leakage}. Por ello, la evaluación debe separar adecuadamente los datos utilizados para el entrenamiento y la optimización de aquellos destinados a la prueba independiente, siguiendo criterios de desarrollo y reporte de modelos predictivos \parencite{collins2024tripod,riley2024external}.
+En la región Cusco, los boletines de la Gerencia Regional de Salud registraron 226 notificaciones de tumores malignos de tráquea, bronquios y pulmón durante el periodo 2021--2025 \parencite{geresacusco2026boletin}. Por su parte, \textcite{quisperodriguez2022cancer} estudió las características clínico-epidemiológicas y sociodemográficas de 78 pacientes con cáncer de pulmón atendidos en el Hospital Antonio Lorena durante 2015--2021.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Ante esta problemática, la presente investigación plantea optimizar un modelo ensemble mediante ingeniería de características y selección con SHAP para predecir la supervivencia de pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015--2023. Para ello, se propone analizar y preprocesar los datos clínicos y demográficos, construir variables predictivas relevantes, desarrollar y optimizar el modelo ensemble, y evaluar su rendimiento mediante métricas apropiadas para análisis de supervivencia. Asimismo, se analizarán las contribuciones de las características mediante SHAP, con el propósito de interpretar los factores que influyen en las predicciones y de aportar evidencia sobre el comportamiento del modelo en un conjunto de prueba independiente.
+Estas fuentes evidencian la importancia del problema en Cusco, aunque sus datos epidemiológicos y descriptivos no constituyen por sí mismos modelos predictivos de supervivencia. La presente investigación no utiliza esos registros locales, sino la base poblacional SEER, con el propósito de disponer de una fuente estructurada y auditable para el desarrollo metodológico.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Además, la construcción de modelos predictivos presenta dificultades relacionadas con la heterogeneidad de los registros, los datos faltantes, la selección de variables disponibles al momento de la predicción y el riesgo de incorporar información posterior al diagnóstico. La inclusión de variables que revelan acontecimientos futuros puede producir una fuga de información y generar estimaciones de rendimiento artificialmente elevadas \parencite{vandemortel2025leakage}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Por ello, la evaluación debe separar adecuadamente los datos utilizados para el entrenamiento y la optimización de aquellos destinados a la prueba independiente, siguiendo criterios internacionales de desarrollo y reporte de modelos predictivos \parencite{collins2024tripod,riley2024external}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Ante esta problemática, la presente investigación plantea optimizar un modelo ensemble mediante ingeniería de características y selección con SHAP para predecir la supervivencia de pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015--2023. Para ello, se propone analizar y preprocesar los datos clínicos y demográficos, construir variables predictivas relevantes, desarrollar y optimizar el modelo ensemble, y evaluar su rendimiento mediante métricas apropiadas para análisis de supervivencia.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Asimismo, se analizarán las contribuciones de las características mediante SHAP, con el propósito de interpretar los factores que influyen en las predicciones y de aportar evidencia sobre el comportamiento del modelo en un conjunto de prueba independiente.
 \end{cambioBloque}
 
 \subsection{Glosario y fundamentación conceptual de la realidad problemática}
@@ -143,7 +192,11 @@ No se incluirá procesamiento de imágenes médicas, análisis genómico ni auto
 \label{sec:justificacion_teorica}
 
 \begin{cambioBloque}
-La investigación aporta evidencia sobre el efecto de la ingeniería de características y de la optimización de hiperparámetros en modelos ensemble que predicen la supervivencia de pacientes con cáncer de pulmón bajo censura a la derecha. La literatura consultada reporta el rendimiento de configuraciones puntuales, por lo que no siempre permite determinar cuánto de ese rendimiento proviene de la estructura del modelo, cuánto de la representación de las variables y cuánto de la búsqueda efectuada sobre los datos. El estudio permite contrastar, de manera cuantitativa, si las mejoras observadas durante la optimización persisten cuando el modelo se evalúa en datos independientes. Este documento no asume que la optimización o el uso de SHAP mejoren necesariamente los indicadores: tal mejora es objeto de contraste experimental.
+La investigación aporta evidencia sobre el efecto de la ingeniería de características y de la optimización de hiperparámetros en modelos ensemble que predicen la supervivencia de pacientes con cáncer de pulmón bajo censura a la derecha. La literatura consultada reporta el rendimiento de configuraciones puntuales, por lo que no siempre permite determinar cuánto de ese rendimiento proviene de la estructura del modelo, cuánto de la representación de las variables y cuánto de la búsqueda efectuada sobre los datos.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Frente a ello, el presente estudio permite contrastar, de manera cuantitativa, si las mejoras observadas durante la optimización persisten cuando el modelo se evalúa en datos independientes. Asimismo, este documento no asume que la optimización o el uso de SHAP mejoren necesariamente los indicadores: tal mejora es objeto de contraste experimental.
 \end{cambioBloque}
 
 \subsection{Justificación práctica}
@@ -173,7 +226,11 @@ El estudio incorpora las directrices de \gls{tripodai} \parencite{collins2024tri
 \label{sec:justificacion_tecnologica}
 
 \begin{cambioBloque}
-Desde la perspectiva de la ingeniería de sistemas y ciencia de datos, se diseña un procedimiento computacional reproducible para datos tabulares clínicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo, interpretabilidad y costo computacional de la búsqueda de hiperparámetros en arquitecturas ensemble basadas en árboles y en modelos de supervivencia, facilitando su eventual integración en sistemas de información hospitalaria con infraestructura estándar. El espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto se fijan en el Capítulo~III (sección~\ref{sec:optimizacion}).
+Desde la perspectiva de la ingeniería de sistemas y ciencia de datos, se diseña un procedimiento computacional reproducible para datos tabulares clínicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo, interpretabilidad y costo computacional de la búsqueda de hiperparámetros en arquitecturas ensemble basadas en árboles y en modelos de supervivencia.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Con ello se facilita su eventual integración en sistemas de información hospitalaria con infraestructura estándar. Para tal fin, el espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto se fijan en el Capítulo~III (sección~\ref{sec:optimizacion}).
 \end{cambioBloque}
 
 \section{Objetivos de la investigación}

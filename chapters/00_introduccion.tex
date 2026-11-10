@@ -5,15 +5,23 @@
 \addcontentsline{toc}{chapter}{Introducción}
 
 \begin{cambioBloque}
-El cáncer de pulmón constituye una de las principales causas de mortalidad por neoplasias en el mundo. Las estimaciones globales más recientes registran aproximadamente 2,48 millones de casos nuevos y 1,8 millones de defunciones anuales, con una supervivencia a cinco años que permanece baja en la mayoría de los países \parencite{bray2024globocan}. En el Perú, las estimaciones para 2024 reportan 3\,727 casos nuevos y 3\,100 defunciones anuales por esta enfermedad \parencite{iarc2026peru}, lo que confirma su relevancia para la salud pública nacional.
+El cáncer de pulmón constituye una de las principales causas de mortalidad por neoplasias en el mundo. Las estimaciones globales más recientes registran aproximadamente 2,48 millones de casos nuevos y 1,8 millones de defunciones anuales, con una supervivencia a cinco años que permanece baja en la mayoría de los países \parencite{bray2024globocan}. En el Perú, las estimaciones para 2024 reportan 3\,727 casos nuevos y 3\,100 defunciones anuales por esta enfermedad \parencite{iarc2026peru}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-El pronóstico asistencial del cáncer de pulmón descansa tradicionalmente en la estadificación anatómica \gls{tnm}. Aunque este sistema es fundamental en el diagnóstico inicial, presenta limitaciones intrínsecas para capturar interacciones multivariadas complejas como la histología, la localización tumoral, el grado de diferenciación, la extensión regional, la presencia de metástasis y las características demográficas del paciente. Por ello, la investigación adopta la base de datos \gls{seer}, administrada por el \gls{nci} de Estados Unidos, que reúne registros poblacionales con información demográfica, diagnóstico, características tumorales y seguimiento de la supervivencia \parencite{seer2025docs}.
+El pronóstico asistencial del cáncer de pulmón descansa tradicionalmente en la estadificación anatómica \gls{tnm}. Aunque este sistema es fundamental en el diagnóstico inicial, presenta limitaciones intrínsecas para capturar interacciones multivariadas complejas como la histología, la localización tumoral, el grado de diferenciación, la extensión regional, la presencia de metástasis y las características demográficas del paciente.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Para superar las restricciones de los enfoques tradicionales, los modelos de \gls{ia} sobre datos tabulares han demostrado capacidad discriminativa en oncología. Una revisión sistemática y metaanálisis reciente, que sintetiza 12 estudios y más de 210\,000 pacientes, reportó un estadístico $C$ promedio de 0.78 para los modelos de aprendizaje automático frente a 0.70 de la regresión logística, aunque con heterogeneidad metodológica considerable \parencite{didier2024meta}. Otras investigaciones han aplicado modelos de árboles, bosques de supervivencia y redes neuronales para estimar la supervivencia de pacientes con cáncer de pulmón \parencite{jin2023deepsurv,astley2024calibration,yuan2025bias,wiegrebe2024deep}.
+Por ello, la presente investigación adopta la base de datos \gls{seer}, administrada por el \gls{nci} de Estados Unidos, que reúne registros poblacionales estructurados con información demográfica, diagnóstico, características tumorales y seguimiento longitudinal de la supervivencia \parencite{seer2025docs}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Para superar las restricciones de los enfoques tradicionales, los modelos de \gls{ia} sobre datos tabulares han demostrado capacidad discriminativa en oncología. Una revisión sistemática y metaanálisis reciente, que sintetiza 12 estudios y más de 210\,000 pacientes, reportó un estadístico $C$ promedio de 0.78 para los modelos de aprendizaje automático frente a 0.70 de la regresión logística, aunque con heterogeneidad metodológica considerable \parencite{didier2024meta}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+En esa misma línea, otras investigaciones recientes han aplicado modelos basados en árboles de decisión, bosques de supervivencia y redes neuronales profundas para estimar la supervivencia de pacientes con cáncer de pulmón bajo censura a la derecha \parencite{jin2023deepsurv,astley2024calibration,yuan2025bias,wiegrebe2024deep}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -33,5 +41,9 @@ Desde una perspectiva tecnológica, se diseña un marco de experimentación repr
 \end{cambioBloque}
 
 \begin{cambioBloque}
-El documento se organiza en cuatro capítulos y en los anexos: el Capítulo I expone el planteamiento del problema, la delimitación, la justificación y los objetivos; el Capítulo II desarrolla los antecedentes y las bases teóricas; el Capítulo III detalla el diseño metodológico y experimental, con la formulación de las hipótesis, la definición de la cohorte SEER, del desenlace de supervivencia, de los predictores, de la ingeniería de características, del pipeline de optimización, de la validación, de las métricas, de la interpretabilidad mediante SHAP y de las consideraciones éticas; el Capítulo IV corresponde a la experimentación. Tras las referencias bibliográficas, los anexos recogen la matriz de consistencia de la investigación.
+El documento se organiza en cuatro capítulos y en los anexos: el Capítulo I expone el planteamiento del problema, la delimitación, la justificación y los objetivos; mientras que el Capítulo II desarrolla los antecedentes y las bases teóricas del estudio.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Por su parte, el Capítulo III detalla el diseño metodológico y experimental, con la formulación de las hipótesis, la definición de la cohorte SEER, del desenlace de supervivencia, de los predictores, de la ingeniería de características, del pipeline de optimización, de la validación, de las métricas, de la interpretabilidad mediante SHAP y de las consideraciones éticas. Finalmente, el Capítulo IV corresponde a la experimentación y, tras las referencias bibliográficas, los anexos recogen la matriz de consistencia de la investigación.
 \end{cambioBloque}
