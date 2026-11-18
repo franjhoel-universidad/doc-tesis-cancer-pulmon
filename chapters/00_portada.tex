@@ -1,75 +1,71 @@
-% tesis/chapters/00_portada.tex
-% Portada oficial de Tesis según la normativa de la UNSAAC y formato APA 7
-
+% Portada: A4, 12 pt Times, márgenes heredados de config/apa7_setup.tex.
 \begin{titlepage}
+\thispagestyle{empty}
 \begin{singlespace}
-\begin{center}
+\vspace*{0cm}
 
-    % 1. Encabezado Institucional Superior (jerarquía descendente centrada, interlineado 1.5)
-    \begin{spacing}{1.5}
-        {\bfseries\Large UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO\par}
-        \vspace{0.2em}
-        {\bfseries\large FACULTAD DE INGENIERÍA ELÉCTRICA, ELECTRÓNICA, INFORMÁTICA Y MECÁNICA\par}
-        \vspace{0.2em}
-        {\bfseries\normalsize ESCUELA PROFESIONAL DE INGENIERÍA INFORMÁTICA Y DE SISTEMAS\par}
-    \end{spacing}
-    \vspace{0.6em}
+% Encabezado institucional: cada entidad ocupa su propia línea.
+{\centering\bfseries\fontsize{12}{13}\selectfont
+UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO\par
+\vspace{0.25cm}
+\makebox[\textwidth][c]{FACULTAD DE INGENIERÍA ELÉCTRICA, ELECTRÓNICA, INFORMÁTICA Y MECÁNICA}\par
+\vspace{0.25cm}
+ESCUELA PROFESIONAL DE INGENIERÍA INFORMÁTICA Y DE SISTEMAS\par
+\vspace{0.25cm}
+ESPECIALIDAD: INGENIERÍA INFORMÁTICA Y DE SISTEMAS\par}
 
-    % 2. Zona Central (Logotipo institucional y denominación)
-    \includegraphics[width=0.20\textwidth]{figures/escudo.png}\\[0.6em]
-
-    {\bfseries\large TESIS}\\[0.6em]
-
-    % 3. Cuadro de Título con bordes redondeados
+\vspace{0.1cm}
+\begingroup\centering
+    \includegraphics[width=3.4cm,height=4.5cm]{figures/escudo.png}\par
+    \vspace{0.1cm}
+    {\bfseries\fontsize{12}{14}\selectfont TESIS\par}
+    \vspace{0.1cm}
     \begin{tcolorbox}[
         enhanced,
         colback=white,
-        colframe=black!85,
-        boxrule=0.9pt,
-        arc=6pt,
-        width=0.96\textwidth,
-        left=10pt,
-        right=10pt,
-        top=8pt,
-        bottom=8pt
+        colframe=black,
+        boxrule=1.5pt,
+        arc=4mm,
+        width=\textwidth,
+        left=0.4cm,
+        right=0.4cm,
+        top=0.05cm,
+        bottom=0pt,
+        boxsep=0pt
     ]
-        \centering
-        {\normalsize\bfseries
-        \colorProceso{OPTIMIZACIÓN DE UN MODELO ENSEMBLE MEDIANTE}\\[0.25em]
-        \colorProceso{INGENIERÍA DE CARACTERÍSTICAS Y SHAP}\\[0.25em]
-        \colorMetodo{PARA LA PREDICCIÓN DE SUPERVIVENCIA}\\[0.25em]
-        \colorContexto{EN PACIENTES CON CÁNCER DE PULMÓN UTILIZANDO}\\[0.25em]
-        \colorContexto{LA BASE DE DATOS SEER, 2015-2023}}
+        \begin{spacing}{1.5}
+        \centering\bfseries\fontsize{12}{14}\selectfont
+        \colorProceso{OPTIMIZACIÓN DE UN MODELO ENSEMBLE MEDIANTE}\\
+        \colorProceso{INGENIERÍA DE CARACTERÍSTICAS Y SHAP}\\
+        \colorMetodo{PARA LA PREDICCIÓN DE SUPERVIVENCIA}\\
+        \colorContexto{EN PACIENTES CON CÁNCER DE PULMÓN UTILIZANDO}\\
+        \colorContexto{LA BASE DE DATOS SEER, 2015-2023}\par
+        \end{spacing}
     \end{tcolorbox}
+\par\endgroup
 
-    \vspace{0.6em}
+\vspace{0cm}
+\noindent\hspace*{0.50\textwidth}% inicia aproximadamente al 56% del ancho de página
+\begin{minipage}[t]{0.44\textwidth}
+    \raggedright\fontsize{12}{12.5}\selectfont
+    \begin{spacing}{1.5}
+    \textbf{PRESENTADO POR:}\\[0.1cm]
+    BACH. FRAN JHOEL YAPO\\
+    HUARAYA\\[0.1cm]
+    BACH. MANUEL EDUARDO QUISPE\\
+    CONDORI\\[0.12cm]
+    \textbf{PARA OPTAR AL TÍTULO}\\
+    \textbf{PROFESIONAL DE INGENIERO INFORMÁTICO Y DE SISTEMAS}\\
+    \textbf{ASESOR:}\\[0.1cm]
+    RAÚL HUILLCA HUALLPARIMACHI\\[0.12cm]
+    \end{spacing}
+\end{minipage}
 
-    % 4. Bloque de Información Académica y Autores (Alineación derecha)
-    \hfill
-    \begin{minipage}{0.57\textwidth}
-        \normalsize
-        \raggedright
-        \textbf{Presentado por:}\\[0.15em]
-        \hspace*{1em} Bach. Fran Jhoel Yapo Huaraya\\[0.1em]
-        \hspace*{1em} Bach. Manuel Eduardo Quispe\\[0.45em]
-        \textbf{Para optar al Título Profesional de:}\\[0.15em]
-        \hspace*{1em} Ingeniero Informático y de Sistemas\\[0.45em]
-        \textbf{Asesor:}\\[0.15em]
-        \hspace*{1em} [Por designar formalmente]\\[0.45em]
-        \textbf{Docente del Curso:}\\[0.15em]
-        \hspace*{1em} Msc. Raúl Huillca Huallparimachi\\[0.45em]
-        \textbf{Código ORCID:}\\[0.15em]
-        \hspace*{1em} [Por registrar formalmente]\\[0.45em]
-        \textbf{Línea de Investigación:}\\[0.15em]
-        \hspace*{1em} Inteligencia Artificial y Ciencia de Datos en Salud
-    \end{minipage}
-
-    \vfill
-
-    % 5. Pie de Página (Alineado al centro)
-    {\bfseries\normalsize CUSCO -- PERÚ}\\[0.3em]
-    {\bfseries\normalsize 2026}
-
+\vfill
+\begin{center}
+    {\bfseries\fontsize{12}{14}\selectfont CUSCO -- PERÚ\par}
+    \vspace{0.45cm}
+    {\bfseries\fontsize{12}{14}\selectfont 2026\par}
 \end{center}
 \end{singlespace}
 \end{titlepage}

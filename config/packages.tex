@@ -39,6 +39,14 @@
 % Herramientas auxiliares y cajas de texto
 \usepackage{etoolbox}
 \usepackage[most]{tcolorbox}
+% Entorno flotante y lista para los algoritmos del documento
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[
+    fileext=loa,
+    listname={Índice de algoritmos},
+    name=Algoritmo,
+    placement=htbp
+]{algorithm}
 
 % Enlaces e hipervínculos
 \usepackage{xcolor}

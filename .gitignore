@@ -17,6 +17,7 @@
 # Archivos temporales de paquetes adicionales
 *.lot
 *.lof
+*.loa
 *.idx
 *.ilg
 *.ind
