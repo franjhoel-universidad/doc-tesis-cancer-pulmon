@@ -1,6 +1,280 @@
 % tesis/chapters/04_experimentacion.tex
 % Capítulo IV: Experimentación
+% Avance de la investigación: fuente de datos, limpieza con trazabilidad, variables
+% derivadas, análisis exploratorio y opciones de definición del desenlace. No
+% contiene modelos predictivos ni métricas de desempeño.
 
 \chapter{Experimentación}
 \label{cap:experimentacion}
 
+\section{Avance de la investigación}
+\label{sec:avance}
+
+Este avance documenta la preparación de los datos y la exploración de relaciones del Registro Hospitalar de Câncer (RHC) de São Paulo. Incluye la población de estudio, la limpieza con trazabilidad, la verificación del desenlace y el análisis de relaciones y censura. No contiene modelos predictivos ni métricas de desempeño; sus resultados son preliminares.
+
+\subsection{Fuente de datos y cobertura temporal}
+\label{sec:avance-fuente}
+
+El RHC es un registro hospitalario de pacientes con cáncer atendidos en los hospitales registrados del estado. El archivo contiene 1\,398\,773 registros y 125 campos, con diagnósticos entre 2000 y 2026. El último diagnóstico registrado es del 25 de agosto de 2026, por lo que el año 2026 está incompleto. La última fecha de información registrada (\texttt{DTULTINFO}) es el 30 de septiembre de 2026. El archivo no documenta la fecha de corte de la extracción.
+
+\subsection{Población de estudio}
+\label{sec:avance-poblacion}
+
+La población se define por \texttt{TOPOGRUP} igual a C34 (CIE-10, tumor maligno de bronquios y pulmón), con 64\,915 registros. Tras la limpieza quedan 64\,790 pacientes. De ellos, 459 (0.71\%) tienen una morfología que empieza por 9, código que incluye histologías hematológicas como los linfomas. Se conservan y se marcan con la bandera \texttt{flag\_morfologia\_9}, a la espera de la decisión sobre su inclusión.
+
+\subsection{Variable de desenlace}
+\label{sec:avance-desenlace}
+
+\texttt{ULTINFO} indica el estado vital del paciente en la última información disponible. El diccionario de datos del RHC de São Paulo\footnote{\url{https://fosp.saude.sp.gov.br/wp-content/uploads/dicionario_de_dados-RHC-1.pdf}} define cuatro categorías: 1 (vivo, con cáncer), 2 (vivo, SOE), 3 (óbito por cáncer) y 4 (óbito por otras causas, SOE), donde SOE significa \textit{sem outra especificação}. La revisión del diccionario (julio de 2024) debe confirmarse frente al archivo (sección~\ref{sec:avance-limitaciones}).
+
+\subsection{Limpieza de datos y trazabilidad}
+\label{sec:avance-limpieza}
+
+La limpieza sigue un orden fijo y registra cada eliminación en la Tabla~\ref{tab:avance-trazabilidad}. Sus decisiones principales son las siguientes:
+
+\begin{itemize}
+    \item \textbf{Texto.} Se normalizan espacios, mayúsculas y tildes, y las cadenas vacías pasan a faltantes. Con ello se corrige el conteo de faltantes del análisis previo, que no contaba 1\,186\,119 cadenas vacías (Figura~\ref{fig:avance-nulos}).
+    \item \textbf{Duplicados.} No hay filas idénticas. Se eliminan 91 pacientes repetidos según una clave clínica (fecha de diagnóstico, edad, sexo, municipio, topografía y morfología) y se conserva el registro con la última información más reciente. El archivo no tiene identificador de paciente.
+    \item \textbf{Valores imposibles.} Se eliminan 34 registros: edad menor a un año (cinco), última información anterior a la primera consulta (ocho) o al diagnóstico (uno) y recidiva anterior al diagnóstico (20).
+    \item \textbf{Columnas.} Se eliminan 28 columnas con 90\% o más de faltantes.
+    \item \textbf{Faltantes.} Las categóricas con menos de 5\% de faltantes se asignan a \texttt{DESCONOCIDO}. Las numéricas no se imputan en esta etapa: la mediana se calculará dentro de cada partición de entrenamiento para evitar fuga de información (sección~\ref{sec:preprocesamiento}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Trazabilidad de la limpieza de la cohorte C34}
+\label{tab:avance-trazabilidad}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Etapa} & \textbf{Eliminados} & \textbf{Restantes} \\
+\midrule
+Carga de la cohorte C34 (\texttt{TOPOGRUP} = C34) & 0 & 64\,915 \\
+\addlinespace
+Normalización del texto & 0 & 64\,915 \\
+\addlinespace
+Conversión de tipos & 0 & 64\,915 \\
+\addlinespace
+Duplicados exactos & 0 & 64\,915 \\
+\addlinespace
+Duplicados por clave clínica & 91 & 64\,824 \\
+\addlinespace
+Valores imposibles por dominio & 34 & 64\,790 \\
+\addlinespace
+Columnas con 90\% o más de faltantes (28 columnas) & 0 & 64\,790 \\
+\addlinespace
+Faltantes categóricos entre 0 y 5\% (3 columnas) & 0 & 64\,790 \\
+\midrule
+\textbf{Total eliminado} & \textbf{125} & \textbf{64\,790} \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Las columnas eliminadas no modifican el número de pacientes. Su lista se registra en el repositorio del proyecto.}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/limpieza_nulos_por_columna.png}
+    \caption{Porcentaje de valores faltantes por columna, tras normalizar el texto}
+    \label{fig:avance-nulos}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Se muestran las 30 columnas con más faltantes. La línea discontinua marca el umbral de eliminación (90\%).}
+\end{figure}
+
+\subsection{Variables derivadas y banderas de calidad}
+\label{sec:avance-derivadas}
+
+La Tabla~\ref{tab:avance-derivadas} presenta las variables derivadas de las fechas y las banderas de calidad, con su asociación con \texttt{ULTINFO} y su uso en este avance.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Variables derivadas y banderas de calidad}
+\label{tab:avance-derivadas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedleft\arraybackslash}p{1.8cm} X}
+\toprule
+\textbf{Variable} & \textbf{Definición} & \textbf{Asociación con \texttt{ULTINFO}} & \textbf{Uso en el avance} \\
+\midrule
+\texttt{anio\_dx} & Año de \texttt{DTDIAG} & $\eta$ = .345 & Confusor temporal por censura; su uso se decide después \\
+\addlinespace
+\texttt{dias\_consulta\_dx} & \texttt{DTDIAG} $-$ \texttt{DTCONSULT}, en días, con signo & $\eta$ = .041 & Identidad con \texttt{TRATCONS}; el signo se revisa \\
+\addlinespace
+\texttt{dias\_seguimiento} & \texttt{DTULTINFO} $-$ \texttt{DTDIAG}, en días & $\eta$ = .512 & No se usa como predictor \\
+\addlinespace
+\texttt{flag\_consulta\_posterior\_dx} & Consulta posterior al diagnóstico (20\,403; 31.49\%) & $V$ = .050 & Revisión con el dominio clínico \\
+\addlinespace
+\texttt{flag\_sin\_fecha\_tratamiento} & Sin fecha de inicio del tratamiento (13\,548; 20.91\%) & $V$ = .150 & Posible ausencia informativa \\
+\addlinespace
+\texttt{flag\_morfologia\_9} & Morfología que empieza por 9 (459; 0.71\%) & $V$ = .085 & Población por decidir \\
+\addlinespace
+\texttt{flag\_edad\_menor\_19} & Edad menor a 19 años (87; 0.13\%) & $V$ = .048 & Grupo pequeño \\
+\addlinespace
+\texttt{flag\_consdiag\_mayor\_1000} & \texttt{CONSDIAG} mayor a 1000 días (123; 0.19\%) & $V$ = .020 & Valores extremos por revisar \\
+\addlinespace
+\texttt{flag\_edad\_99} & Edad 99, posible código de edad desconocida (2) & $V$ = .000 & Se conserva \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} $\eta$ y $V$ son medidas descriptivas. La bandera de tratamiento anterior al diagnóstico no tiene casos y se omite.}
+\end{table}
+
+\texttt{TRATCONS} equivale a \texttt{DIAGTRAT} más \texttt{dias\_consulta\_dx} en las 51\,242 filas con datos, y \texttt{CONSDIAG} equivale al valor absoluto de \texttt{dias\_consulta\_dx}. Estas variables forman una dependencia lineal exacta y no aportan información independiente.
+
+\texttt{dias\_seguimiento} depende de la última información del paciente. Si esa fecha coincide con el desenlace, la variable incorpora información posterior al diagnóstico; por ello no se considera un predictor válido (sección~\ref{sec:predictores}). Las variables de tratamiento hospitalario se registran después del diagnóstico y solo se describen en este avance.
+
+\subsection{Análisis exploratorio}
+\label{sec:avance-eda}
+
+\subsubsection{Distribución de las variables numéricas}
+
+La edad al diagnóstico tiene mediana de 65 años (rango intercuartílico de 57 a 72) y su distribución es casi simétrica ($D$ = .044). Las demás variables numéricas son muy asimétricas, con colas largas. Sus máximos superan los 3\,800 días en el tiempo entre consulta y diagnóstico, entre diagnóstico y tratamiento, y entre consulta y tratamiento. Con más de 64\,000 pacientes, los valores de $p$ no son informativos, por lo que se reporta el tamaño del efecto $D$, que va de .26 a .37 en esas variables. Los valores atípicos por rango intercuartílico se conservan hasta su revisión caso por caso.
+
+\subsubsection{Relaciones entre variables numéricas}
+
+La Figura~\ref{fig:avance-pearson-spearman} compara las correlaciones de Pearson ($r$), que miden relación lineal, y de Spearman ($\rho$), que miden relación monótona por rangos. La pareja más afectada por valores extremos es \texttt{CONSDIAG}--\texttt{TRATCONS}, con $r$ = .657 frente a $\rho$ = .320; para estas variables se usa $\rho$. Ninguna pareja supera $|r|$ = .80. Los factores de inflación de la varianza (VIF) de \texttt{DIAGTRAT}, \texttt{TRATCONS} y \texttt{dias\_consulta\_dx} son infinitos, lo que confirma la dependencia lineal descrita; el resto de las variables numéricas tiene VIF inferior a 2.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/exploracion_pearson_spearman.png}
+    \caption{Correlación de Pearson y de Spearman entre las variables numéricas de la cohorte limpia}
+    \label{fig:avance-pearson-spearman}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Las correlaciones usan los pares de valores disponibles en cada pareja de variables.}
+\end{figure}
+
+\subsubsection{Asociación entre variables y mapa mixto}
+
+La Figura~\ref{fig:avance-mixto} integra en una sola matriz la correlación de Spearman entre numéricas, la $V$ de Cramér entre categóricas y la razón de correlación $\eta$ entre ambos tipos. Las asociaciones más fuertes son \texttt{DIAGTRAT}--\texttt{TRATCONS} ($\rho$ = .57), por la dependencia descrita, y \texttt{dias\_seguimiento}--\texttt{ULTINFO} ($\eta$ = .51). Entre las categóricas, \texttt{ECGRUP}--\texttt{CIRURGIA} ($V$ = .42) y \texttt{CIRURGIA}--\texttt{ULTINFO} ($V$ = .38) son las más altas. \texttt{ECGRUP} corresponde al grupo de estadiamiento clínico según el diccionario; sus códigos \texttt{X}, \texttt{Y} y \texttt{0} no están definidos en el texto consultado.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/exploracion_mapa_mixto.png}
+    \caption{Mapa mixto de asociaciones entre variables numéricas y categóricas}
+    \label{fig:avance-mixto}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Se muestra el valor absoluto de las medidas: Spearman (numéricas), $V$ de Cramér (categóricas) y $\eta$ (numéricas y categóricas). Las medidas se comparan dentro de cada tipo de pareja.}
+\end{figure}
+
+\subsection{Censura, desenlace y opciones de definición del objetivo}
+\label{sec:avance-objetivo}
+
+\subsubsection{Censura según el año de diagnóstico}
+
+La proporción de pacientes vivos con cáncer aumenta en los diagnósticos recientes: pasa de 0.59\% en los diagnósticos de 2005 o anteriores a 22.50\% en los de 2021 a 2026 (Figura~\ref{fig:avance-anio}). Estos pacientes no tienen un desenlace definitivo, por lo que la diferencia no refleja cambios clínicos. La mediana de seguimiento es similar en todos los periodos, entre 232 y 266 días, por lo que no explica por sí sola esta diferencia.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/exploracion_desenlace_por_anio.png}
+    \caption{Distribución del desenlace (\texttt{ULTINFO}) por año de diagnóstico, 2000 a 2026}
+    \label{fig:avance-anio}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} El año 2026 está incompleto (último diagnóstico el 25 de agosto de 2026).}
+\end{figure}
+
+\subsubsection{Incidencia acumulada}
+
+La Figura~\ref{fig:avance-cif} muestra la incidencia acumulada de óbito por cáncer, estimada con el método de Aalen-Johansen, que trata la muerte por otra causa como evento competidor. La incidencia es de 52.97\% a un año, 72.86\% a tres años y 76.74\% a cinco años. A cinco años supera la proporción cruda de óbitos por cáncer (73.76\%), porque esta última no corrige por censura. Solo 4\,987 pacientes (7.7\%) tienen seguimiento de al menos cinco años, por lo que no se reportan horizontes mayores.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/objetivo_incidencia_acumulada.png}
+    \caption{Incidencia acumulada de óbito por cáncer y de óbito por otra causa a cinco años}
+    \label{fig:avance-cif}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Los empates en los tiempos de seguimiento se desempatan con un jitter pequeño y semilla fija (42).}
+\end{figure}
+
+\subsubsection{Opciones de definición del objetivo}
+
+El Capítulo~III define la supervivencia global como desenlace primario, es decir, la muerte por cualquier causa. Para predecir la muerte por cáncer de pulmón, la Tabla~\ref{tab:avance-opciones} compara cuatro definiciones del objetivo sobre la cohorte limpia.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Opciones de definición del objetivo sobre la cohorte limpia}
+\label{tab:avance-opciones}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedleft\arraybackslash}p{1.8cm} >{\raggedleft\arraybackslash}p{2.8cm} >{\raggedleft\arraybackslash}p{1.6cm} X}
+\toprule
+\textbf{Opción} & \textbf{Pacientes usados} & \textbf{Positivos (\%)} & \textbf{Excluidos} & \textbf{Observación} \\
+\midrule
+T1: óbito por cáncer frente al resto & 64\,790 & 47\,788 (73.76) & 0 & Ignora el tiempo \\
+\addlinespace
+T2: óbito por cáncer frente a vivo & 56\,770 & 47\,788 (84.18) & 8\,020 & Excluye el óbito por otra causa \\
+\addlinespace
+T3 a 1 año, con censura & 62\,512 & 33\,701 (53.91) & 2\,278 & Excluye vivos con seguimiento menor a un año \\
+\addlinespace
+T3 a 3 años, con censura & 59\,675 & 45\,012 (75.43) & 5\,115 & Excluye vivos con seguimiento menor a tres años \\
+\addlinespace
+T3 a 5 años, con censura & 58\,515 & 46\,832 (80.03) & 6\,275 & Excluye vivos con seguimiento menor a cinco años \\
+\addlinespace
+T4: tiempo hasta óbito por cáncer & 64\,790 & 47\,788 eventos & 0 & Usa todos los pacientes y censura a los vivos y a otras causas \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} En T3, quien muere después de la ventana cuenta como negativo. Los excluidos son vivos con seguimiento menor a la ventana.}
+\end{table}
+
+T1 y T2 no usan el tiempo de seguimiento, y T2 elimina la muerte por otra causa. T3 requiere censura; a un año es la opción más equilibrada, pero excluye 2\,278 pacientes. T4 usa a todos los pacientes y permite estimar la probabilidad de óbito por cáncer a lo largo del tiempo. Este avance propone T4 como objetivo principal y T3 a uno y tres años como derivados binarios. La decisión queda pendiente.
+
+\subsection{Candidatas frente al objetivo a tres años}
+\label{sec:avance-candidatas}
+
+La Tabla~\ref{tab:avance-candidatas} resume la asociación de las variables con el objetivo a tres años (T3) en los 59\,675 pacientes elegibles.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Asociación de candidatas con el objetivo a tres años (T3), con censura}
+\label{tab:avance-candidatas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedleft\arraybackslash}p{1.6cm} >{\raggedleft\arraybackslash}p{1.6cm} X}
+\toprule
+\textbf{Variable} & \textbf{Medida} & \textbf{Valor} & \textbf{Estado en el avance} \\
+\midrule
+\texttt{dias\_seguimiento} & $\eta$ & .592 & Excluida: fuga de información \\
+\addlinespace
+\texttt{ECGRUP} & $V$ & .387 & Candidata basal; códigos \texttt{X}, \texttt{Y} y \texttt{0} por confirmar \\
+\addlinespace
+\texttt{CIRURGIA} & $V$ & .307 & Solo descriptiva: tratamiento posterior al diagnóstico \\
+\addlinespace
+\texttt{flag\_sin\_fecha\_tratamiento} & $V$ & .155 & Candidata; por revisar \\
+\addlinespace
+\texttt{DIAGTRAT} & $\eta$ & .106 & Excluida del modelo principal: posterior al diagnóstico \\
+\addlinespace
+\texttt{ESCOLARI} & $V$ & .103 & Candidata basal \\
+\addlinespace
+\texttt{TOPO} & $V$ & .100 & Candidata basal \\
+\addlinespace
+\texttt{TRATCONS} & $\eta$ & .095 & Excluida: dependencia con \texttt{DIAGTRAT} \\
+\addlinespace
+\texttt{anio\_dx} & $\eta$ & .081 & Candidata con control temporal \\
+\addlinespace
+\texttt{CONSDIAG} & $\eta$ & .078 & Candidata; el signo se pierde en esta variable \\
+\addlinespace
+\texttt{IDADE} & $\eta$ & .030 & Candidata basal; asociación débil \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Medidas descriptivas. No se ha ajustado ningún modelo.}
+\end{table}
+
+\subsection{Limitaciones}
+\label{sec:avance-limitaciones}
+
+Los resultados presentan las siguientes limitaciones:
+
+\begin{itemize}
+    \item \textbf{Representatividad.} Los datos proceden de hospitales registrados, por lo que pueden no representar a la población general.
+    \item \textbf{Versión y fecha de corte.} El diccionario es de julio de 2024 y la fecha de corte de la extracción no está documentada. Ambas deben confirmarse frente al archivo.
+    \item \textbf{Definición de fechas.} No se ha verificado si \texttt{DTULTINFO} equivale a la fecha de muerte en los fallecidos. De ser así, \texttt{dias\_seguimiento} sería una fuga de información.
+    \item \textbf{Censura.} La proporción de pacientes vivos con cáncer aumenta en los diagnósticos recientes. Cualquier resultado sobre el desenlace debe interpretarse con esta censura.
+    \item \textbf{Ausencia de validación.} Las asociaciones son descriptivas y no hay partición de validación ni modelos. No implican causalidad ni capacidad predictiva.
+\end{itemize}
+
+\subsection{Próximos pasos}
+\label{sec:avance-proximos}
+
+Se confirmarán con el diccionario completo las definiciones de \texttt{DTULTINFO}, \texttt{CONSDIAG} y \texttt{ECGRUP}, así como la versión del archivo. Después se decidirán el desenlace y la población de análisis, se definirá la partición de datos considerando la censura y se imputarán las variables numéricas con faltantes dentro de cada partición de entrenamiento. El análisis predictivo se planificará según lo establecido en el Capítulo~III \parencite{collins2024tripod}.
