@@ -1,0 +1,34 @@
+% tesis/chapters/05_conclusiones.tex
+% Conclusiones y recomendaciones
+
+\chapter*{Conclusiones}
+\addcontentsline{toc}{chapter}{Conclusiones}
+
+\begin{cambioBloque}
+\textbf{Conclusión general.} El rendimiento predictivo de la supervivencia en pacientes con cáncer de pulmón del RHC de São Paulo mejoró de forma modesta. En pacientes diagnosticados desde 2021, \xgboost{}-Cox alcanzó un $C$-index de Uno a tres años de .7066 frente a .6909 de Cox penalizado ($+.0156$; IC 95\% [.0129, .0182]). La mejora procede de las variables construidas y de la potenciación de gradiente, no del ensemble ni de la selección con SHAP, por lo que la hipótesis general se apoya solo en parte.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+\begin{enumerate}
+    \item \textbf{Sobre el preprocesamiento y la ingeniería de características (OE1).} Se obtuvo una cohorte trazable de 64\,790 registros con predictores disponibles al inicio del seguimiento. Incorporar TNM, histología, topografía y datos del diagnóstico elevó el $C$-index de validación de .6509 a .6985 en \xgboost{}-AFT, y añadir hospital y clínica lo llevó a .7133. La selección con SHAP redujo el modelo de 120 a 62 columnas, con una pérdida de .0036. HE1 se apoya parcialmente.
+    \item \textbf{Sobre el desarrollo y la optimización del ensemble (OE2).} La optimización de hiperparámetros añadió como máximo .0038 en validación, y el ensemble no superó al mejor modelo individual. DeepSurv no mejoró a los modelos de árboles. HE2 se apoya solo en la parte referida a la optimización, y de forma débil.
+    \item \textbf{Sobre la interpretación con SHAP (OE3).} La extensión de la enfermedad (ausencia de metástasis y estadio I), la edad, el intervalo entre consulta y diagnóstico, la localización, el estado ganglionar, el sexo y la histología fueron los factores con mayor contribución. El ranking fue estable entre pliegues y concordante entre modelos. HE3 se apoya. Estas contribuciones describen el modelo y no establecen causalidad.
+    \item \textbf{Sobre la calibración.} Todos los modelos sobrestimaron el riesgo de muerte por cáncer en los años posteriores a los de entrenamiento. La recalibración redujo el error sin corregirlo por completo. En su estado actual, los modelos sirven para ordenar el riesgo, no para comunicar una probabilidad individual.
+    \item \textbf{Sobre el procedimiento.} Definir el origen del tiempo, excluir las variables posteriores y separar las particiones por año evitó resultados inflados: al añadir variables de tratamiento, el $C$-index subía de .7133 a .7881 por sesgo de tiempo inmortal y no por mayor capacidad predictiva.
+\end{enumerate}
+\end{cambioBloque}
+
+\chapter*{Recomendaciones}
+\addcontentsline{toc}{chapter}{Recomendaciones}
+
+\begin{cambioBloque}
+\begin{enumerate}
+    \item \textbf{Validar externamente} los modelos con datos de otros registros, en particular peruanos, antes de cualquier uso fuera de la red estudiada. Para ello conviene prescindir de los identificadores de hospital y clínica.
+    \item \textbf{Recalibrar periódicamente} con los datos más recientes disponibles e investigar a qué se debe la diferencia de mortalidad entre periodos.
+    \item \textbf{Preferir el modelo más simple que cumpla el objetivo.} Como el ensemble no aportó una mejora demostrable, \xgboost{}-Cox es suficiente; cuando se priorice la interpretación directa, Cox penalizado es una alternativa con una discriminación algo menor.
+    \item \textbf{Incorporar información clínica ausente} en el archivo utilizado, como tabaquismo, comorbilidades, estado funcional y biomarcadores moleculares.
+    \item \textbf{Repetir la evaluación a cinco años} cuando los diagnósticos recientes completen el seguimiento.
+    \item \textbf{Estudiar la calidad de la causa de muerte,} por ejemplo con un análisis de sensibilidad que use la supervivencia global.
+    \item \textbf{Evaluar la utilidad clínica,} con análisis de curvas de decisión y la participación de especialistas, antes de proponer los modelos como apoyo a decisiones.
+\end{enumerate}
+\end{cambioBloque}

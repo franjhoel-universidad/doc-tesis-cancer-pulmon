@@ -13,7 +13,7 @@ El pronóstico asistencial del cáncer de pulmón descansa tradicionalmente en l
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Por ello, la presente investigación adopta la base de datos \gls{seer}, administrada por el \gls{nci} de Estados Unidos, que reúne registros poblacionales estructurados con información demográfica, diagnóstico, características tumorales y seguimiento longitudinal de la supervivencia \parencite{seer2025docs}.
+Por ello, la presente investigación utiliza el Registro Hospitalar de Câncer (RHC) de São Paulo, administrado por la \textit{Fundação Oncocentro de São Paulo}, que reúne registros estructurados de los hospitales participantes con información demográfica, diagnóstico, características del tumor, tratamiento y seguimiento \parencite{fosp2024dicionario,fosp2013manual}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -29,21 +29,21 @@ No obstante estos avances, la literatura presenta vacíos en el tratamiento conj
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Ante este escenario, la investigación delimita su problema en la siguiente interrogante: ¿de qué manera optimizar el rendimiento predictivo de un modelo ensemble mediante ingeniería de características y selección con \gls{shap} para la predicción de supervivencia en pacientes con cáncer de pulmón registrados en la base de datos \gls{seer} durante el periodo 2015--2023? Para responder a esta problemática, se propone construir variables derivadas a partir de los registros clínicos y demográficos, desarrollar y optimizar un modelo ensemble de supervivencia, y analizar la contribución de las características mediante \gls{shap}.
+Ante este escenario, la investigación delimita su problema en la siguiente interrogante: ¿de qué manera optimizar el rendimiento predictivo de un modelo ensemble mediante ingeniería de características y selección con \gls{shap} para la predicción de supervivencia en pacientes con cáncer de pulmón registrados en el RHC de São Paulo durante el periodo 2000--2026? Para responderla, se construyen variables derivadas de los registros clínicos y demográficos, se desarrolla y optimiza un modelo ensemble de supervivencia y se analiza la contribución de las características mediante \gls{shap}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Científicamente, el estudio aporta evidencia empírica sobre el efecto de la ingeniería de características y de la optimización de hiperparámetros en datos oncológicos con censura a la derecha, así como sobre la interpretación de un modelo ensemble mediante valores de Shapley. En el plano metodológico, la investigación implementa las directrices internacionales del estándar \textsc{tripod+ai} \parencite{collins2024tripod}. Con ello se adopta un protocolo que separa las particiones de entrenamiento, validación y prueba, controla los sesgos por fuga de información y verifica la explicabilidad clínica mediante el análisis de valores \gls{shap} \parencite{salih2024shap}.
+Científicamente, el estudio aporta evidencia empírica sobre el efecto de la ingeniería de características, de la optimización de hiperparámetros y de la combinación de modelos en datos oncológicos con censura a la derecha y riesgos competitivos, así como sobre la interpretación mediante valores de Shapley. En el plano metodológico, toma como guía las directrices \textsc{tripod+ai} \parencite{collins2024tripod}: respeta el orden cronológico al separar entrenamiento, validación y prueba, controla la fuga de información y fija las reglas de la evaluación final antes de ejecutarla.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Desde una perspectiva tecnológica, se diseña un marco de experimentación reproducible para el procesamiento de datos oncológicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo, interpretabilidad y costo computacional de la búsqueda de hiperparámetros en arquitecturas ensemble basadas en árboles de decisión y en modelos de supervivencia \parencite{grinsztajn2022tree,bischl2023hyperparameter}.
+Desde una perspectiva tecnológica, se implementa un flujo de experimentación reproducible para datos oncológicos tabulares, que permite comparar el rendimiento y la interpretabilidad de modelos basados en árboles de decisión, modelos de supervivencia y una red neuronal \parencite{grinsztajn2022tree,bischl2023hyperparameter}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-El documento se organiza en cuatro capítulos y en los anexos: el Capítulo I expone el planteamiento del problema, la delimitación, la justificación y los objetivos; mientras que el Capítulo II desarrolla los antecedentes y las bases teóricas del estudio.
+El documento se organiza en cuatro capítulos, las conclusiones, las recomendaciones y los anexos: el Capítulo I expone el planteamiento del problema, la delimitación, la justificación y los objetivos, y el Capítulo II desarrolla los antecedentes y las bases teóricas.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Por su parte, el Capítulo III detalla el diseño metodológico y experimental, con la formulación de las hipótesis, la definición de la cohorte SEER, del desenlace de supervivencia, de los predictores, de la ingeniería de características, del pipeline de optimización, de la validación, de las métricas, de la interpretabilidad mediante SHAP y de las consideraciones éticas. Finalmente, el Capítulo IV corresponde a la experimentación y, tras las referencias bibliográficas, los anexos recogen la matriz de consistencia de la investigación.
+Por su parte, el Capítulo III detalla el diseño metodológico y experimental, y el Capítulo IV presenta la experimentación y sus resultados. Les siguen las conclusiones, las recomendaciones, las referencias bibliográficas y, en los anexos, la matriz de consistencia.
 \end{cambioBloque}
