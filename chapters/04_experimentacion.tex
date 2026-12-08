@@ -400,125 +400,147 @@ $R_3$ (62) frente a $R_2$ & .7096 & .6900 & $-.0036$ [$-.0051$, $-.0023$] & $-.0
 \label{sec:exp-modelos}
 % ==============================================================================
 
-Sobre el conjunto completo de predictores basales ($R_2$, 124 variables), se ejecutó una optimización bayesiana mediante estimadores de Parzen estructurados en árbol (TPE) en \textit{Optuna} \parencite{optuna2025docs} con un presupuesto de 30 ensayos (tiempo total: 118 segundos), maximizando exclusivamente el $C$-index de \xgboost{}-AFT sobre la partición de validación con detención temprana (\texttt{early\_stopping\_rounds = 30}). La mejor configuración alcanzó $C_{\text{val}} = 0.7211$ y se resume en la Tabla~\ref{tab:exp-optuna}.
+\begin{cambioBloque}
+Sobre $R_2$ se ejecutaron 50 ensayos de TPE en \textit{Optuna} \parencite{optuna2025docs} para \xgboost{}-AFT y para \xgboost{}-Cox, y una rejilla de penalización para Cox \textit{ridge} (sección~\ref{sec:optimizacion}). La Tabla~\ref{tab:exp-optuna} presenta las configuraciones elegidas. La penalización de Cox fue 0.003, con un $C$-index casi constante entre 0.001 y 0.05.
+\end{cambioBloque}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Hiperparámetros óptimos seleccionados por Optuna (TPE, 30 ensayos) para XGBoost-AFT ($R_2$)}
+\caption{Hiperparámetros seleccionados en validación sobre $R_2$}
 \label{tab:exp-optuna}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{4.2cm} X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r}
 \toprule
-\textbf{Hiperparámetro} & \textbf{Espacio explorado} & \textbf{Valor seleccionado} \\
+\textbf{Hiperparámetro} & \textbf{\xgboost{}-AFT} & \textbf{\xgboost{}-Cox} \\
 \midrule
-\texttt{aft\_loss\_distribution} & \{\texttt{normal}, \texttt{logistic}\} & \texttt{normal} \\
-\texttt{aft\_loss\_distribution\_scale} & $[0.70, 2.00]$ & $0.7403$ \\
-\texttt{max\_depth} & $[2, 7]$ & $6$ \\
-\texttt{learning\_rate} & $[0.02, 0.12]$ (log) & $0.0891$ \\
-\texttt{min\_child\_weight} & $[5, 60]$ & $21$ \\
-\texttt{subsample} & $[0.60, 0.95]$ & $0.9365$ \\
-\texttt{colsample\_bytree} & $[0.50, 0.95]$ & $0.5296$ \\
-\texttt{reg\_alpha} ($L_1$) & $[10^{-4}, 5.0]$ (log) & $0.0006$ \\
-\texttt{reg\_lambda} ($L_2$) & $[10^{-3}, 10.0]$ (log) & $0.0056$ \\
+Distribución del error / escala & normal / 0.718 & --- \\
+\texttt{max\_depth} & 6 & 7 \\
+\texttt{learning\_rate} & 0.033 & 0.025 \\
+\texttt{min\_child\_weight} & 15 & 7 \\
+\texttt{subsample} & 0.753 & 0.857 \\
+\texttt{colsample\_bytree} & 0.740 & 0.661 \\
+\texttt{reg\_alpha} ($L_1$) & 0.0065 & 0.0177 \\
+\texttt{reg\_lambda} ($L_2$) & 0.0177 & 1.143 \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Todos los ensayos se evaluaron únicamente en la partición de validación ($n = 12\,958$) con semilla fija (\texttt{42}) y método de histogramas (\texttt{tree\_method = hist}).}
+\footnotesize{\textit{Nota.} DeepSurv quedó con 2 capas de 32 unidades, \textit{dropout} 0.12, tasa de aprendizaje $5.0 \times 10^{-4}$, \textit{weight decay} 0.0068 y lotes de 1\,024.}
 \end{table}
 
-A continuación, se entrenaron sobre la misma partición de entrenamiento los modelos finales: Cox basal ($R_0$), Cox \textit{ridge} ($R_2$), \xgboost{}-Cox ($R_2$, objetivo de verosimilitud parcial de Cox con estimador basal de Breslow) y \xgboost{}-AFT optimizado ($R_2$). Para el \textbf{modelo ensemble}, se realizó una búsqueda en rejilla con paso $0.1$ sobre los puntajes de riesgo normalizados por rangos en validación, obteniéndose como pesos óptimos $w_{\text{AFT}} = 0.9$, $w_{\text{XGB-Cox}} = 0.1$ y $w_{\text{Cox}} = 0.0$ ($C_{\text{val}} = 0.7212$).
-
-La Tabla~\ref{tab:exp-comparacion} y el panel B de la Figura~\ref{fig:exp-ablacion-modelos} presentan la evaluación independiente en el conjunto de prueba ($n = 12\,958$), junto con los intervalos de confianza del 95\% y las diferencias emparejadas respecto a Cox basal ($R_0$) estimadas mediante bootstrap por paciente ($B = 500$ réplicas).
+\begin{cambioBloque}
+El \textbf{ensemble} promedia probabilidades. La rejilla en validación asignó pesos de 0.5 a \xgboost{}-AFT, 0.5 a \xgboost{}-Cox y 0 a Cox \textit{ridge}. La Tabla~\ref{tab:exp-comparacion} compara los modelos en validación y la Tabla~\ref{tab:exp-contraste-opt} aísla el efecto de optimizar y de combinar.
+\end{cambioBloque}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Comparación de modelos de supervivencia en el conjunto de prueba ($n = 12\,958$)}
+\caption{Comparación de modelos en validación ($n = 14\,875$)}
 \label{tab:exp-comparacion}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.0cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r}
 \toprule
-\textbf{Modelo} & \textbf{$C$ prueba} & \textbf{IC 95\% (bootstrap)} & \textbf{$\Delta C$ vs. Cox basal (IC 95\%)} \\
+\textbf{Modelo} & \textbf{$C$ de Harrell} & \textbf{$C$ de Uno (3 años)} & \textbf{IBS (hasta 3 años)} \\
 \midrule
-Cox basal ($R_0$) & .6317 & $[.6255, .6380]$ & $+.0000$ $[+.0000, +.0000]$ \\
-\addlinespace
-Cox \textit{ridge} ($R_2$) & .6853 & $[.6790, .6914]$ & $+.0537$ $[+.0481, +.0591]$ \\
-\addlinespace
-\xgboost{}-Cox ($R_2$) & .7087 & $[.7024, .7144]$ & $+.0770$ $[+.0712, +.0824]$ \\
-\addlinespace
-\xgboost{}-AFT optimizado ($R_2$) & .7141 & $[.7082, .7198]$ & $+.0825$ $[+.0767, +.0883]$ \\
-\addlinespace
-Ensemble ($0.9\,\text{AFT} + 0.1\,\text{XGB-Cox}$) & \textbf{.7144} & $[.7086, .7201]$ & \textbf{$+.0828$} $[+.0770, +.0885]$ \\
+Cox basal ($R_0$) & .6370 & --- & --- \\
+Cox \textit{ridge} ($R_2$) & .6943 & .6935 & .1925 \\
+\xgboost{}-Cox & .7132 & .7118 & .1881 \\
+\xgboost{}-AFT & .7149 & .7128 & .2066 \\
+Ensemble & .7129 & .7117 & .1942 \\
+DeepSurv & .7125 & .7110 & .1869 \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Intervalos de confianza percentiles al 95\% calculados mediante bootstrap emparejado ($B = 500$, semilla 42) sobre los mismos pacientes de prueba.}
+\footnotesize{\textit{Nota.} El modelo principal, \xgboost{}-Cox, supera a Cox \textit{ridge} en $+.0183$ de $C$ de Uno (IC 95\% [.0158, .0207]). Sus diferencias con \xgboost{}-AFT, ensemble y DeepSurv no se distinguen de cero.}
 \end{table}
 
-Los resultados confirman que todos los modelos entrenados sobre $R_2$ superan de forma estadísticamente significativa a la referencia clínica Cox basal ($R_0$), con intervalos de confianza ampliamente separados del cero. Los algoritmos de potenciación de gradiente (\xgboost{}-Cox y \xgboost{}-AFT) superan a Cox \textit{ridge} ($R_2$) por $0.0234$ y $0.0288$ puntos de $C$-index, respectivamente, demostrando que las relaciones no lineales y las interacciones de orden superior aportan valor discriminativo real. Sin embargo, la mejora del ensemble ($0.7144$) sobre \xgboost{}-AFT optimizado individual ($0.7141$) es marginal ($+0.0003$), debido a que la búsqueda en validación asignó un 90\% de peso al modelo AFT y peso nulo a Cox \textit{ridge}. Este hallazgo muestra que, en términos de ordenamiento global de riesgo ($C$-index), \xgboost{}-AFT concentra prácticamente la totalidad de la señal discriminativa.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Efecto de la optimización y del ensemble en validación ($C$ de Harrell)}
+\label{tab:exp-contraste-opt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r l r}
+\toprule
+\textbf{Contraste} & \textbf{$\Delta C$} & \textbf{IC 95\%} & \textbf{$p$ (Holm)} \\
+\midrule
+\xgboost{}-AFT: optimizado frente a referencia & $+.0016$ & [.0005, .0026] & .018 \\
+\xgboost{}-Cox: optimizado frente a referencia & $+.0038$ & [.0025, .0051] & .008 \\
+Cox \textit{ridge}: optimizado frente a referencia & $+.0001$ & [$-.0001$, .0003] & .374 \\
+Ensemble frente a \xgboost{}-AFT optimizado & $-.0020$ & [$-.0043$, .0001] & .160 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cambioBloque}
+La optimización produce ganancias muy pequeñas, de 0.004 puntos como máximo, y además optimistas, porque se miden en el mismo conjunto usado para elegir la configuración. Con cinco semillas, la media pasa de .7133 a .7146 en \xgboost{}-AFT y de .7097 a .7125 en \xgboost{}-Cox. TPE y la búsqueda aleatoria difieren en alrededor de 0.001 (.7149 frente a .7141 en AFT; .7132 frente a .7124 en Cox). El ensemble no supera al mejor modelo individual. DeepSurv obtiene entre .7084 y .7125 según la semilla y no mejora a los modelos de árboles: frente a \xgboost{}-Cox la diferencia es $-.0008$ [$-.0028$, .0012] y frente a \xgboost{}-AFT, $-.0024$ [$-.0047$, $-.0001$].
+\end{cambioBloque}
 
 % ==============================================================================
 \section{Discriminación dependiente del tiempo y calibración bajo riesgos competitivos}
 \label{sec:exp-calibracion}
 % ==============================================================================
 
-En coherencia con el principio metodológico establecido en el Capítulo~III (sección~\ref{sec:metricas}), la discriminación y la calibración se evalúan por separado en tres horizontes clínicamente relevantes: 1 año ($n_{\text{evaluable}} = 12\,499$), 3 años ($n_{\text{evaluable}} = 11\,935$) y 5 años ($n_{\text{evaluable}} = 11\,712$). Para corregir el efecto de la censura en presencia de riesgos competitivos, se calculan el $\text{AUC}(t)$ acumulado/dinámico \parencite{beyene2023tdroc} y el \textit{Brier Score} escalado ($1 - \text{Brier}/\text{Brier}_{\text{nulo}}$) \parencite{zhu2025brier} mediante ponderación IPCW, donde los fallecimientos por otras causas antes del horizonte se contabilizan como controles conocidos y únicamente los pacientes vivos censurados se ponderan por $1/G(t)$. La Tabla~\ref{tab:exp-tdauc} y la Figura~\ref{fig:exp-metricas-horizonte} resumen el desempeño en ambos ejes.
+\begin{cambioBloque}
+En validación se evalúan los horizontes de 1, 3 y 5 años ($14\,701$, $14\,305$ y $13\,929$ pacientes con estado conocido). El $\text{AUC}(t)$ \parencite{beyene2023tdroc} y el \textit{Brier Score} \parencite{zhu2025brier} se calculan sobre la incidencia acumulada, con ponderación inversa por probabilidad de censura. El Brier escalado es $1 - \text{Brier}/\text{Brier}_{\text{nulo}}$.
+\end{cambioBloque}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Discriminación dependiente del tiempo ($\text{AUC}(t)$) y desempeño probabilístico (Brier y Brier escalado IPCW) a 1, 3 y 5 años en prueba}
+\caption{$\text{AUC}(t)$ y Brier escalado en validación}
 \label{tab:exp-tdauc}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.3cm} >{\raggedleft\arraybackslash}p{1.3cm} >{\raggedleft\arraybackslash}p{1.3cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
 \toprule
- & \multicolumn{3}{c}{\textbf{$\text{AUC}(t)$ (IPCW)}} & \multicolumn{3}{c}{\textbf{Brier escalado (IPCW)}} \\
+ & \multicolumn{3}{c}{\textbf{$\text{AUC}(t)$}} & \multicolumn{3}{c}{\textbf{Brier escalado}} \\
 \cmidrule(lr){2-4} \cmidrule(lr){5-7}
 \textbf{Modelo} & \textbf{1 año} & \textbf{3 años} & \textbf{5 años} & \textbf{1 año} & \textbf{3 años} & \textbf{5 años} \\
 \midrule
-Cox basal ($R_0$) & .6844 & .7229 & .7306 & .1163 & .1675 & .1691 \\
-\addlinespace
-Cox \textit{ridge} ($R_2$) & .7422 & .7780 & .7785 & .1802 & .2267 & .2200 \\
-\addlinespace
-\xgboost{}-Cox ($R_2$) & \textbf{.7645} & \textbf{.7908} & \textbf{.7906} & \textbf{.2122} & \textbf{.2474} & \textbf{.2383} \\
-\addlinespace
-\xgboost{}-AFT optimizado ($R_2$) & .7624 & .7777 & .7732 & .1439 & .1359 & .0943 \\
-\addlinespace
-Ensemble & .7635 & .7838 & .7848 & .1579 & .1537 & .1163 \\
+Cox basal ($R_0$) & .6885 & .7294 & .7388 & .102 & .106 & .101 \\
+Cox \textit{ridge} ($R_2$) & .7439 & .7672 & .7736 & .172 & .170 & .165 \\
+\xgboost{}-Cox & .7635 & .7802 & .7849 & .195 & .182 & .176 \\
+\xgboost{}-AFT & .7613 & .7811 & .7865 & .107 & .096 & .082 \\
+Ensemble & .7639 & .7822 & .7869 & .167 & .148 & .137 \\
 \bottomrule
 \end{tabularx}
-\vspace{1ex}
-\raggedright
-\footnotesize{\textit{Nota.} Pacientes evaluables en prueba: $n = 12\,499$ (1 año), $11\,935$ (3 años) y $11\,712$ (5 años). Los valores crudos de Brier para \xgboost{}-Cox ($R_2$) fueron .1968 (1 año), .1508 (3 años) y .1387 (5 años), los menores en todos los horizontes. Un Brier escalado igual a 0 equivale al modelo nulo sin covariables.}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/modelado/fig_metricas_horizonte.png}
-    \caption{Evolución de $\text{AUC}(t)$ y Brier escalado (IPCW) a 1, 3 y 5 años en el conjunto de prueba}
+    \caption{$\text{AUC}(t)$ y Brier escalado por horizonte en validación}
     \label{fig:exp-metricas-horizonte}
-    \par\smallskip
-    {\footnotesize \textit{Nota.} Se evidencia la divergencia entre discriminación por horizonte y calidad probabilística: \xgboost{}-Cox ($R_2$) domina consistentemente en ambos indicadores, mientras que el Brier escalado de \xgboost{}-AFT y del ensemble se degrada hacia el horizonte de 5 años.}
 \end{figure}
-
-Para inspeccionar visualmente el origen de esta diferencia en el Brier escalado, la Figura~\ref{fig:exp-calibracion} compara el riesgo predicho por deciles frente a la incidencia acumulada observada de óbito por cáncer estimada mediante Aalen-Johansen (que corrige por eventos competidores) en los tres horizontes.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/modelado/fig_calibracion_supervivencia.png}
-    \caption{Curvas de calibración por deciles de riesgo frente a la incidencia acumulada observada (Aalen-Johansen) en prueba}
+    \caption{Calibración por deciles de riesgo frente a la incidencia acumulada observada (Aalen-Johansen) en validación}
     \label{fig:exp-calibracion}
     \par\smallskip
-    {\footnotesize \textit{Nota.} La línea diagonal discontinua representa la calibración perfecta. Los puntos por debajo de la diagonal indican sobreestimación sistemática del riesgo predicho respecto a la incidencia observada.}
+    {\footnotesize \textit{Nota.} Los puntos por debajo de la diagonal indican que el riesgo predicho supera al observado.}
 \end{figure}
 
-El análisis conjunto de la Tabla~\ref{tab:exp-tdauc} y de las Figuras~\ref{fig:exp-metricas-horizonte} y \ref{fig:exp-calibracion} revela un hallazgo metodológico crucial para la práctica clínica:
+\begin{cambioBloque}
+Los modelos sobre $R_2$ discriminan de forma muy parecida, pero no estiman igual las probabilidades. En la Figura~\ref{fig:exp-calibracion} todos sobreestiman el riesgo de muerte por cáncer en la mayoría de los deciles, sobre todo a 3 y 5 años, y \xgboost{}-AFT es el que más se aparta. Una explicación compatible es que la mortalidad haya disminuido entre los años de entrenamiento y los de validación; no se verificó la causa. La Tabla~\ref{tab:exp-recal} muestra que una recalibración logística reduce el error. Para evaluarla sin optimismo, se ajustó en una mitad aleatoria de validación y se midió en la otra.
+\end{cambioBloque}
 
-\begin{enumerate}
-    \item \textbf{Disociación entre ordenamiento global y calibración absoluta.} Aunque \xgboost{}-AFT optimizado y el ensemble logran el mayor $C$-index global ($0.7141$ y $0.7144$), en la evaluación dependiente del tiempo \xgboost{}-Cox ($R_2$) supera a todos los competidores tanto en $\text{AUC}(t)$ ($0.7645$ a 1 año, $0.7908$ a 3 años y $0.7906$ a 5 años) como en Brier escalado ($0.2122$, $0.2474$ y $0.2383$).
-    \item \textbf{Sobreestimación de riesgo en \xgboost{}-AFT.} En la Figura~\ref{fig:exp-calibracion}, Cox \textit{ridge} ($R_2$) sigue de cerca la diagonal de calibración ideal en los tres horizontes. Por el contrario, \xgboost{}-AFT y el ensemble (ponderado en un 90\% por AFT) se desplazan sistemáticamente por debajo de la diagonal en los deciles intermedios y altos, acentuándose la desviación a los 3 y 5 años (donde su Brier escalado cae hasta $0.0943$ y $0.1163$).
-    \item \textbf{Explicación técnica.} Este comportamiento se debe a dos factores convergentes: primero, el parámetro de escala de la distribución normal de \xgboost{}-AFT ($\sigma = 0.7403$) fue optimizado por Optuna únicamente para maximizar el $C$-index (invariante a transformaciones monótonas), comprimiendo las colas de probabilidad; segundo, al evaluar contra la incidencia acumulada de Aalen-Johansen, las probabilidades derivadas de un modelo \textit{cause-specific} tienden a sobreestimar el riesgo absoluto en horizontes largos cuando existe mortalidad competitiva acumulada (10--11\%). Por ello, si el caso de uso clínico exige probabilidades absolutas calibradas, resulta preferible emplear \xgboost{}-Cox ($R_2$) o aplicar recalibración post-hoc al ensemble.
-\end{enumerate}
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textit{Brier Score} antes y después de recalibrar (mitad de validación no usada para el ajuste)}
+\label{tab:exp-recal}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Sin recalibrar}} & \multicolumn{3}{c}{\textbf{Recalibrado}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Modelo} & \textbf{1 año} & \textbf{3 años} & \textbf{5 años} & \textbf{1 año} & \textbf{3 años} & \textbf{5 años} \\
+\midrule
+Cox \textit{ridge} & .2051 & .1808 & .1700 & .2028 & .1706 & .1596 \\
+\xgboost{}-Cox & .1990 & .1773 & .1671 & .1955 & .1646 & .1546 \\
+\xgboost{}-AFT & .2189 & .1957 & .1862 & .1951 & .1649 & .1553 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ==============================================================================
 \section{Validación cruzada, validación temporal y contraste con el enfoque binario}
