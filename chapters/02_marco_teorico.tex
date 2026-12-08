@@ -1,7 +1,7 @@
 % tesis/chapters/02_marco_teorico.tex
 % Capítulo II: Marco Teórico
 % Antecedentes, bases teóricas y definición de términos para el estudio de
-% supervivencia en cáncer de pulmón con SEER, modelos ensemble y SHAP.
+% supervivencia en cáncer de pulmón, modelos ensemble y SHAP.
 
 \chapter{Marco teórico}
 
@@ -47,11 +47,11 @@ Su relevancia se encuentra en la aplicación de diferentes modelos predictivos e
 \end{cambioBloque}
 
 \begin{cambioBloque}
-\textcite{cardoso2026cross}, en el artículo ``Cross-cancer survival prediction using machine learning models'', desarrollaron modelos de aprendizaje automático destinados a predecir la supervivencia en diferentes tipos de cáncer. El estudio constituye un antecedente sobre el uso de modelos ensemble y técnicas de optimización en datos oncológicos, aunque no emplea la base de datos SEER ni un enfoque centrado en la ingeniería de características y la interpretación mediante SHAP.
+\textcite{cardoso2026cross}, en el artículo ``Cross-cancer survival prediction using machine learning models'', desarrollaron modelos con \xgboost{} y \lightgbm{} para predecir la supervivencia a tres años en diferentes tipos de cáncer, con datos del Registro Hospitalar de Câncer (RHC) de São Paulo entre 2000 y 2019. Es el antecedente más cercano por compartir la fuente de datos. A diferencia de la presente investigación, formula el problema como una clasificación binaria a un horizonte fijo.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-En consecuencia, su aporte se relaciona con la comparación sistemática de algoritmos y con la necesidad de documentar los procedimientos de validación, aspectos metodológicos que se retoman en esta investigación.
+En consecuencia, su aporte se relaciona con la utilidad del registro para el modelado predictivo. La presente investigación incorpora el tiempo hasta el evento, la censura y los eventos competidores, que una clasificación binaria no representa.
 \end{cambioBloque}
 
 \subsection{Antecedentes nacionales}
@@ -113,7 +113,7 @@ En el ámbito nacional, los trabajos de \textcite{galvez2023real}, \textcite{gag
 \end{cambioBloque}
 
 \begin{cambioBloque}
-A partir de estos antecedentes, se identifica la necesidad de desarrollar una investigación que se enfoque en la optimización de un modelo ensemble mediante ingeniería de características y selección con SHAP para estimar la supervivencia de pacientes con cáncer de pulmón, utilizando la base de datos SEER durante el periodo 2015--2023.
+A partir de estos antecedentes, se identifica la necesidad de una investigación que evalúe un modelo ensemble con ingeniería de características y SHAP para estimar la supervivencia específica por cáncer de pulmón como un problema de tiempo hasta el evento, con validación temporal, utilizando el Registro Hospitalar de Câncer (RHC) de São Paulo durante el periodo 2000--2026.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -124,7 +124,7 @@ En particular, la investigación considera como aspectos relevantes el tratamien
 
 \section{Bases teóricas}
 
-\subsection{Cáncer de pulmón y datos de SEER}
+\subsection{Cáncer de pulmón y registros oncológicos}
 
 \begin{cambioBloque}
 El cáncer de pulmón engloba un conjunto diverso de neoplasias malignas con comportamiento biológico y agresividad disímiles. La clasificación anatomopatológica distingue el \gls{nsclc}, que representa cerca del 85\% de los casos y comprende principalmente el adenocarcinoma y el carcinoma epidermoide, y el \gls{sclc}, que abarca el 15\% restante y se caracteriza por una proliferación celular rápida y un pronóstico desfavorable \parencite{bray2024globocan,didier2024meta}.
@@ -139,7 +139,7 @@ La base de datos \gls{seer} reúne registros de cáncer de base poblacional y pr
 \end{cambioBloque}
 
 \begin{cambioBloque}
-El uso de SEER exige atender la heterogeneidad de codificación entre periodos, la disponibilidad diferencial de variables y la presencia de valores faltantes o categorías especiales. Asimismo, varias variables de tratamiento o de seguimiento pueden registrarse después del diagnóstico, por lo que su incorporación como predictores debe evaluarse con una regla explícita de admisibilidad temporal \parencite{vandemortel2025leakage}.
+Esta investigación utiliza el Registro Hospitalar de Câncer (RHC) de São Paulo, un registro hospitalario de tumores coordinado por la \textit{Fundação Oncocentro de São Paulo} \parencite{fosp2024dicionario,fosp2013manual}. Como en otros registros, es necesario atender los valores faltantes y las categorías especiales; además, varias variables de tratamiento y de seguimiento se registran después del diagnóstico, por lo que su uso como predictores exige una regla explícita de admisibilidad temporal \parencite{vandemortel2025leakage}.
 \end{cambioBloque}
 
 \subsection{Aprendizaje automático sobre datos tabulares y modelos ensemble}
@@ -201,13 +201,13 @@ T = \min(T^*, C), \quad \delta = \mathbb{I}(T^* \le C)
 \end{equation}
 
 \begin{cambioBloque}
-El parámetro $\delta$ indica si el evento fue observado ($\delta = 1$) o si el seguimiento se interrumpió antes de observarlo ($\delta = 0$). La estimación de la supervivencia utiliza la información parcial de las observaciones censuradas, mientras que una formulación binaria a un horizonte fijo descarta los casos cuyo seguimiento no alcanza ese horizonte, introduciendo un sesgo de selección \parencite{denfeld2023survival,wiegrebe2024deep}. Por esta razón, el desenlace principal de esta investigación es la supervivencia global con censura a la derecha.
+El parámetro $\delta$ indica si el evento fue observado ($\delta = 1$) o si el seguimiento se interrumpió antes de observarlo ($\delta = 0$). La estimación de la supervivencia utiliza la información parcial de las observaciones censuradas, mientras que una formulación binaria a un horizonte fijo descarta los casos cuyo seguimiento no alcanza ese horizonte, introduciendo un sesgo de selección \parencite{denfeld2023survival,wiegrebe2024deep}. Por esta razón, esta investigación modela el tiempo hasta el evento con censura a la derecha.
 \end{cambioBloque}
 
 \subsection{Riesgos competitivos}
 
 \begin{cambioBloque}
-Cuando el evento de interés es la muerte por cáncer y existen otras causas de muerte que impiden observarlo, las muertes por otras causas no son censuras ordinarias, sino eventos competitivos \parencite{monterrubio2024competing}. Ignorar esta estructura puede sobreestimar la probabilidad acumulada del evento de interés. La presente investigación adopta la supervivencia global como desenlace principal y reserva el análisis de riesgos competitivos como análisis secundario exploratorio, condicionado a que la calidad de la codificación de la causa de muerte permita distinguir las categorías \parencite{vangeloven2022validation}.
+Cuando el evento de interés es la muerte por cáncer y existen otras causas de muerte que impiden observarlo, las muertes por otras causas no son censuras ordinarias, sino eventos competitivos \parencite{monterrubio2024competing}. Ignorar esta estructura puede sobreestimar la probabilidad acumulada del evento de interés. La presente investigación adopta como desenlace principal la supervivencia específica por cáncer de pulmón: los modelos ordenan a los pacientes según el riesgo específico por causa y las probabilidades se expresan como incidencia acumulada con la muerte por otras causas como evento competidor \parencite{vangeloven2022validation}.
 \end{cambioBloque}
 
 \subsection{Ingeniería de características}
@@ -308,7 +308,7 @@ Por ello, su control se aborda mediante la definición explícita del momento ba
 \subsection{Reproducibilidad}
 
 \begin{cambioBloque}
-La reproducibilidad exige que otro investigador, con los mismos datos y el mismo procedimiento, obtenga resultados equivalentes. En este trabajo se concreta en: registro de la versión de SEER y de los criterios de selección; fijación de semillas y de las particiones; documentación del espacio y del presupuesto de búsqueda; publicación del código de la canalización de experimentos, y reporte conforme a \gls{tripodai} \parencite{collins2024tripod}. Toda cifra presentada como resultado de un experimento deberá provenir de la ejecución documentada de dicho procedimiento; los resultados no se anticipan en este plan de tesis.
+La reproducibilidad exige que otro investigador, con los mismos datos y el mismo procedimiento, obtenga resultados equivalentes. En este trabajo se concreta en: registro de la fuente de datos y de los criterios de selección; fijación de semillas y de las particiones; documentación del espacio y del presupuesto de búsqueda; publicación del código de la canalización de experimentos, y reporte conforme a \gls{tripodai} \parencite{collins2024tripod}. Toda cifra presentada como resultado de un experimento deberá provenir de la ejecución documentada de dicho procedimiento; las cifras de este trabajo provienen de esa ejecución.
 \end{cambioBloque}
 
 \section{Definición de términos básicos}
