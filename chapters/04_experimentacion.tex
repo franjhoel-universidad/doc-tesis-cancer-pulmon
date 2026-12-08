@@ -543,103 +543,175 @@ Cox \textit{ridge} & .2051 & .1808 & .1700 & .2028 & .1706 & .1596 \\
 \end{table}
 
 % ==============================================================================
-\section{Validación cruzada, validación temporal y contraste con el enfoque binario}
+\section{Validación cruzada y contraste con el enfoque binario}
 \label{sec:exp-validacion}
 % ==============================================================================
 
-\subsection{Validación cruzada de 5 pliegues y validación temporal}
+\subsection{Validación cruzada de 5 pliegues}
 
-Para verificar la estabilidad frente a la partición muestral y la generalización hacia diagnósticos futuros, se ejecutaron dos esquemas complementarios sobre el conjunto $R_2$ con los hiperparámetros congelados de Optuna: (i) validación cruzada estratificada de 5 pliegues sobre \texttt{train+val} ($n = 51\,832$), reajustando el codificador y la detención temprana dentro de cada pliegue; y (ii) validación temporal estricta entrenando con diagnósticos hasta 2016 ($n = 39\,060$) y evaluando en diagnósticos desde 2017 en adelante ($n = 25\,730$). Los resultados se consolidan en la Tabla~\ref{tab:exp-cv-temporal}.
+\begin{cambioBloque}
+Con los años 2000--2020 se ejecutó una validación cruzada aleatoria de 5 pliegues, estratificada por evento y estadio, con los hiperparámetros fijos (Tabla~\ref{tab:exp-cv-temporal}). Describe la variabilidad entre muestras; la generalización en el tiempo se mide con la partición temporal.
+\end{cambioBloque}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Resultados de validación cruzada estratificada (5 pliegues) y validación temporal ($\le 2016$ frente a $\ge 2017$) en $R_2$}
+\caption{$C$-index de Harrell en validación cruzada de 5 pliegues}
 \label{tab:exp-cv-temporal}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{2.6cm} >{\raggedleft\arraybackslash}p{2.6cm} >{\raggedleft\arraybackslash}p{2.4cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r}
 \toprule
-\textbf{Esquema / Pliegue} & \textbf{\xgboost{}-AFT ($C$)} & \textbf{Cox \textit{ridge} ($C$)} & \textbf{Diferencia ($\Delta C$)} \\
+\textbf{Pliegue} & \textbf{\xgboost{}-AFT} & \textbf{\xgboost{}-Cox} & \textbf{Cox \textit{ridge}} \\
 \midrule
-Pliegue 0 & .7138 & .6911 & $+.0227$ \\
-Pliegue 1 & .7157 & .6877 & $+.0280$ \\
-Pliegue 2 & .7155 & .6863 & $+.0292$ \\
-Pliegue 3 & .7222 & .6935 & $+.0287$ \\
-Pliegue 4 & .7192 & .6913 & $+.0279$ \\
+1 & .7003 & .6986 & .6802 \\
+2 & .7026 & .7000 & .6826 \\
+3 & .6979 & .6968 & .6790 \\
+4 & .6947 & .6947 & .6771 \\
+5 & .7139 & .7123 & .6916 \\
 \midrule
-\textbf{Media $\pm$ DE (CV 5 pliegues)} & \textbf{.7173 $\pm$ .0034} & \textbf{.6900 $\pm$ .0029} & \textbf{$+.0273$} \\
-\addlinespace
-\textbf{Validación temporal ($\le 2016 \to \ge 2017$)} & \textbf{.7261} & \textbf{.7009} & \textbf{$+.0252$} \\
+Media $\pm$ DE & .7019 $\pm$ .0073 & .7005 $\pm$ .0069 & .6821 $\pm$ .0057 \\
 \bottomrule
 \end{tabularx}
-\vspace{1ex}
-\raggedright
-\footnotesize{\textit{Nota.} En validación cruzada ($n = 51\,832$), el preprocesamiento y la detención temprana se ajustaron independientemente en cada pliegue. En validación temporal, el conjunto de entrenamiento incluye $39\,060$ pacientes ($\le 2016$) y el de prueba futura $25\,730$ pacientes ($\ge 2017$).}
 \end{table}
 
-La validación cruzada demuestra una estabilidad notable: la desviación estándar entre pliegues es inferior a $0.0035$ en ambos algoritmos, y \xgboost{}-AFT mantiene una ventaja consistente de $+0.0273$ puntos de $C$-index sobre Cox \textit{ridge} en todos los pliegues. Aún más relevante, en la validación temporal prospectiva ambos modelos no solo conservan su discriminación sino que la incrementan ligeramente ($C = 0.7261$ en \xgboost{}-AFT y $0.7009$ en Cox \textit{ridge}), confirmando que los patrones pronósticos aprendidos generalizan adecuadamente frente a cambios temporales en la práctica diagnóstica y en la codificación del registro.
+\begin{cambioBloque}
+La ventaja de los modelos de árboles sobre Cox, cercana a 0.02, se repite en los cinco pliegues.
+\end{cambioBloque}
 
 \subsection{Contraste metodológico con el enfoque binario a tres años}
 
-Para contrastar el paradigma de supervivencia con la formulación de clasificación binaria empleada en la literatura reciente sobre la misma fuente de datos \parencite{cardoso2026cross}, se replicó el diseño binario a 3 años sobre $R_2$ mediante validación cruzada de 5 pliegues. Siguiendo dicho enfoque, es necesario excluir tanto a los pacientes vivos censurados antes de 3 años como a los fallecidos por otras causas antes del corte, lo que reduce la cohorte de 64\,790 a \textbf{53\,778 pacientes} (una pérdida de 11\,012 pacientes, equivalente al 17.0\% de la cohorte, elevando artificialmente la prevalencia de positivos al 83.5\%).
+\begin{cambioBloque}
+Como contraste con la formulación binaria usada sobre la misma fuente \parencite{cardoso2026cross}, se predijo la muerte por cáncer antes de tres años con los predictores de $R_2$ y validación cruzada en los años 2000--2020. Este diseño obliga a excluir a quienes mueren antes por otra causa (4\,442) o quedan censurados antes (877): se usan 45\,614 de 50\,933 registros, con 83.1\% de positivos. La regresión logística obtiene un ROC-AUC de .844 y \xgboost{}, de .855; la codificación se ajustó con la subcohorte completa. Estas cifras \textbf{no son comparables} con el $\text{AUC}(3 \text{ años}) = .782$ del ensemble de supervivencia: la población, el esquema de validación y la definición de los controles son distintos. El modelado de supervivencia conserva a todos los pacientes y entrega probabilidades para varios horizontes \parencite{denfeld2023survival}.
+\end{cambioBloque}
 
-En esta subcohorte filtrada, la regresión logística obtiene un $\text{ROC-AUC} = 0.8456$ y \xgboost{} clasificador alcanza $0.8585$, cifras numéricamente superiores al $\text{AUC}(3\text{ años}) = 0.7838$ del ensemble de supervivencia (y $0.7908$ de \xgboost{}-Cox) evaluado con IPCW sobre la cohorte completa. Sin embargo, esta brecha aparente de $+0.068$ a $+0.075$ puntos no constituye superioridad predictiva real: surge del sesgo de selección al eliminar el 17\% de casos con seguimiento incompleto o riesgo competitivo (generalmente pacientes con perfiles de riesgo intermedio más difíciles de separar) y de omitir la dinámica temporal del desenlace \parencite{denfeld2023survival}. El modelado de supervivencia preserva el 100\% de la cohorte clínica, produce curvas de riesgo continuas para múltiples horizontes y refleja con fidelidad el escenario real de predicción en la primera consulta.
+% ==============================================================================
+\section{Evaluación final en el conjunto de prueba}
+\label{sec:exp-prueba}
+% ==============================================================================
+
+\begin{cambioBloque}
+Con las reglas fijadas de antemano (sección~\ref{sec:validacion}), los modelos entrenados con diagnósticos hasta 2015 se evaluaron una sola vez en los 13\,857 registros de 2021 a 2026, con horizontes de 1 y 3 años. La Tabla~\ref{tab:exp-prueba} presenta la discriminación y la Tabla~\ref{tab:exp-prueba-contrastes} los contrastes.
+\end{cambioBloque}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Discriminación en el conjunto de prueba ($n = 13\,857$)}
+\label{tab:exp-prueba}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r}
+\toprule
+\textbf{Modelo} & \textbf{$C$ Uno (3 a)} & \textbf{Sin 2025--2026} & \textbf{$C$ Harrell} & \textbf{AUC 1 año} & \textbf{AUC 3 años} \\
+\midrule
+Cox \textit{ridge} & .6909 & .6914 & .6937 & .7281 & .7481 \\
+\xgboost{}-Cox (principal) & .7066 & .7078 & .7116 & .7426 & .7577 \\
+\xgboost{}-AFT & .7051 & .7061 & .7121 & .7388 & .7582 \\
+Ensemble & .7086 & .7109 & .7119 & .7424 & .7595 \\
+DeepSurv & .7029 & .7040 & .7078 & .7398 & .7558 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Diferencias de $C$ de Uno a 3 años en prueba (bootstrap emparejado, $B = 1000$)}
+\label{tab:exp-prueba-contrastes}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X l r l}
+\toprule
+\textbf{Contraste} & \textbf{Tipo} & \textbf{$\Delta C$} & \textbf{IC 95\%} \\
+\midrule
+\xgboost{}-Cox $-$ Cox \textit{ridge} & Principal & $+.0156$ & [.0129, .0182] \\
+\xgboost{}-Cox $-$ \xgboost{}-AFT & Secundario & $+.0015$ & [$-.0004$, .0032] \\
+\xgboost{}-Cox $-$ Ensemble & Secundario & $-.0019$ & [$-.0039$, .0001] \\
+\xgboost{}-Cox $-$ DeepSurv & Secundario & $+.0036$ & [.0012, .0062] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cambioBloque}
+El contraste principal se confirma: \xgboost{}-Cox supera a Cox \textit{ridge} por una diferencia modesta, similar a la observada en validación ($+.0183$). El resultado se mantiene al excluir los diagnósticos de 2025 y 2026. \xgboost{}-AFT y el ensemble no se distinguen del modelo principal, y la ventaja sobre DeepSurv, aunque distinta de cero, es de apenas 0.004. Los cinco modelos discriminan algo menos que en validación.
+
+La Tabla~\ref{tab:exp-prueba-calibracion} muestra el error de las probabilidades a 3 años antes y después de aplicar la recalibración ajustada en validación. Una intersección negativa y una pendiente menor que 1 indican probabilidades demasiado altas o demasiado extremas.
+\end{cambioBloque}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Calibración a 3 años en el conjunto de prueba}
+\label{tab:exp-prueba-calibracion}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Sin recalibrar}} & \multicolumn{3}{c}{\textbf{Recalibrado}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Modelo} & \textbf{Brier} & \textbf{Pend.} & \textbf{Inters.} & \textbf{Brier} & \textbf{Pend.} & \textbf{Inters.} \\
+\midrule
+Cox \textit{ridge} & .2067 & 0.86 & $-0.65$ & .1892 & 0.91 & $-0.10$ \\
+\xgboost{}-Cox & .2069 & 0.80 & $-0.65$ & .1860 & 0.90 & $-0.07$ \\
+\xgboost{}-AFT & .2307 & 0.59 & $-0.68$ & .1871 & 0.88 & $-0.05$ \\
+Ensemble & .2168 & 0.72 & $-0.72$ & .1858 & 0.90 & $-0.07$ \\
+DeepSurv & .2041 & 0.77 & $-0.55$ & .1866 & 0.88 & $-0.05$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cambioBloque}
+Sin recalibrar, todos los modelos están mal calibrados y \xgboost{}-Cox no mejora el Brier de Cox \textit{ridge}. La recalibración reduce el error de todos, aunque no corrige por completo la pendiente. Por tanto, los modelos sirven para ordenar el riesgo, pero sus probabilidades requieren recalibración periódica antes de interpretarse como riesgo individual \parencite{riley2024external}.
+\end{cambioBloque}
 
 % ==============================================================================
 \section{Explicabilidad del modelo mediante SHAP}
 \label{sec:exp-shap}
 % ==============================================================================
 
-Para responder a la tercera hipótesis específica (HE3), se calcularon los valores \gls{shap} mediante \texttt{TreeExplainer} \parencite{lundberg2017unified,salih2024shap} sobre una muestra aleatoria de $3\,000$ pacientes del conjunto de prueba (semilla 42) para el modelo \xgboost{}-AFT optimizado ($R_2$). Dado que \xgboost{}-AFT predice el logaritmo del tiempo de supervivencia, un \textbf{valor SHAP positivo indica prolongación de la supervivencia esperada} (efecto protector), mientras que un \textbf{valor SHAP negativo indica acortamiento de la supervivencia} (mayor riesgo de óbito por cáncer). La Tabla~\ref{tab:exp-shap} detalla las 15 características con mayor atribución global y la Figura~\ref{fig:exp-shap} ilustra su distribución individual (\textit{beeswarm}).
+\begin{cambioBloque}
+Los valores \gls{shap} \parencite{lundberg2017unified,salih2024shap} se calcularon para \xgboost{}-AFT sobre 3\,000 pacientes de validación. Como el modelo predice el logaritmo del tiempo, un valor positivo indica mayor supervivencia esperada. La Tabla~\ref{tab:exp-shap} y la Figura~\ref{fig:exp-shap} muestran las 15 columnas con mayor atribución.
+\end{cambioBloque}
 
 \begin{table}[htbp]
 \centering
 \singlespacing
 \footnotesize
-\caption{Las 15 características con mayor importancia global según SHAP en XGBoost-AFT optimizado ($R_2$, $n = 3\,000$ en prueba)}
+\caption{Las 15 columnas con mayor importancia SHAP en XGBoost-AFT ($R_2$, validación)}
 \label{tab:exp-shap}
-\begin{tabularx}{\textwidth}{>{\raggedleft\arraybackslash}p{0.6cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedleft\arraybackslash}p{1.9cm} >{\raggedleft\arraybackslash}p{1.4cm} X}
+\begin{tabularx}{\textwidth}{r l r >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{\#} & \textbf{Variable codificada} & \textbf{$\text{mean}|\text{SHAP}|$} & \textbf{Aporte (\%)} & \textbf{Interpretación clínica y dirección} \\
+\textbf{\#} & \textbf{Columna codificada} & \textbf{\%} & \textbf{Dirección observada} \\
 \midrule
-1 & \texttt{M\_G\_\_0} & .2309 & 9.71 & Ausencia de metástasis a distancia (M0): fuerte efecto protector ($+$) \\
-2 & \texttt{dias\_consulta\_dx} & .2249 & 9.45 & Mayor intervalo consulta--diagnóstico asociado a mayor supervivencia ($+$) \\
-3 & \texttt{ECG\_\_I} & .1116 & 4.69 & Estadio clínico I: prolongación marcada de la supervivencia ($+$) \\
-4 & \texttt{IDADE} & .1091 & 4.59 & Edad avanzada reduce la supervivencia; pacientes jóvenes mayor sobrevida ($-$) \\
-5 & \texttt{N\_G\_\_X} & .0988 & 4.15 & Compromiso ganglionar no evaluado (NX): asociado a peor pronóstico ($-$) \\
-6 & \texttt{TOPO\_\_C349} & .0815 & 3.43 & Localización pulmonar no especificada: peor pronóstico ($-$) \\
-7 & \texttt{HISTOLOGIA\_\_Adenocarcinoma} & .0814 & 3.42 & Subtipo adenocarcinoma: efecto protector relativo frente a SCLC/NSCLC-NOS ($+$) \\
-8 & \texttt{ECG\_\_IV} & .0714 & 3.00 & Estadio clínico IV (enfermedad metastásica): acorta la supervivencia ($-$) \\
-9 & \texttt{CATEATEND\_\_2} & .0694 & 2.92 & Categoría de atención pública (SUS): efecto negativo frente a cobertura privada ($-$) \\
-10 & \texttt{CLINICA\_\_9\_0} & .0615 & 2.59 & Clínica de atención específica: refleja heterogeneidad de casos ($-$) \\
-11 & \texttt{T\_G\_\_4} & .0613 & 2.58 & Tumor primario T4 (invasión local avanzada): mayor riesgo ($-$) \\
-12 & \texttt{SEXO\_\_1} & .0529 & 2.22 & Sexo masculino: ligera reducción de supervivencia frente a sexo femenino ($-$) \\
-13 & \texttt{INSTITU\_\_020737} & .0525 & 2.21 & Institución hospitalaria específica: captura perfil de referencia ($-$) \\
-14 & \texttt{T\_G\_\_X} & .0491 & 2.07 & Tamaño tumoral TX no especificado: peor pronóstico ($-$) \\
-15 & \texttt{N\_G\_\_3} & .0478 & 2.01 & Compromiso ganglionar N3 avanzado: acorta la supervivencia ($-$) \\
+1 & \texttt{M\_G\_\_0} & 13.92 & Sin metástasis a distancia: mayor supervivencia \\
+2 & \texttt{ECG\_\_I} & 5.38 & Estadio I: mayor supervivencia \\
+3 & \texttt{IDADE} & 5.20 & A mayor edad, menor supervivencia \\
+4 & \texttt{dias\_consulta\_dx} & 4.47 & Relación no monótona \\
+5 & \texttt{TOPO\_\_C349} & 3.65 & Localización no especificada: menor supervivencia \\
+6 & \texttt{N\_G\_\_X} & 3.45 & Ganglios no evaluados: menor supervivencia \\
+7 & \texttt{SEXO\_\_1} & 3.37 & Sexo masculino: menor supervivencia \\
+8 & \texttt{HISTOLOGIA\_\_Adenocarcinoma} & 3.06 & Adenocarcinoma: mayor supervivencia \\
+9 & \texttt{CATEATEND\_\_2} & 2.94 & Atención por el SUS: menor supervivencia \\
+10 & \texttt{CLINICA\_\_9\_0} & 2.58 & Clínica de código 9: menor supervivencia \\
+11 & \texttt{ECG\_\_III} & 2.49 & Estadio III: menor supervivencia \\
+12 & \texttt{T\_G\_\_4} & 2.28 & Tumor T4: menor supervivencia \\
+13 & \texttt{N\_G\_\_3} & 2.27 & Ganglios N3: menor supervivencia \\
+14 & \texttt{INSTITU\_\_020737} & 2.15 & Institución específica: menor supervivencia \\
+15 & \texttt{CLINICA\_\_7\_0} & 2.03 & Clínica de código 7: mayor supervivencia \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} El aporte porcentual se calcula sobre la suma total de $\text{mean}|\text{SHAP}|$ de las 124 variables de $R_2$. Las 15 variables mostradas concentran el 54.81\% de la atribución global del modelo.}
+\footnotesize{\textit{Nota.} Porcentaje sobre la suma de $\text{mean}|\text{SHAP}|$ de las 120 columnas. Las 15 mostradas concentran el 59.2\%.}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.88\textwidth]{figures/modelado/fig_shap_summary_supervivencia.png}
-    \caption{Gráfico resumen SHAP (\textit{beeswarm}) de las 15 variables más influyentes en XGBoost-AFT optimizado ($R_2$)}
+    \includegraphics[width=0.85\textwidth]{figures/modelado/fig_shap_summary_supervivencia.png}
+    \caption{Resumen SHAP de las 15 columnas más influyentes en XGBoost-AFT}
     \label{fig:exp-shap}
     \par\smallskip
-    {\footnotesize \textit{Nota.} Calculado sobre $3\,000$ pacientes aleatorios del conjunto de prueba. El color indica el valor de la característica (rojo: valor alto o presencia = 1; azul: valor bajo o ausencia = 0). Valores SHAP positivos corresponden a mayor tiempo predicho de supervivencia.}
+    {\footnotesize \textit{Nota.} El color indica el valor de la columna (rojo: alto o presente; azul: bajo o ausente).}
 \end{figure}
 
-La lectura clínica y metodológica de la Figura~\ref{fig:exp-shap} destaca cuatro conclusiones principales:
+\begin{cambioBloque}
+La extensión de la enfermedad domina el ranking: ausencia de metástasis, estadio I, T4, N3 y estadio III. Le siguen la edad, el sexo y la histología, en la dirección esperada. La falta de evaluación o de especificación (\texttt{N\_G\_\_X}, \texttt{TOPO\_\_C349}) también se asocia con peor pronóstico. El intervalo entre consulta y diagnóstico no muestra una relación monótona y puede reflejar la urgencia con la que se estudia cada caso, hipótesis no verificada. La categoría de atención, la clínica y la institución describen diferencias asistenciales o de composición de pacientes. No aparece ninguna variable posterior al origen.
 
-\begin{itemize}
-    \item \textbf{Primacía de la extensión anatómica y biológica.} La ausencia de metástasis (\texttt{M\_G\_\_0}, 9.71\%) y el estadio clínico temprano (\texttt{ECG\_\_I}, 4.69\%) son los predictores protectores más nítidos, con nubes rojas desplazadas consistentemente hacia la derecha ($+0.1$ a $+0.8$). De forma simétrica, la enfermedad avanzada (\texttt{ECG\_\_IV}, \texttt{T\_G\_\_4}, \texttt{N\_G\_\_3}) y la incompletitud diagnóstica (\texttt{N\_G\_\_X}, \texttt{T\_G\_\_X}, \texttt{TOPO\_\_C349}) empujan las predicciones hacia tiempos de supervivencia más cortos. Asimismo, el subtipo adenocarcinoma (\texttt{HISTOLOGIA\_\_Adenocarcinoma}, 3.42\%) ejerce un efecto protector relativo frente a histologías más agresivas como el \gls{sclc}.
-    \item \textbf{Gradiente demográfico coherente.} La edad (\texttt{IDADE}, 4.59\%) exhibe una relación monótona clara: valores elevados (rojo) se concentran en la zona negativa y pacientes más jóvenes (azul) alcanzan contribuciones protectoras de hasta $+2.0$. El sexo masculino (\texttt{SEXO\_\_1}, 2.22\%) presenta una asociación negativa moderada, consistente con la literatura oncológica internacional.
-    \item \textbf{Paradoja del tiempo de espera en \texttt{dias\_consulta\_dx} (9.45\%).} Intervalos más largos entre la consulta y el diagnóstico (rojo) se asocian con valores SHAP fuertemente positivos. Este fenómeno, conocido en epidemiología oncológica como \textit{waiting-time paradox}, refleja que los tumores indolentes o en estadios tempranos suelen completar estudios ambulatorios más pausados, mientras que los cuadros avanzados y sintomáticos reciben diagnóstico urgente y presentan menor supervivencia.
-    \item \textbf{Heterogeneidad asistencial y verificación de ausencia de fuga.} La presencia de \texttt{CATEATEND\_\_2} (2.92\%), \texttt{CLINICA\_\_9\_0} (2.59\%) e \texttt{INSTITU\_\_020737} (2.21\%) entre las 15 primeras variables explica cuantitativamente la ganancia de $+0.0190$ observada en la ablación $R_1 \to R_2$: el tipo de cobertura y el centro asistencial reflejan diferencias reales en complejidad de casos y acceso al sistema de salud. Paralelamente, ninguna variable posterior a la consulta aparece en el ranking SHAP, confirmando la consistencia temporal exigida en la sección~\ref{sec:interpretabilidad}.
-\end{itemize}
+El ranking es estable: la correlación de Spearman media entre los cinco pliegues es .976 en \xgboost{}-AFT y .978 en \xgboost{}-Cox, con 12 y 13 de las 15 primeras columnas presentes en todos. La concordancia entre ambos modelos es .950, con 12 columnas en común entre las 15 primeras. Como el ensemble es el promedio de estos dos modelos, el análisis se hace sobre sus componentes.
+\end{cambioBloque}
 
 % ==============================================================================
 \section{Síntesis del contraste de hipótesis y limitaciones experimentales}
