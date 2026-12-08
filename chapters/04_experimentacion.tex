@@ -720,21 +720,32 @@ El ranking es estable: la correlación de Spearman media entre los cinco pliegue
 
 \subsection{Contraste de las hipótesis de investigación}
 
-Aunque el protocolo del Capítulo~III fue formulado originalmente en torno a la base SEER y la supervivencia global, su ejecución efectiva sobre la cohorte del RHC de São Paulo ($n = 64\,790$, desenlace específico por cáncer T4 con riesgos competitivos) permite contrastar empíricamente las tres hipótesis específicas mediante las métricas y reglas definidas en la sección~\ref{sec:comparacion}:
+\begin{cambioBloque}
+Con las reglas de la sección~\ref{sec:comparacion}, los resultados son:
+\end{cambioBloque}
 
+\begin{cambioBloque}
 \begin{itemize}
-    \item \textbf{HE1 (Preprocesamiento e ingeniería de características): Apoyada.} La ingeniería de variables clínico-oncológicas ($R_0 \to R_1$) incrementa el $C$-index en prueba en $+0.0482$ para \xgboost{}-AFT y $+0.0380$ para Cox \textit{ridge}; la adición de variables institucionales ($R_1 \to R_2$) aporta $+0.0190$ adicionales, llevando la ganancia acumulada frente al modelo base de 18 variables a $+0.0672$ puntos en \xgboost{}-AFT.
-    \item \textbf{HE2 (Desarrollo y optimización del modelo ensemble): Apoyada parcialmente.} Los modelos de aprendizaje automático optimizados superan con amplia significación estadística al modelo de referencia Cox basal ($R_0$): el ensemble alcanza $C = 0.7144$ ($\Delta C = +0.0828$, IC 95\% $[+0.0770, +0.0885]$) y supera también a Cox \textit{ridge} ($R_2$) en $+0.0291$. No obstante, la ganancia del ensemble sobre \xgboost{}-AFT optimizado individual ($0.7141$) es prácticamente nula ($+0.0003$), y en términos de calibración y $\text{AUC}(t)$ por horizonte el modelo individual \xgboost{}-Cox ($R_2$) ofrece un equilibrio superior ($\text{AUC}(3\text{ años}) = 0.7908$, Brier escalado $= 0.2474$ frente a $0.1537$ del ensemble).
-    \item \textbf{HE3 (Explicabilidad mediante SHAP): Apoyada.} El análisis \gls{shap} identifica un conjunto clínicamente coherente de determinantes pronósticos (metástasis M0, intervalo consulta--diagnóstico, estadios I y IV, edad, histología adenocarcinoma, localización y contexto asistencial), cuantifica su dirección e intensidad individual y verifica la ausencia total de variables con fuga temporal.
+    \item \textbf{HE1 (preprocesamiento e ingeniería de características): apoyo parcial.} La ingeniería de variables mejora el $C$-index ($R_1 - R_0 = +.0476$; $R_2 - R_1 = +.0148$ en \xgboost{}-AFT), pero la selección con SHAP lo reduce ($R_3 - R_2 = -.0036$).
+    \item \textbf{HE2 (desarrollo y optimización del ensemble): apoyo parcial y débil.} La optimización mejora los dos modelos \xgboost{} en menos de 0.004 puntos, pero el ensemble no supera al mejor modelo individual ($-.0020$, IC 95\% [$-.0043$, .0001]). La parte referida al ensemble no se cumple.
+    \item \textbf{HE3 (explicabilidad con SHAP): apoyada.} El ranking es estable entre pliegues, concuerda entre modelos y es clínicamente coherente.
 \end{itemize}
+\end{cambioBloque}
+
+\begin{cambioBloque}
+En consecuencia, la \textbf{hipótesis general se apoya solo en parte.} La ingeniería de características y los modelos de potenciación de gradiente mejoran la predicción frente a Cox \textit{ridge} ($+.0156$ de $C$ de Uno en prueba para \xgboost{}-Cox), pero ni la selección con SHAP ni el ensemble añaden una mejora demostrable.
+\end{cambioBloque}
 
 \subsection{Limitaciones experimentales}
 
-La interpretación de los resultados debe considerar las siguientes limitaciones metodológicas y de los datos:
-
+\begin{cambioBloque}
 \begin{enumerate}
-    \item \textbf{Representatividad y transportabilidad institucional.} Los datos provienen de hospitales registrados en el RHC de São Paulo y no constituyen un censo poblacional general. Dado que parte de la ganancia en $R_2$ ($+0.0190$) proviene de identificadores de hospital y clínica (\texttt{INSTITU}, \texttt{CLINICA}), el desempeño de $R_2$ no es directamente transportable fuera de esta red hospitalaria; para despliegue externo debe considerarse el conjunto $R_1$ ($C = 0.6951$) o recalibración local \parencite{riley2024external}.
-    \item \textbf{Descalibración paramétrica de \xgboost{}-AFT en horizontes largos.} La optimización centrada únicamente en el $C$-index produjo sobreestimación del riesgo predicho en los deciles altos de \xgboost{}-AFT y del ensemble a 3 y 5 años frente a la incidencia acumulada de Aalen-Johansen. Su uso para estimar probabilidades absolutas requeriría recalibración post-hoc o la adopción de \xgboost{}-Cox ($R_2$).
-    \item \textbf{Diferencias operativas respecto al protocolo inicial.} Por disponibilidad de cómputo y estructura del registro RHC-SP, la búsqueda bayesiana ejecutó 30 ensayos (en lugar de 50) y el bootstrap emparejado empleó $B = 500$ réplicas (en lugar de $1\,000$). Asimismo, quedan pendientes de confirmación contra el diccionario integral del RHC-SP los códigos específicos \texttt{X}, \texttt{Y} y \texttt{0} de \texttt{ECGRUP} y la fecha de corte administrativa exacta de la extracción.
-    \item \textbf{Naturaleza observacional y ausencia de causalidad.} Tanto las asociaciones exploratorias como las atribuciones \gls{shap} describen patrones predictivos en datos retrospectivos y no implican causalidad clínica, tal como ilustran la paradoja del tiempo de espera en \texttt{dias\_consulta\_dx} y el sesgo de tiempo inmortal documentado en las variables terapéuticas.
+    \item \textbf{Representatividad.} Los datos provienen de los hospitales participantes del RHC de São Paulo y no hay validación externa. $R_2$ usa identificadores de hospital y clínica que no se trasladan a otra red \parencite{riley2024external}.
+    \item \textbf{Definición del desenlace.} La causa de muerte es la registrada; la categoría de otras causas incluye las muertes de causa no especificada, que pueden contener muertes por cáncer de pulmón. La lectura de \texttt{DTULTINFO} como fecha de muerte es una inferencia (sección~\ref{sec:desenlace}).
+    \item \textbf{Seguimiento reciente.} En prueba solo el 56.0\% de los pacientes podía ser observado tres años y no se evalúan cinco.
+    \item \textbf{Optimismo en validación.} La optimización, la ablación y los contrastes de HE1 y HE2 usan el mismo conjunto de validación.
+    \item \textbf{Prueba no completamente desconocida.} Esos pacientes formaron parte de un experimento exploratorio anterior con partición aleatoria.
+    \item \textbf{Calibración.} Las probabilidades se sobreestiman en años posteriores y la recalibración no corrige por completo el problema.
+    \item \textbf{Datos y causalidad.} Quedan sin confirmar en el diccionario los códigos \texttt{X}, \texttt{Y} y \texttt{0} de \texttt{ECGRUP} y la fecha de corte de la extracción. Las asociaciones y las atribuciones \gls{shap} no implican causalidad.
 \end{enumerate}
+\end{cambioBloque}
