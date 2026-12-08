@@ -1,6 +1,5 @@
 % tesis/tables/predictores_fuga.tex
-% Variables excluidas del conjunto predictor por fuga de información o por
-% derivación directa del desenlace, con su correspondencia con SEER.
+% Variables excluidas por fuga de información o derivación del desenlace.
 
 \begin{table}[htbp]
 \centering
@@ -11,18 +10,18 @@
 \toprule
 \textbf{Variables} & \textbf{Naturaleza temporal} & \textbf{Motivo de exclusión} \\
 \midrule
-Tiempo de supervivencia en meses y estado vital final & Definen el desenlace & Constituyen el evento y el tiempo; usarlos como predictor anularía el problema predictivo. \\
+\texttt{ULTINFO}, \texttt{DTULTINFO} y tiempo de seguimiento & Definen el desenlace & Usarlas como predictor anularía el problema predictivo. \\
 \addlinespace
-Clasificación de muerte específica por cáncer y causa de muerte & Posteriores al diagnóstico & Revelan el desenlace y solo están disponibles después del seguimiento. \\
+Cirugía, quimioterapia, radioterapia, inmunoterapia y demás tratamientos & Pueden ser posteriores al origen & Introducen sesgo de tiempo inmortal; solo se usan en un análisis de sensibilidad. \\
 \addlinespace
-Fecha de último contacto y estado en el último contacto & Definen la censura & Su uso como predictor introduce fuga de información y desplaza el momento de predicción. \\
+\texttt{DIAGTRAT}, \texttt{TRATCONS} y la ausencia de fecha de tratamiento & Posteriores al origen & Dependen de que el tratamiento ocurra. \\
 \addlinespace
-Variables de recidiva o progresión, si están disponibles & Posteriores al diagnóstico & La recidiva ocurre después de la línea base y condiciona la supervivencia. \\
+Recidiva y metástasis detectadas en el seguimiento & Posteriores al origen & Ocurren después de la línea base. \\
 \addlinespace
-Identificadores personales o geográficos excesivamente detallados & Identificativos & No aportan valor pronóstico y su inclusión puede comprometer la confidencialidad. \\
+Año de diagnóstico & Define las particiones & Como predictor no se puede extrapolar a años no observados. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Toda variable se admite únicamente si su disponibilidad es anterior o igual al momento basal y si no es un descendiente del desenlace \parencite{vandemortel2025leakage}. La lista se verifica contra el diccionario de la versión de SEER utilizada.}
+\footnotesize{\textit{Nota.} Una variable se admite solo si está disponible en el origen temporal y no es consecuencia del curso posterior \parencite{vandemortel2025leakage}.}
 \end{table}

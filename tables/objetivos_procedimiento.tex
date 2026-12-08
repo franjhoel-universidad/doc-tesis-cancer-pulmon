@@ -1,24 +1,23 @@
 % tesis/tables/objetivos_procedimiento.tex
-% Correspondencia entre los objetivos específicos del Capítulo I, el
-% procedimiento metodológico que los implementa y la hipótesis que contrastan.
+% Correspondencia entre objetivos, procedimientos e hipótesis.
 
 \begin{table}[htbp]
 \centering
 \small
 \caption{Correspondencia entre objetivos, procedimientos del Capítulo III e hipótesis}
 \label{tab:objetivos_procedimiento}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} X >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.2cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} X >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.0cm}}
 \toprule
 \textbf{Objetivo} & \textbf{Procedimiento que lo implementa} & \textbf{Producto verificable} & \textbf{Hipótesis} \\
 \midrule
-\textbf{OE1} & Construcción documentada de la cohorte ($S_0$--$S_2$), definición del desenlace, auditoría de fuga, preprocesamiento ajustado por partición e ingeniería de características con ablación R0--R2. Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Diagrama de flujo con conteos, tabla de variables admisibles/excluidas y tabla de ablación R0--R2. & HE1 \\
+\textbf{OE1} & Construcción de la cohorte, definición del desenlace, auditoría de fuga, preprocesamiento e ingeniería de características con ablación R0--R3. Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Trazabilidad, tablas de variables y tabla de ablación. & HE1 \\
 \addlinespace
-\textbf{OE2} & Definición de la configuración de referencia y búsqueda sobre espacios pre-registrados, exclusivamente con entrenamiento y validación, con selección y congelamiento de la configuración ganadora. Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:validacion}. & Registro de ensayos, configuración seleccionada y costo de búsqueda. & HE2 \\
+\textbf{OE2} & Configuraciones de referencia, búsqueda de hiperparámetros, ensemble y evaluación temporal. Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:validacion}. & Contrastes en validación y evaluación en prueba. & HE2 \\
 \addlinespace
-\textbf{OE3} & Análisis de valores SHAP sobre el modelo optimizado, con importancia global, contribuciones locales, dependencia y estabilidad entre pliegues o semillas. Sección~\ref{sec:interpretabilidad}. & Ranking de importancia, gráficos de dependencia y reporte de estabilidad de las contribuciones. & HE3 \\
+\textbf{OE3} & Análisis SHAP: importancia global y estabilidad entre pliegues y modelos. Sección~\ref{sec:interpretabilidad}. & Ranking de importancia y reporte de estabilidad. & HE3 \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} La correspondencia se declara antes de ejecutar los experimentos; ningún resultado de rendimiento se anticipa en este capítulo.}
+\footnotesize{\textit{Nota.} El contraste de cada hipótesis se define en la sección~\ref{sec:comparacion}.}
 \end{table}

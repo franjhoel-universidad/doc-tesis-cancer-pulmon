@@ -1,27 +1,25 @@
 % tesis/tables/hiperparametros.tex
-% Espacios de búsqueda pre-registrados por componente del modelo ensemble.
-% Los rangos son decisiones de diseño, no resultados: se fijan antes de
-% ejecutar la búsqueda.
+% Espacios de búsqueda usados en la optimización.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Espacios de búsqueda pre-registrados para la optimización del modelo ensemble}
+\caption{Espacios de búsqueda utilizados en la optimización}
 \label{tab:hiperparametros}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} X >{\raggedright\arraybackslash}p{2.7cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} X >{\raggedright\arraybackslash}p{2.4cm}}
 \toprule
-\textbf{Componente} & \textbf{Hiperparámetros y rangos permitidos} & \textbf{Tipo de muestreo} \\
+\textbf{Modelo} & \textbf{Hiperparámetros y rangos} & \textbf{Búsqueda} \\
 \midrule
-Cox penalizado & $\lambda \in [10^{-4}, 10^{2}]$ (logarítmico) y $\alpha \in [0,1]$ (mezcla elástica neta); enlace con la penalización de \textit{ridge} cuando $\alpha = 0$. & Log-uniforme / uniforme \\
+Cox penalizado & Penalización $\in \{0.001, 0.003, 0.01, 0.03, 0.05, 0.1, 0.3, 1\}$. & Rejilla \\
 \addlinespace
-\textit{Random Survival Forest} & \texttt{n\_estimators} $\in [200, 1000]$; \texttt{max\_depth} $\in [3, 12]$; \texttt{min\_samples\_split} $\in [2, 20]$; \texttt{min\_node\_size} $\in [1, 30]$; \texttt{max\_features} $\in \{\sqrt{p}, p/3, 0.5p\}$. & Entera, uniforme y categórica \\
+\xgboost{}-Cox y \xgboost{}-AFT & Profundidad $\in [2, 7]$; tasa de aprendizaje $\in [0.02, 0.12]$; \texttt{min\_child\_weight} $\in [5, 60]$; \texttt{subsample} $\in [0.6, 0.95]$; \texttt{colsample\_bytree} $\in [0.5, 0.95]$; $\ell_1 \in [10^{-4}, 5]$; $\ell_2 \in [10^{-3}, 10]$. & TPE y aleatoria \\
 \addlinespace
-\xgboost{} (supervivencia) & \texttt{n\_estimators} $\le 2000$ con detención temprana; tasa de aprendizaje $\in [10^{-3}, 3 \times 10^{-1}]$ (logarítmico); \texttt{max\_depth} $\in [2, 12]$; \texttt{min\_child\_weight} $\in [1, 20]$; \texttt{subsample} $\in [0.5, 1]$; \texttt{colsample\_bytree} $\in [0.5, 1]$; $\ell_1$ y $\ell_2 \in [10^{-8}, 10^{2}]$ (logarítmicos); escala de la pérdida AFT $\in [0.5, 2]$. & Mixta \\
+Solo \xgboost{}-AFT & Distribución $\in \{\text{normal}, \text{logística}\}$; escala $\in [0.7, 2]$. & TPE y aleatoria \\
 \addlinespace
-Metamodelo del ensemble & Tipo de combinación (promedio o apilamiento); regularización del metamodelo $\in [10^{-6}, 10^{1}]$ (logarítmica); número de pliegues internos de apilamiento $\in \{3, 5\}$. & Categórica y log-uniforme \\
+DeepSurv & Capas $\in [1, 3]$; neuronas $\in \{32, 64, 128, 256\}$; \textit{dropout} $\in [0, 0.5]$; tasa de aprendizaje $\in [3 \times 10^{-4}, 2 \times 10^{-2}]$; decaimiento de pesos $\in [10^{-5}, 10^{-1}]$; lote $\in \{512, 1024, 2048\}$. & TPE \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} La estrategia de combinación y los modelos base se fijan antes de la búsqueda. Cualquier modificación de estos rangos debe registrarse antes de examinar el conjunto de prueba y justificarse por restricciones de cómputo o por la estructura observada de los datos.}
+\footnotesize{\textit{Nota.} Las tasas de aprendizaje, las penalizaciones y el decaimiento de pesos se muestrean en escala logarítmica.}
 \end{table}

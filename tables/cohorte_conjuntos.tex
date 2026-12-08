@@ -1,25 +1,27 @@
 % tesis/tables/cohorte_conjuntos.tex
-% Conjuntos de análisis (S0-S2) derivados de la aplicación secuencial de los
-% criterios de selección sobre la base de datos SEER. Los tamaños se determinan
-% al ejecutar la extracción; no se anticipa ningún número de registros.
+% Conjuntos de análisis de la cohorte C34 del RHC de São Paulo.
 
 \begin{table}[htbp]
 \centering
 \small
 \caption{Conjuntos de análisis y regla de formación de cada uno}
 \label{tab:cohorte_conjuntos}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{2.2cm}}
 \toprule
-\textbf{Conjunto} & \textbf{Regla de formación} & \textbf{Uso} \\
+\textbf{Conjunto} & \textbf{Regla de formación} & \textbf{Registros} \\
 \midrule
-$S_0$ & Registros de SEER con localización primaria de tráquea, bronquios y pulmón, identificados mediante los códigos de topografía de la CIE-O-3, sin más filtros. & Conteo de partida; verificación de la cobertura de la versión de SEER. \\
+$S_0$ & Registros con grupo topográfico C34 en el archivo del RHC. & 64\,915 \\
 \addlinespace
-$S_1$ & $S_0$ aplicando los criterios de inclusión y exclusión de la sección~\ref{sec:criterios}, incluida la verificación de fechas y de la disponibilidad de las variables. & Cohorte elegible; base para todos los análisis posteriores. \\
+$S_1$ & $S_0$ sin duplicados ni valores imposibles (sección~\ref{sec:criterios}). Cohorte de análisis. & 64\,790 \\
 \addlinespace
-$S_2$ & $S_1$ con tiempo de supervivencia y estado vital construibles a partir de las variables documentadas de SEER. & Análisis de supervivencia (desenlace primario) y análisis SHAP. \\
+Entrenamiento & $S_1$ con diagnóstico hasta 2015. & 36\,058 \\
+\addlinespace
+Validación & $S_1$ con diagnóstico de 2016 a 2020. & 14\,875 \\
+\addlinespace
+Prueba & $S_1$ con diagnóstico desde 2021. & 13\,857 \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Los tamaños $|S_0|$, $|S_1|$ y $|S_2|$, así como el número de registros retirados en cada paso, se reportan con un diagrama de flujo generado por el propio script de construcción de la cohorte. No se declara ningún tamaño antes de ejecutar la extracción.}
+\footnotesize{\textit{Nota.} En $S_1$ hay 47\,788 muertes por cáncer (73.8\%), 8\,020 muertes por otra causa (12.4\%) y 8\,982 pacientes vivos (13.9\%).}
 \end{table}

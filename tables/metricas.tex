@@ -1,33 +1,31 @@
 % tesis/tables/metricas.tex
-% Métricas de evaluación: función (discriminación, calibración, costo),
-% definición y tratamiento de la censura. Se fijan antes de ejecutar los
-% experimentos.
+% Métricas de evaluación y su uso.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Métricas de evaluación pre-definidas por función}
+\caption{Métricas de evaluación por función}
 \label{tab:metricas}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.5cm} X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.4cm} X}
 \toprule
-\textbf{Métrica} & \textbf{Función} & \textbf{Tratamiento de la censura y uso} \\
+\textbf{Métrica} & \textbf{Función} & \textbf{Uso} \\
 \midrule
-$C$-index de Harrell & Discriminación & \textbf{Métrica principal de contraste} en el análisis de supervivencia; se calcula sobre el conjunto de prueba con las predicciones de todos los modelos comparados. \\
+$C$-index de Uno truncado a 3 años & Discriminación & \textbf{Métrica principal} en el conjunto de prueba \parencite{hartman2023pitfalls}. \\
 \addlinespace
-$C$-index con ponderación IPCW (Uno) & Discriminación & Análisis de sensibilidad de la métrica principal, orientado a reducir la dependencia de la función de censura \parencite{hartman2023pitfalls}. \\
+$C$-index de Harrell & Discriminación & Objetivo de la optimización y métrica de los contrastes en validación. \\
 \addlinespace
-AUC dependiente del tiempo, $t = 12$ y $36$ meses & Discriminación & Parejas acumulativas/dinámicas con ponderación por censura \parencite{beyene2023tdroc}; evalúa el ordenamiento de riesgos en horizontes clínicamente interpretables. \\
+AUC dependiente del tiempo & Discriminación & A 1 y 3 años (y 5 en validación), con ponderación IPCW y riesgos competitivos \parencite{beyene2023tdroc}. \\
 \addlinespace
-Brier Score a $t = 12$ y $36$ meses & Calibración & Error cuadrático medio de la probabilidad predicha con ponderación por la función de censura \parencite{zhu2025brier}; métrica de calibración. \\
+\textit{Brier Score} y \textit{Brier Score} escalado & Error de las probabilidades & En los mismos horizontes; el escalado se compara con un modelo sin covariables \parencite{zhu2025brier}. \\
 \addlinespace
-\textit{Integrated Brier Score} en el intervalo evaluado & Calibración & Resumen integrado de la calibración en todo el intervalo evaluado; se reporta siempre junto con el intervalo de tiempo de integración. \\
+\textit{Integrated Brier Score} & Error de las probabilidades & Desde 30 días hasta 3 años en prueba y hasta 5 en validación. \\
 \addlinespace
-Pendiente e intersección de calibración a $36$ meses & Calibración & Contraste formal entre riesgo predicho y riesgo observado en el horizonte de tres años. \\
+Pendiente e intersección & Calibración & Ideal 1 y 0; en prueba, con y sin recalibración. \\
 \addlinespace
-Tiempo total de búsqueda, número de configuraciones y tiempo de inferencia por caso & Costo computacional & Se registran para cada configuración y estrategia de búsqueda, con el mismo hardware y el mismo límite de tiempo. \\
+Curvas por deciles & Calibración & Riesgo predicho frente a incidencia acumulada observada (Aalen-Johansen), en validación. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} La exactitud (\textit{accuracy}) no se utiliza como métrica principal porque no representa adecuadamente el tiempo hasta el evento ni la censura. La discriminación y la calibración se reportan por separado. Todas las métricas se calculan sobre el mismo conjunto de registros de prueba para cada comparación.}
+\footnotesize{\textit{Nota.} Todas las comparaciones se realizan sobre los mismos pacientes.}
 \end{table}
