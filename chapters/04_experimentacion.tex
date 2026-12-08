@@ -9,7 +9,9 @@
 \chapter{Experimentación}
 \label{cap:experimentacion}
 
-Este capítulo documenta la ejecución completa del protocolo experimental sobre la cohorte de cáncer de pulmón (CIE-10 C34) del Registro Hospitalar de Câncer (RHC) de São Paulo. Se presentan secuencialmente: (i) la preparación de datos con trazabilidad, el análisis exploratorio y la formalización del desenlace bajo riesgos competitivos; (ii) la configuración del modelado de supervivencia con control estricto de fuga de información; (iii) el estudio de ablación de características ($R_0 \to R_1 \to R_2$) y el análisis de sensibilidad frente al sesgo de tiempo inmortal; (iv) la optimización de hiperparámetros, la comparación estadística de modelos y la construcción del ensemble; (v) la discriminación dependiente del tiempo y la calibración probabilística a 1, 3 y 5 años; (vi) la validación cruzada, la validación temporal y el contraste con el enfoque binario; y (vii) la explicabilidad global mediante \gls{shap}, junto con la síntesis del contraste de hipótesis y las limitaciones experimentales.
+\begin{cambioBloque}
+Este capítulo documenta la ejecución del diseño del Capítulo~III sobre la cohorte de cáncer de pulmón (CIE-10 C34) del Registro Hospitalar de Câncer (RHC) de São Paulo. Se presentan, en orden: (i) la preparación de datos, el análisis exploratorio y la definición del desenlace; (ii) la configuración del modelado; (iii) la ablación de características y la sensibilidad al sesgo de tiempo inmortal; (iv) la optimización, la comparación de modelos y el ensemble; (v) la discriminación y la calibración por horizonte; (vi) la validación cruzada y el contraste con el enfoque binario; (vii) la evaluación final en el conjunto de prueba; y (viii) la explicabilidad con \gls{shap}, el contraste de las hipótesis y las limitaciones.
+\end{cambioBloque}
 
 \section{Preparación de datos y análisis exploratorio}
 \label{sec:avance}
@@ -19,7 +21,7 @@ Esta sección documenta la depuración de los registros del RHC de São Paulo, l
 \subsection{Fuente de datos y cobertura temporal}
 \label{sec:avance-fuente}
 
-El RHC es un registro hospitalario de pacientes con cáncer atendidos en los hospitales registrados del estado de São Paulo. El archivo fuente contiene 1\,398\,773 registros y 125 campos, con diagnósticos comprendidos entre 2000 y 2026. El último diagnóstico registrado corresponde al 25 de agosto de 2026, por lo que el año 2026 se encuentra incompleto. La última fecha de información registrada (\texttt{DTULTINFO}) es el 30 de septiembre de 2026. El archivo no documenta de forma explícita la fecha de corte administrativa de la extracción.
+El RHC es un registro hospitalario de tumores atendidos en los hospitales registrados del estado de São Paulo. El archivo fuente contiene 1\,398\,773 registros y 125 campos, con diagnósticos comprendidos entre 2000 y 2026. El último diagnóstico registrado corresponde al 25 de agosto de 2026, por lo que el año 2026 se encuentra incompleto. La última fecha de información registrada (\texttt{DTULTINFO}) es el 30 de septiembre de 2026. El archivo no documenta de forma explícita la fecha de corte administrativa de la extracción.
 
 \subsection{Población de estudio}
 \label{sec:avance-poblacion}
@@ -31,7 +33,9 @@ La población se define por \texttt{TOPOGRUP} igual a C34 (CIE-10, tumor maligno
 
 La variable \texttt{ULTINFO} registra el estado vital del paciente en la última información disponible. El diccionario de datos del RHC de São Paulo\footnote{\url{https://fosp.saude.sp.gov.br/wp-content/uploads/dicionario_de_dados-RHC-1.pdf}} (revisión de julio de 2024) define cuatro categorías: 1 (vivo, con cáncer), 2 (vivo, SOE), 3 (óbito por cáncer) y 4 (óbito por otras causas, SOE), donde SOE significa \textit{sem outra especificação}.
 
-En la cohorte depurada ($n = 64\,790$), el 73.8\% ($47\,788$) corresponde a óbitos específicos por cáncer, el 12.4\% ($8\,020$) a óbitos por otras causas (evento competidor) y el 13.9\% ($8\,982$) a pacientes vivos censurados a la derecha. La mediana de seguimiento desde la primera consulta (\texttt{DTCONSULT}) hasta la última información (\texttt{DTULTINFO}) es de 252.0 días. La Tabla~\ref{tab:histologia-cohorte} resume la distribución de la cohorte según la armonización histológica \gls{cieo3} aplicada a partir de \texttt{MORFO}.
+\begin{cambioBloque}
+En la cohorte depurada ($n = 64\,790$), el 73.8\% ($47\,788$) corresponde a muertes por cáncer, el 12.4\% ($8\,020$) a muertes por otras causas (evento competidor) y el 13.9\% ($8\,982$) a pacientes vivos censurados a la derecha. La mediana del tiempo de seguimiento desde el origen del modelado (la fecha más tardía entre diagnóstico y primera consulta, sección~\ref{sec:desenlace}) es de 234 días. La Tabla~\ref{tab:histologia-cohorte} resume la distribución de la cohorte según la armonización histológica \gls{cieo3} aplicada a partir de \texttt{MORFO}.
+\end{cambioBloque}
 
 \begin{table}[htbp]
 \centering
@@ -135,7 +139,7 @@ La Tabla~\ref{tab:avance-derivadas} resume las variables derivadas a partir de l
 \toprule
 \textbf{Variable} & \textbf{Definición} & \textbf{Asociación con \texttt{ULTINFO}} & \textbf{Decisión en el modelado} \\
 \midrule
-\texttt{anio\_dx} & Año de \texttt{DTDIAG} & $\eta$ = .345 & Usado en validación temporal ($\le 2016$ vs. $\ge 2017$); excluido como predictor por censura \\
+\texttt{anio\_dx} & Año de \texttt{DTDIAG} & $\eta$ = .345 & Define la partición temporal; excluido como predictor \\
 \addlinespace
 \texttt{dias\_consulta\_dx} & \texttt{DTDIAG} $-$ \texttt{DTCONSULT}, en días, con signo & $\eta$ = .041 & Incluido en $R_1$ y $R_2$ (conserva signo y evita redundancia con \texttt{TRATCONS}) \\
 \addlinespace
@@ -225,7 +229,7 @@ La Figura~\ref{fig:avance-anio} ilustra la evolución de las categorías de \tex
 
 \subsubsection{Incidencia acumulada bajo riesgos competitivos}
 
-La Figura~\ref{fig:avance-cif} presenta las curvas de incidencia acumulada estimadas mediante el estimador no paramétrico de Aalen-Johansen, que trata el óbito por otras causas como evento competidor en lugar de censura no informativa \parencite{monterrubio2024competing,vangeloven2022validation}. La incidencia acumulada de óbito por cáncer asciende a 52.97\% al primer año, 72.86\% a los tres años y 76.74\% a los cinco años, mientras que el óbito por otras causas alcanza aproximadamente 6\%, 10\% y 11\% en los mismos horizontes. La pendiente más pronunciada ocurre durante los primeros 12 meses tras el diagnóstico, etapa en la que fallece más de la mitad de la cohorte. A cinco años, la incidencia ajustada (76.74\%) supera la proporción cruda (73.76\%) porque corrige adecuadamente por censura; dado que solo 4\,987 pacientes (7.7\%) poseen seguimiento igual o superior a cinco años, los horizontes de evaluación se acotan a 1, 3 y 5 años.
+La Figura~\ref{fig:avance-cif} presenta las curvas de incidencia acumulada estimadas mediante el estimador no paramétrico de Aalen-Johansen, que trata el óbito por otras causas como evento competidor en lugar de censura no informativa \parencite{monterrubio2024competing,vangeloven2022validation}. La incidencia acumulada de óbito por cáncer asciende a 52.97\% al primer año, 72.86\% a los tres años y 76.74\% a los cinco años, mientras que el óbito por otras causas alcanza aproximadamente 6\%, 10\% y 11\% en los mismos horizontes. La pendiente más pronunciada ocurre durante los primeros 12 meses tras el diagnóstico, etapa en la que fallece más de la mitad de la cohorte. A cinco años, la incidencia ajustada (76.74\%) supera la proporción cruda (73.76\%) porque corrige adecuadamente por censura; dado que solo 4\,987 pacientes (7.7\%) poseen seguimiento igual o superior a cinco años, los horizontes de evaluación no superan los cinco años (sección~\ref{sec:metricas}).
 
 \begin{figure}[htbp]
     \centering
@@ -233,7 +237,7 @@ La Figura~\ref{fig:avance-cif} presenta las curvas de incidencia acumulada estim
     \caption{Incidencia acumulada de óbito por cáncer y de óbito por otra causa a cinco años (Aalen-Johansen)}
     \label{fig:avance-cif}
     \par\smallskip
-    {\footnotesize \textit{Nota.} Los empates en tiempos de seguimiento se resolvieron mediante un desplazamiento aleatorio mínimo con semilla fija (42).}
+    {\footnotesize \textit{Nota.} El tiempo de estas curvas descriptivas se mide desde el diagnóstico. Los empates en tiempos de seguimiento se resolvieron mediante un desplazamiento aleatorio mínimo con semilla fija (42).}
 \end{figure}
 
 \subsubsection{Opciones de definición del objetivo y decisión adoptada}
@@ -267,7 +271,9 @@ T4: tiempo hasta óbito por cáncer & 64\,790 & 47\,788 eventos & 0 & Usa todos 
 \footnotesize{\textit{Nota.} En T3, los pacientes que fallecen después de la ventana cuentan como negativos y se excluyen los vivos con seguimiento inferior al horizonte.}
 \end{table}
 
-Con base en este análisis, se adopta formalmente \textbf{T4 (tiempo hasta óbito específico por cáncer, enfoque \textit{cause-specific})} como desenlace principal del modelado de supervivencia, aprovechando el 100\% de la cohorte ($n = 64\,790$) y evaluando las probabilidades predichas a 1, 3 y 5 años con ponderación inversa por probabilidad de censura (IPCW) y riesgos competitivos. De forma complementaria, se implementa el enfoque binario a 3 años como línea de contraste metodológico frente a \textcite{cardoso2026cross}.
+\begin{cambioBloque}
+Con base en este análisis, se adopta \textbf{T4 (tiempo hasta la muerte por cáncer)} como desenlace principal: usa toda la cohorte ($n = 64\,790$), ordena a los pacientes con el riesgo específico por causa y estima probabilidades con la incidencia acumulada, en presencia del evento competidor. El enfoque binario a tres años se ejecuta solo como contraste frente a \textcite{cardoso2026cross}.
+\end{cambioBloque}
 
 \subsection{Asociaciones descriptivas frente al objetivo a tres años}
 \label{sec:avance-candidatas}
@@ -299,7 +305,7 @@ Antes del modelado, la Tabla~\ref{tab:avance-candidatas} sintetiza la asociació
 \addlinespace
 \texttt{TRATCONS} & $\eta$ & .095 & Excluida: colinealidad exacta con \texttt{DIAGTRAT} \\
 \addlinespace
-\texttt{anio\_dx} & $\eta$ & .081 & Reservada para validación temporal ($\le 2016$ vs. $\ge 2017$) \\
+\texttt{anio\_dx} & $\eta$ & .081 & Reservada para la partición temporal \\
 \addlinespace
 \texttt{CONSDIAG} & $\eta$ & .078 & Reemplazada por \texttt{dias\_consulta\_dx} (conserva el signo) \\
 \addlinespace
@@ -316,70 +322,78 @@ Antes del modelado, la Tabla~\ref{tab:avance-candidatas} sintetiza la asociació
 \label{sec:exp-configuracion}
 % ==============================================================================
 
-El pipeline principal de modelado (\texttt{notebooks/04\_modelado\_supervivencia.ipynb} y \texttt{src/cp\_survival.py}) implementa el desenlace T4 con estricto apego a las directrices \textsc{tripod+ai} \parencite{collins2024tripod} y corrige las fugas detectadas en prototipos exploratorios previos. Las decisiones de diseño ejecutadas son:
+\begin{cambioBloque}
+El modelado (\texttt{notebooks/04\_modelado\_supervivencia.ipynb} y \texttt{src/cp\_survival.py}) aplica el diseño del Capítulo~III: origen en la fecha más tardía entre diagnóstico y primera consulta (sección~\ref{sec:desenlace}), solo predictores disponibles en ese momento (sección~\ref{sec:predictores}), preprocesamiento ajustado únicamente con el entrenamiento y partición temporal (Tabla~\ref{tab:exp-particion}). Las secciones~\ref{sec:exp-ablacion} a \ref{sec:exp-validacion} usan solo entrenamiento y validación; el conjunto de prueba se examina en la sección~\ref{sec:exp-prueba}.
+\end{cambioBloque}
 
-\begin{enumerate}
-    \item \textbf{Origen temporal y definición de eventos.} El tiempo de seguimiento se mide en días desde la primera consulta hospitalaria (\texttt{DTCONSULT}) hasta la última información (\texttt{DTULTINFO}), acotado inferiormente en $0.5$ días para evitar duraciones nulas. El evento de interés es el óbito específico por cáncer (\texttt{ULTINFO} $= 3$, 73.8\%); el óbito por otras causas (\texttt{ULTINFO} $= 4$, 12.4\%) se trata como evento competidor conocido en la evaluación de probabilidades, y únicamente los pacientes vivos (\texttt{ULTINFO} $\in \{1, 2\}$, 13.9\%) representan censura real a la derecha.
-    \item \textbf{Partición estratificada 60/20/20.} La cohorte ($n = 64\,790$) se divide de manera estratificada por el cruce \texttt{evento\_cancer} $\times$ \texttt{ECG} con semilla fija (\texttt{42}): \textbf{38\,874 pacientes en entrenamiento (60\%)}, \textbf{12\,958 en validación (20\%)} y \textbf{12\,958 en prueba independiente (20\%)}. El conjunto de prueba permanece intacto hasta la evaluación final de los modelos congelados.
-    \item \textbf{Cero fuga en preprocesamiento.} Todos los parámetros aprendidos de los datos —medianas para imputación numérica, agrupación de categorías poco frecuentes ($< 0.3\%$) en \texttt{OTRO}, codificación \textit{one-hot}, función de riesgo basal de Breslow y estimador de censura $G(t)$— se ajustan exclusivamente sobre la partición de entrenamiento y se transforman posteriormente sobre validación y prueba \parencite{vandemortel2025leakage}.
-    \item \textbf{Regla de admisibilidad basal.} Se excluyen deliberadamente todas las variables posteriores a la primera consulta: \texttt{CIRURGIA}, \texttt{QUIMIO}, \texttt{RADIO}, \texttt{IMUNO}, \texttt{DIAGTRAT}, \texttt{flag\_sin\_fecha\_tratamiento}, así como el estadiamiento patológico (\texttt{PT}, \texttt{PN}, \texttt{PM}, \texttt{EC} patológico, dependientes de cirugía) y las columnas de tratamiento previo (\texttt{*ANT}), que resultaron constantes (valor 0) en la cohorte.
-    \item \textbf{Conjuntos progresivos para ablación ($R_0 \to R_1 \to R_2$).} Se definen tres bloques incrementales de predictores basales:
-    \begin{itemize}
-        \item \textbf{$R_0$ (18 variables codificadas):} perfil demográfico y estadio clínico grueso (\texttt{IDADE}, \texttt{SEXO}, \texttt{ESCOLARI}, \texttt{ECG}).
-        \item \textbf{$R_1$ (64 variables codificadas):} $R_0$ más ingeniería clínico-oncológica: componentes \gls{tnm} agrupados (\texttt{T\_G}, \texttt{N\_G}, \texttt{M\_G}), histología armonizada \gls{cieo3} (\texttt{HISTOLOGIA}), topografía detallada (\texttt{TOPO}), base diagnóstica (\texttt{BASEDIAG}), diagnóstico previo (\texttt{DIAGPREV}), categoría de atención (\texttt{CATEATEND}) e intervalo con signo \texttt{dias\_consulta\_dx}.
-        \item \textbf{$R_2$ (124 variables codificadas):} $R_1$ más variables de contexto institucional y asistencial (\texttt{INSTITU} y \texttt{CLINICA}).
-    \end{itemize}
-\end{enumerate}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Composición de la partición temporal}
+\label{tab:exp-particion}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r}
+\toprule
+\textbf{Conjunto} & \textbf{Registros} & \textbf{Muerte por cáncer} & \textbf{Otra causa} & \textbf{Vivos} & \textbf{Mediana (días)} \\
+\midrule
+Entrenamiento (2000--2015) & 36\,058 & 30\,063 & 4\,023 & 1\,972 & 234 \\
+Validación (2016--2020) & 14\,875 & 10\,404 & 2\,438 & 2\,033 & 246 \\
+Prueba (2021--2026) & 13\,857 & 7\,321 & 1\,559 & 4\,977 & 220 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cambioBloque}
+La proporción de pacientes vivos pasa de 5.5\% en entrenamiento a 35.9\% en prueba, porque los diagnósticos recientes tienen menos tiempo de seguimiento. Los conjuntos de predictores $R_0$, $R_1$, $R_2$ y $R_3$ (sección~\ref{sec:seleccion_caracteristicas}) tienen 18, 64, 120 y 62 columnas codificadas.
+\end{cambioBloque}
 
 % ==============================================================================
 \section{Estudio de ablación y análisis de sensibilidad al sesgo de tiempo inmortal}
 \label{sec:exp-ablacion}
 % ==============================================================================
 
-Para aislar el aporte predictivo de la ingeniería de características clínico-oncológicas ($R_0 \to R_1$) y del contexto institucional ($R_1 \to R_2$), se entrenaron y evaluaron bajo exactamente la misma partición un modelo paramétrico no lineal basado en árboles (\xgboost{}-AFT \parencite{barnwal2022survival}) y un modelo lineal regularizado de referencia (Cox \textit{ridge}, penalizador $L_2 = 0.05$ \parencite{dai2024penalized}). La Tabla~\ref{tab:exp-ablacion} y el panel A de la Figura~\ref{fig:exp-ablacion-modelos} muestran la progresión del \gls{cindex} de Harrell.
+\begin{cambioBloque}
+La ablación se ejecutó con \xgboost{}-AFT \parencite{barnwal2022survival} y Cox \textit{ridge} \parencite{dai2024penalized}, sin optimizar. La Tabla~\ref{tab:exp-ablacion} y la Figura~\ref{fig:exp-ablacion-modelos} muestran el $C$-index de Harrell en validación y las diferencias con bootstrap emparejado ($B = 1000$).
+\end{cambioBloque}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Estudio de ablación de características ($R_0 \to R_1 \to R_2$) en validación y prueba}
+\caption{Ablación de características en validación ($n = 14\,875$)}
 \label{tab:exp-ablacion}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.2cm} >{\raggedleft\arraybackslash}p{1.6cm} >{\raggedleft\arraybackslash}p{1.8cm} >{\raggedleft\arraybackslash}p{1.8cm} >{\raggedleft\arraybackslash}p{1.8cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r}
 \toprule
-\textbf{Conjunto de variables} & \textbf{Modelo} & \textbf{$n_{\text{vars}}$} & \textbf{$C$ val.} & \textbf{$C$ prueba} & \textbf{$\Delta C$ prueba} \\
+ & \multicolumn{2}{c}{\textbf{$C$-index}} & \multicolumn{2}{c}{\textbf{$\Delta C$ (IC 95\%)}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Conjunto} & \textbf{AFT} & \textbf{Cox} & \textbf{\xgboost{}-AFT} & \textbf{Cox \textit{ridge}} \\
 \midrule
-$R_0$: edad, sexo, escolaridad y estadio & Cox \textit{ridge} & 18 & .6368 & .6317 & --- \\
-$R_0$: edad, sexo, escolaridad y estadio & \xgboost{}-AFT & 18 & .6510 & .6469 & --- \\
+$R_0$ (18 columnas) & .6509 & .6370 & --- & --- \\
 \addlinespace
-$R_1$: + TNM, histología, topografía, base dx & Cox \textit{ridge} & 64 & .6767 & .6697 & $+.0380$ \\
-$R_1$: + TNM, histología, topografía, base dx & \xgboost{}-AFT & 64 & .7029 & .6951 & $+.0482$ \\
+$R_1$ (64) frente a $R_0$ & .6985 & .6828 & $+.0476$ [.0431, .0520] & $+.0458$ [.0415, .0499] \\
 \addlinespace
-$R_2$: + hospital y clínica & Cox \textit{ridge} & 124 & .6916 & .6853 & $+.0156$ \\
-$R_2$: + hospital y clínica & \xgboost{}-AFT & 124 & .7194 & .7141 & $+.0190$ \\
-\midrule
-\textit{Sensibilidad: $R_2$ + variables post-basales} & \textit{\xgboost{}-AFT} & \textit{130} & --- & \textit{.7818} & \textit{$+.0677^*$} \\
+$R_2$ (120) frente a $R_1$ & .7133 & .6942 & $+.0148$ [.0123, .0173] & $+.0114$ [.0093, .0137] \\
+\addlinespace
+$R_3$ (62) frente a $R_2$ & .7096 & .6900 & $-.0036$ [$-.0051$, $-.0023$] & $-.0042$ [$-.0054$, $-.0030$] \\
 \bottomrule
 \end{tabularx}
-\vspace{1ex}
-\raggedright
-\footnotesize{\textit{Nota.} $\Delta C$ prueba indica la ganancia respecto al bloque anterior del mismo algoritmo ($R_1 - R_0$ y $R_2 - R_1$). $^*$El incremento de $+.0677$ al añadir tratamiento y \texttt{DIAGTRAT} ilustra la magnitud del sesgo de tiempo inmortal y no corresponde a capacidad predictiva basal.}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/modelado/fig_ablacion_modelos.png}
-    \caption{Progresión del estudio de ablación ($R_0 \to R_1 \to R_2$) y comparación final de modelos en el conjunto de prueba}
+    \caption{$C$-index de validación según el conjunto de predictores}
     \label{fig:exp-ablacion-modelos}
     \par\smallskip
-    {\footnotesize \textit{Nota.} Panel A: evolución del $C$-index en validación y prueba frente al sesgo de tiempo inmortal (línea punteada). Panel B: $C$-index en prueba con intervalos de confianza del 95\% mediante bootstrap emparejado ($B = 500$).}
+    {\footnotesize \textit{Nota.} El eje vertical no comienza en cero. $R_3$ conserva las columnas de $R_2$ que acumulan el 95\% de la importancia SHAP.}
 \end{figure}
 
-El análisis de la Tabla~\ref{tab:exp-ablacion} y de la Figura~\ref{fig:exp-ablacion-modelos}A arroja tres hallazgos centrales:
-
+\begin{cambioBloque}
 \begin{itemize}
-    \item \textbf{Dominio de la ingeniería clínico-oncológica ($R_0 \to R_1$).} Incorporar el desglose \gls{tnm}, la armonización histológica \gls{cieo3}, la topografía fina y el intervalo \texttt{dias\_consulta\_dx} produce el mayor salto discriminativo del experimento: $+0.0482$ en \xgboost{}-AFT (de $0.6469$ a $0.6951$) y $+0.0380$ en Cox \textit{ridge} (de $0.6317$ a $0.6697$). Además, la brecha a favor de \xgboost{}-AFT frente a Cox se amplía de $+0.0152$ en $R_0$ a $+0.0254$ en $R_1$, lo que indica que los árboles capturan interacciones no lineales entre histología, extensión tumoral y edad que el modelo aditivo lineal no representa.
-    \item \textbf{Efecto del contexto institucional ($R_1 \to R_2$).} Añadir la institución hospitalaria (\texttt{INSTITU}) y la clínica de atención (\texttt{CLINICA}) incrementa el $C$-index en $+0.0190$ adicionales para \xgboost{}-AFT (alcanzando $0.7141$) y en $+0.0156$ para Cox \textit{ridge} ($0.6853$). La diferencia entre validación y prueba permanece estable y reducida ($\approx 0.005$), descartando sobreajuste severo.
-    \item \textbf{Cuantificación del sesgo de tiempo inmortal.} Al incorporar en un análisis de sensibilidad las modalidades terapéuticas recibidas y \texttt{DIAGTRAT} sobre $R_2$, el $C$-index de \xgboost{}-AFT salta artificialmente de $0.7141$ a $0.7818$ ($\Delta = +0.0677$). Este aumento no refleja poder predictivo en la primera consulta: para recibir cirugía, quimioterapia o radioterapia el paciente tuvo que sobrevivir hasta la fecha del tratamiento (tiempo inmortal) y poseer un estado funcional favorable. La cuantificación de este sesgo respalda de manera contundente la exclusión de variables post-basales del modelo principal.
+    \item \textbf{La ingeniería clínico-oncológica aporta la mayor ganancia.} Pasar de $R_0$ a $R_1$ suma cerca de 0.047 puntos de $C$-index en ambos modelos.
+    \item \textbf{El hospital y la clínica aportan una ganancia menor,} de 0.015 en \xgboost{}-AFT y 0.011 en Cox. Estas variables describen la red asistencial y limitan la transportabilidad.
+    \item \textbf{La selección con SHAP no mejora la discriminación.} $R_3$ usa 58 columnas menos que $R_2$ y pierde alrededor de 0.004 puntos. Sirve para simplificar el modelo, no para mejorarlo; por eso los modelos finales usan $R_2$.
+    \item \textbf{Sensibilidad al tiempo inmortal.} Al añadir tratamiento y \texttt{DIAGTRAT} a $R_2$, el $C$-index de \xgboost{}-AFT sube de .7133 a .7881 ($+.0748$). Ese aumento no es capacidad predictiva en el origen: para recibir un tratamiento el paciente tuvo que sobrevivir hasta él. Estas variables quedan fuera del modelo.
 \end{itemize}
+\end{cambioBloque}
 
 % ==============================================================================
 \section{Optimización de hiperparámetros, comparación de modelos y ensemble}
