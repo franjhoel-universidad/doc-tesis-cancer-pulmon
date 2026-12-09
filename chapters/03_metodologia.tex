@@ -51,7 +51,7 @@ El procedimiento se organiza en tres fases:
 \label{sec:hipotesis}
 
 \begin{cambioBloque}
-El desenlace primario es la \textbf{supervivencia específica por cáncer de pulmón}, entendida como el tiempo hasta la muerte causada por el tumor registrado, con censura a la derecha y con las demás muertes como evento competidor (sección~\ref{sec:desenlace}). La métrica de discriminación es el \gls{cindex}, complementado con el \textit{Brier Score}, el \gls{ibs} y el área bajo la curva dependiente del tiempo. El contraste de las hipótesis sigue las reglas de la sección~\ref{sec:comparacion}.
+El desenlace primario es la \textbf{supervivencia específica por cáncer de pulmón}, entendida como el tiempo hasta la muerte causada por el tumor registrado, con censura a la derecha y con las demás muertes como evento competidor (sección~\ref{sec:desenlace}). La métrica de discriminación es el \gls{cindex}, complementado con el \textit{Brier Score}, el \gls{ibs} y el área bajo la curva dependiente del tiempo. El rendimiento predictivo comprende la discriminación y la calibración. El contraste de las hipótesis sigue las reglas de la sección~\ref{sec:comparacion}.
 \end{cambioBloque}
 
 \subsection{Hipótesis general}
@@ -316,6 +316,27 @@ Antes de abrir el conjunto de prueba se fijaron en el código: el modelo princip
     \item Los contrastes de HE1 y HE2 se realizan en validación, el mismo conjunto usado para optimizar, por lo que las ganancias estimadas pueden ser optimistas. El conjunto de prueba se reserva para la comparación de los modelos finales.
     \item Los pacientes de 2021 en adelante habían formado parte de un experimento exploratorio anterior con partición aleatoria; por tanto, el conjunto de prueba no es completamente desconocido para el investigador.
 \end{itemize}
+\end{cambioBloque}
+
+\section{Fase siguiente de optimización}
+\label{sec:fase_siguiente}
+
+\begin{cambioBloque}
+Los resultados del Capítulo~IV corresponden a una primera fase y se consideran preliminares. En la fase siguiente se continuará la optimización del rendimiento predictivo, entendido como discriminación y calibración:
+\end{cambioBloque}
+
+\begin{cambioBloque}
+\begin{itemize}
+    \item \textbf{Hiperparámetros:} espacios de búsqueda más amplios y presupuestos de 50, 100 y 200 ensayos, para determinar si la ganancia se estabiliza.
+    \item \textbf{Función objetivo:} además del $C$-index, búsquedas que consideren el \textit{Integrated Brier Score}.
+    \item \textbf{Calibración:} comparación de métodos de recalibración y de su actualización con los años más recientes.
+    \item \textbf{Variables:} otras formas de representar el estadio, la histología, el hospital y los tiempos de atención.
+    \item \textbf{Ensemble:} otras formas de combinación, como el apilamiento de modelos.
+\end{itemize}
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Estas pruebas usarán únicamente diagnósticos de 2000 a 2020, con validación cruzada temporal por bloques de años. Un cambio se adoptará si mejora la discriminación o la calibración frente a la configuración actual, con un intervalo de confianza que excluya el cero y sin empeorar la otra. Como el conjunto de 2021 en adelante ya fue examinado, no se usará para elegir entre alternativas. La evaluación final requerirá datos no utilizados; si no se obtienen, la nueva medición sobre ese conjunto se declarará como no independiente. La optimización no garantiza una mejora sustancial, y un resultado sin ganancia también se reportará.
 \end{cambioBloque}
 
 \section{Métricas de evaluación}

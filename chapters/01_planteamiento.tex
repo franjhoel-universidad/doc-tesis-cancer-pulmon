@@ -178,11 +178,11 @@ Se consideran los diagnósticos registrados entre 2000 y 2026; el último año e
 \label{sec:delimitacion_teorica}
 
 \begin{cambioBloque}
-La investigación se centrará en el preprocesamiento de datos estructurados, la ingeniería de características, el desarrollo y la optimización de modelos ensemble, la evaluación de supervivencia y la interpretación mediante SHAP. Se considerarán modelos de análisis de supervivencia que manejan censura a la derecha, así como algoritmos de aprendizaje automático adecuados para datos tabulares. La comparación se realizará dentro de un procedimiento común de optimización y evaluación en datos independientes, bajo las directrices de \gls{tripodai} \parencite{collins2024tripod}.
+La investigación se centra en el preprocesamiento de datos estructurados, la ingeniería de características, el desarrollo de modelos individuales y de un ensemble, la evaluación de supervivencia y la interpretación mediante SHAP. Se consideran modelos de análisis de supervivencia que manejan censura a la derecha y algoritmos de aprendizaje automático adecuados para datos tabulares, comparados con un procedimiento común de optimización y evaluación en datos de años posteriores, tomando como guía \gls{tripodai} \parencite{collins2024tripod}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-No se incluirá procesamiento de imágenes médicas, análisis genómico ni automatización del diagnóstico clínico. Tampoco se utilizarán variables posteriores al diagnóstico que comprometan la validez temporal del modelo. La optimización se limitará a estrategias de búsqueda sobre un espacio de hiperparámetros explícito, aplicadas exclusivamente sobre las particiones de entrenamiento y validación.
+No se incluye procesamiento de imágenes médicas, análisis genómico ni automatización del diagnóstico clínico. Tampoco se utilizan variables posteriores al momento de la predicción, que es la fecha más tardía entre el diagnóstico y la primera consulta. La optimización se limita a búsquedas sobre un espacio de hiperparámetros explícito, sin usar el conjunto de prueba.
 \end{cambioBloque}
 
 \section{Justificación de la investigación}
@@ -203,7 +203,7 @@ Frente a ello, el presente estudio permite contrastar, de manera cuantitativa, s
 \label{sec:justificacion_practica}
 
 \begin{cambioBloque}
-Los servicios de salud con recursos limitados requieren criterios verificables antes de incorporar un modelo predictivo a su operación. El procedimiento propuesto produce evidencia comprobable sobre cuándo un modelo ensemble optimizado rinde mejor que su configuración de referencia, con qué costo de búsqueda y con qué nivel de calibración, lo cual es indispensable para decidir si su adopción está justificada. Asimismo, el análisis mediante SHAP orienta a los profesionales clínicos sobre las variables que el modelo considera relevantes, sin sustituir el juicio médico ni establecer relaciones causales.
+Los servicios de salud con recursos limitados requieren criterios verificables antes de incorporar un modelo predictivo a su operación. El procedimiento propuesto produce evidencia comprobable sobre cuándo un modelo de aprendizaje automático rinde mejor que un modelo de referencia y con qué nivel de calibración, lo cual es indispensable para decidir si su adopción está justificada. Asimismo, el análisis mediante SHAP orienta a los profesionales clínicos sobre las variables que el modelo considera relevantes, sin sustituir el juicio médico ni establecer relaciones causales.
 \end{cambioBloque}
 
 \subsection{Justificación metodológica}
@@ -215,7 +215,7 @@ El estudio incorpora las directrices de \gls{tripodai} \parencite{collins2024tri
 
 \begin{cambioBloque}
 \begin{enumerate}
-    \item controla la fuga de información, garantizando que las predicciones utilicen variables disponibles en el momento basal del diagnóstico \parencite{vandemortel2025leakage};
+    \item controla la fuga de información, garantizando que las predicciones utilicen variables disponibles en el momento de la predicción \parencite{vandemortel2025leakage};
     \item separa las particiones de entrenamiento, validación y prueba, de modo que la búsqueda de hiperparámetros y la selección de características no consulten los datos de prueba;
     \item evalúa la discriminación y la calibración probabilística mediante el índice de concordancia, el área bajo la curva dependiente del tiempo, el \textit{Brier Score} y el \textit{Integrated Brier Score} \parencite{zhu2025brier};
     \item analiza la interpretabilidad del modelo ensemble con valores \gls{shap}, sin atribuirles carácter causal \parencite{salih2024shap}.
@@ -226,7 +226,7 @@ El estudio incorpora las directrices de \gls{tripodai} \parencite{collins2024tri
 \label{sec:justificacion_tecnologica}
 
 \begin{cambioBloque}
-Desde la perspectiva de la ingeniería de sistemas y ciencia de datos, se diseña un procedimiento computacional reproducible para datos tabulares clínicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo, interpretabilidad y costo computacional de la búsqueda de hiperparámetros en arquitecturas ensemble basadas en árboles y en modelos de supervivencia.
+Desde la perspectiva de la ingeniería de sistemas y ciencia de datos, se diseña un procedimiento computacional reproducible para datos tabulares clínicos de gran volumen. Este flujo permite comparar el rendimiento y la interpretabilidad de modelos basados en árboles, modelos de supervivencia y una red neuronal.
 \end{cambioBloque}
 
 \begin{cambioBloque}

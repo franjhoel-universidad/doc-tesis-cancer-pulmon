@@ -1,11 +1,15 @@
 % tesis/chapters/05_conclusiones.tex
 % Conclusiones y recomendaciones
 
-\chapter*{Conclusiones}
-\addcontentsline{toc}{chapter}{Conclusiones}
+\chapter*{Conclusiones preliminares}
+\addcontentsline{toc}{chapter}{Conclusiones preliminares}
 
 \begin{cambioBloque}
-\textbf{Conclusión general.} El rendimiento predictivo de la supervivencia en pacientes con cáncer de pulmón del RHC de São Paulo mejoró de forma modesta. En pacientes diagnosticados desde 2021, \xgboost{}-Cox alcanzó un $C$-index de Uno a tres años de .7066 frente a .6909 de Cox penalizado ($+.0156$; IC 95\% [.0129, .0182]). La mejora procede de las variables construidas y de la potenciación de gradiente, no del ensemble ni de la selección con SHAP, por lo que la hipótesis general se apoya solo en parte.
+Las siguientes conclusiones corresponden a la primera fase experimental y podrán cambiar con la fase de optimización descrita en la sección~\ref{sec:fase_siguiente}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+\textbf{Conclusión general.} El rendimiento predictivo de la supervivencia en pacientes con cáncer de pulmón del RHC de São Paulo mejoró de forma modesta. En pacientes diagnosticados desde 2021, \xgboost{}-Cox alcanzó un $C$-index de Uno a tres años de .7066 frente a .6909 de Cox penalizado ($+.0156$; IC 95\% [.0129, .0182]). La mejora procede de las variables construidas y de la potenciación de gradiente, no del ensemble ni de la selección con SHAP, por lo que, hasta ahora, la hipótesis general se apoya solo en parte.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -25,7 +29,7 @@
 \begin{enumerate}
     \item \textbf{Validar externamente} los modelos con datos de otros registros, en particular peruanos, antes de cualquier uso fuera de la red estudiada. Para ello conviene prescindir de los identificadores de hospital y clínica.
     \item \textbf{Recalibrar periódicamente} con los datos más recientes disponibles e investigar a qué se debe la diferencia de mortalidad entre periodos.
-    \item \textbf{Preferir el modelo más simple que cumpla el objetivo.} Como el ensemble no aportó una mejora demostrable, \xgboost{}-Cox es suficiente; cuando se priorice la interpretación directa, Cox penalizado es una alternativa con una discriminación algo menor.
+    \item \textbf{Preferir el modelo más simple que cumpla el objetivo.} Mientras el ensemble no aporte una mejora demostrable, \xgboost{}-Cox es suficiente; cuando se priorice la interpretación directa, Cox penalizado es una alternativa con una discriminación algo menor.
     \item \textbf{Incorporar información clínica ausente} en el archivo utilizado, como tabaquismo, comorbilidades, estado funcional y biomarcadores moleculares.
     \item \textbf{Repetir la evaluación a cinco años} cuando los diagnósticos recientes completen el seguimiento.
     \item \textbf{Estudiar la calidad de la causa de muerte,} por ejemplo con un análisis de sensibilidad que use la supervivencia global.
