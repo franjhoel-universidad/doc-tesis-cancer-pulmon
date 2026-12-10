@@ -16,11 +16,11 @@
 \addcontentsline{toc}{section}{Anexo 1. Matriz de consistencia de la investigación}
 
 \begin{cambioBloque}
-En la Tabla~\ref{tab:matriz_consistencia} se presenta la matriz de consistencia del proyecto de tesis en formato horizontal, con el propósito de visualizar de manera integrada la coherencia lógica, vertical y horizontal entre los componentes fundamentales del estudio. La estructura articula en cinco columnas el planteamiento del problema general y específico, los objetivos de investigación, el sistema de hipótesis, la operacionalización de las dos variables con sus dimensiones y el diseño metodológico adoptado.
+En la Tabla~\ref{tab:matriz_consistencia} se presenta la matriz de consistencia de la tesis en formato horizontal, con el propósito de visualizar de manera integrada la coherencia lógica, vertical y horizontal entre los componentes fundamentales del estudio. La estructura articula en cinco columnas el planteamiento del problema general y específico, los objetivos de investigación, el sistema de hipótesis, la operacionalización de las dos variables con sus dimensiones y el diseño metodológico adoptado.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Cada problema específico (PE1, PE2 y PE3) guarda correspondencia directa con un objetivo específico (OE1, OE2 y OE3), una hipótesis específica (HE1, HE2 y HE3) y las dimensiones establecidas para la optimización del modelo ensemble y la predicción de supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015--2023.
+Cada problema específico (PE1, PE2 y PE3) guarda correspondencia directa con un objetivo específico (OE1, OE2 y OE3), una hipótesis específica (HE1, HE2 y HE3) y las dimensiones establecidas para la optimización de modelos ensemble mediante SHAP y la predicción de la supervivencia en cáncer de pulmón utilizando el \gls{rhcsp} durante el periodo 2000--2026.
 \end{cambioBloque}
 
 \begin{landscape}
@@ -31,45 +31,45 @@ Cada problema específico (PE1, PE2 y PE3) guarda correspondencia directa con un
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.05}
 \centering
-\caption{Matriz de consistencia: Optimización de un modelo ensemble mediante ingeniería de características y SHAP para la predicción de supervivencia en pacientes con cáncer de pulmón utilizando la base de datos SEER, 2015-2023}
+\caption{Matriz de consistencia: Optimización de modelos ensemble mediante SHAP para predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}
 \label{tab:matriz_consistencia}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.85cm} >{\raggedright\arraybackslash}p{4.85cm} >{\raggedright\arraybackslash}p{4.85cm} >{\raggedright\arraybackslash}p{4.75cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
 \toprule
 \textbf{Problema} & \textbf{Objetivos} & \textbf{Hipótesis} & \textbf{Variables y dimensiones} & \textbf{Metodología} \\
 \midrule
 \textbf{Problema general:}\par
-¿De qué manera \colorProceso{optimizar el rendimiento predictivo} de un \colorMetodo{modelo ensemble mediante ingeniería de características y selección con SHAP} para la predicción de la \colorContexto{supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015-2023}?\par\smallskip
+¿De qué manera \colorProceso{optimizar el rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}?\par\smallskip
 \textbf{Problemas específicos:}\par
-\textbf{PE1:} ¿Cómo realizar el \colorProceso{preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos de \colorContexto{SEER} para identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia de pacientes con cáncer de pulmón}?\par\smallskip
-\textbf{PE2:} ¿De qué manera \colorProceso{desarrollar y optimizar} un \colorMetodo{modelo ensemble mediante algoritmos de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en pacientes con cáncer de pulmón}?\par\smallskip
-\textbf{PE3:} ¿En qué medida la aplicación de \colorMetodo{SHAP} permite \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones del modelo ensemble optimizado para la supervivencia de pacientes con cáncer de pulmón}?
+\textbf{PE1:} ¿Cómo \colorProceso{realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} para construir \colorMetodo{variables predictivas basales} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}?\par\smallskip
+\textbf{PE2:} ¿De qué manera \colorProceso{desarrollar y optimizar} \colorMetodo{modelos ensemble de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}?\par\smallskip
+\textbf{PE3:} ¿En qué medida la aplicación de \colorMetodo{SHAP} permite \colorProceso{evaluar la parsimonia dimensional e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}?
 &
 \textbf{Objetivo general:}\par
-\colorProceso{Optimizar el rendimiento predictivo} de un \colorMetodo{modelo ensemble mediante ingeniería de características y selección con SHAP} para la predicción de la \colorContexto{supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015-2023}.\par\smallskip
+\colorProceso{Optimizar el rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
 \textbf{Objetivos específicos:}\par
-\textbf{OE1:} \colorProceso{Realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos de \colorContexto{SEER} para identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia de pacientes con cáncer de pulmón}.\par\smallskip
-\textbf{OE2:} \colorProceso{Desarrollar y optimizar} un \colorMetodo{modelo ensemble mediante algoritmos de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en pacientes con cáncer de pulmón}.\par\smallskip
-\textbf{OE3:} \colorProceso{Aplicar} \colorMetodo{SHAP} para \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones del modelo ensemble optimizado para la supervivencia de pacientes con cáncer de pulmón}.
+\textbf{OE1:} \colorProceso{Realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} para construir \colorMetodo{variables predictivas basales} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}.\par\smallskip
+\textbf{OE2:} \colorProceso{Desarrollar y optimizar} \colorMetodo{modelos ensemble de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
+\textbf{OE3:} \colorProceso{Aplicar} \colorMetodo{SHAP} para \colorProceso{evaluar la parsimonia dimensional e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}.
 &
 \textbf{Hipótesis general:}\par
-\textbf{HG:} La \colorProceso{optimización del rendimiento predictivo} de un \colorMetodo{modelo ensemble mediante ingeniería de características y selección con SHAP} permite mejorar la predicción de la \colorContexto{supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015-2023}.\par\smallskip
+\textbf{HG:} La \colorProceso{optimización del rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} mejora significativamente la capacidad para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
 \textbf{Hipótesis específicas:}\par
-\textbf{HE1:} El \colorProceso{preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos de \colorContexto{SEER} permiten identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia de pacientes con cáncer de pulmón}.\par\smallskip
-\textbf{HE2:} El \colorProceso{desarrollo y la optimización} de un \colorMetodo{modelo ensemble mediante algoritmos de aprendizaje automático} mejoran el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en pacientes con cáncer de pulmón}.\par\smallskip
-\textbf{HE3:} La aplicación de \colorMetodo{SHAP} permite \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones del modelo ensemble optimizado para la supervivencia de pacientes con cáncer de pulmón}.
+\textbf{HE1:} El \colorProceso{preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} permiten construir \colorMetodo{variables predictivas basales} que incrementan significativamente la discriminación de la \colorContexto{supervivencia en cáncer de pulmón}.\par\smallskip
+\textbf{HE2:} El \colorProceso{desarrollo y la optimización} de \colorMetodo{modelos ensemble de aprendizaje automático} mejoran significativamente el \colorProceso{rendimiento predictivo} frente al modelo estadístico de referencia al estimar la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
+\textbf{HE3:} La aplicación de \colorMetodo{SHAP} permite \colorProceso{identificar subconjuntos parsimoniosos de predictores e interpretar con coherencia clínica las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}.
 &
 \textbf{Variable 1 (Independiente):}\par
-Optimización de un modelo ensemble mediante ingeniería de características y SHAP.\par\smallskip
+Optimización de modelos ensemble mediante SHAP.\par\smallskip
 \textit{Dimensiones:}\par
-\textbullet\ Preprocesamiento e ingeniería de características clínicas y demográficas (ablación R0, R1 y R2).\par
-\textbullet\ Desarrollo y optimización de hiperparámetros del modelo ensemble (Cox penalizado, \textit{Random Survival Forest}, \xgboost{} AFT y búsqueda bayesiana TPE).\par
-\textbullet\ Selección e interpretación de características mediante valores SHAP (importancia global, contribución local y estabilidad).\par\smallskip
+\textbullet\ Preprocesamiento, control de fuga temporal e ingeniería de características basales (ablación $R_0$, $R_1$ y $R_2$).\par
+\textbullet\ Desarrollo y optimización de hiperparámetros de modelos ensemble (\xgboost{}-Cox, \xgboost{}-AFT con búsqueda bayesiana TPE en \textit{Optuna} y ensemble combinado ponderado).\par
+\textbullet\ Auditoría anti-fuga, parsimonia dimensional e interpretabilidad clínica mediante valores SHAP.\par\smallskip
 \textbf{Variable 2 (Dependiente):}\par
-Predicción de supervivencia en pacientes con cáncer de pulmón.\par\smallskip
+Predicción de la supervivencia en cáncer de pulmón.\par\smallskip
 \textit{Dimensiones:}\par
-\textbullet\ Tiempo de supervivencia global con censura a la derecha $(T, \delta)$ desde el diagnóstico.\par
-\textbullet\ Capacidad discriminativa del pronóstico ($C$-index de Harrell, $C$-index IPCW y AUC dependiente del tiempo a 12 y 36 meses).\par
-\textbullet\ Calibración probabilística (\textit{Brier Score} a 12 y 36 meses, \textit{Integrated Brier Score} y pendiente de calibración).
+\textbullet\ Tiempo hasta óbito específico por cáncer (T4) con censura a la derecha y riesgos competitivos desde \texttt{DTCONSULT}.\par
+\textbullet\ Capacidad discriminativa ($C$-index de Harrell y $\text{AUC}(t)$ IPCW a 1, 3 y 5 años).\par
+\textbullet\ Calibración probabilística (\textit{Brier Score}, Brier escalado IPCW y curvas frente a Aalen-Johansen).
 &
 \textbf{Tipo de investigación:}\par
 Aplicada.\par\smallskip
@@ -80,15 +80,15 @@ Predictivo (con fase descriptiva).\par\smallskip
 \textbf{Diseño de la investigación:}\par
 No experimental, retrospectivo, longitudinal y computacional.\par\smallskip
 \textbf{Población y fuente:}\par
-Registros de pacientes con cáncer de pulmón en la base de datos SEER (2015--2023), codificados según la CIE-O-3.\par\smallskip
+Cohorte C34 ($n = 64\,790$ depurados de $64\,915$) del RHC/SP (FOSP, 2000--2026), armonizada con CIE-O-3.\par\smallskip
 \textbf{Muestra y validación:}\par
-Cohorte secuencial ($S_0$ a $S_2$); partición 60\% entrenamiento, 20\% validación y 20\% prueba independiente; validación cruzada de 5 pliegues.\par\smallskip
+Partición estratificada 60/20/20 ($38\,874 / 12\,958 / 12\,958$); CV de 5 pliegues ($51\,832$); validación temporal ($\le 2016 \to \ge 2017$).\par\smallskip
 \textbf{Técnicas e instrumentos:}\par
-Extracción documental SEER, optimización con \textit{Optuna} (50 ensayos), análisis SHAP, intervalos bootstrap ($B = 1000$) y protocolo TRIPOD+AI. \\
+Optimización TPE en \textit{Optuna} (30 ensayos), \texttt{TreeExplainer} SHAP ($n = 3\,000$), bootstrap emparejado ($B = 500$), IPCW/Aalen-Johansen y guía TRIPOD+AI. \\
 \bottomrule
 \end{tabular}
 \vspace{0.4ex}
 \raggedright
-\scriptsize{\textit{Nota.} Elaboración propia en concordancia con los capítulos I, II y III del documento de tesis.}
+\scriptsize{\textit{Nota.} Elaboración propia en concordancia con los capítulos I, II, III y IV del documento de tesis.}
 \end{table}
 \end{landscape}

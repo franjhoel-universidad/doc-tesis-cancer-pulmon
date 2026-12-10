@@ -9,6 +9,7 @@ En la Tabla~\ref{tab:antecedentes_internacionales} se presenta la síntesis comp
 \begin{table}[htbp]
 \centering
 \small
+\setlength{\tabcolsep}{4.5pt}
 \caption{Síntesis comparativa de los antecedentes internacionales: muestra, modelos y aporte}
 \label{tab:antecedentes_internacionales}
 \label{tab:antecedentes_sintesis}
@@ -24,7 +25,9 @@ Astley et al. (2024) & $N = 471$ (Reino Unido) & DeepSurv, RSF, Cox, LIME & Pulm
 \addlinespace
 Yuan et al. (2025) & $N = 737$ (China) & Random Forest, SVM, CatBoost & Pulmón; desenlace de supervivencia evaluado con clasificación y calibración. Aporta selección de variables; sin optimización comparada. \\
 \addlinespace
-Cardoso et al. (2026) & Cohorte oncológica multicáncer & LightGBM, XGBoost, Optuna & Modelos ensemble y optimización en datos oncológicos. Antecedente metodológico; no emplea SEER ni análisis SHAP. \\
+Cardoso et al. (2026) & RHC/SP, 2000--2019 (varios cánceres) & LightGBM, XGBoost, Optuna & Supervivencia a 3 años como clasificación binaria. Misma fuente de datos; no modela tiempo hasta el evento, censura, riesgos competitivos ni SHAP. \\
+\addlinespace
+Xie et al. (2025) & Cohorte multicéntrica y SEER & XGBoost-Surv, Random Forest & Pulmón avanzado (metástasis cerebrales); perfiles pronósticos de supervivencia. Confirma eficacia de árboles; requiere auditar riesgos competitivos. \\
 \bottomrule
 \end{tabularx}
 \vspace{0.8ex}
@@ -39,6 +42,7 @@ Por su parte, en la Tabla~\ref{tab:antecedentes_nacionales} se resume la revisi�
 \begin{table}[htbp]
 \centering
 \small
+\setlength{\tabcolsep}{4.5pt}
 \caption{Síntesis comparativa de los antecedentes nacionales: muestra, modelos y aporte}
 \label{tab:antecedentes_nacionales}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X}
@@ -64,6 +68,7 @@ Asimismo, en la Tabla~\ref{tab:antecedentes_regionales} se consolidan los antece
 \begin{table}[htbp]
 \centering
 \small
+\setlength{\tabcolsep}{4.5pt}
 \caption{Síntesis comparativa de los antecedentes regionales: muestra, enfoque y aporte}
 \label{tab:antecedentes_regionales}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}

@@ -1,28 +1,30 @@
 % tesis/tables/predictores_fuga.tex
-% Variables excluidas del conjunto predictor por fuga de información o por
-% derivación directa del desenlace, con su correspondencia con SEER.
+% Variables excluidas del modelo principal por fuga de información, sesgo de tiempo inmortal
+% o colinealidad exacta en el RHC/SP.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Variables excluidas del modelo por fuga de información o por derivación del desenlace}
+\caption{Variables excluidas del modelo principal por fuga de información, tiempo inmortal o colinealidad}
 \label{tab:predictores_fuga}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{3.0cm} X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Variables} & \textbf{Naturaleza temporal} & \textbf{Motivo de exclusión} \\
+\textbf{Variables del RHC/SP} & \textbf{Naturaleza temporal} & \textbf{Motivo de exclusión} \\
 \midrule
-Tiempo de supervivencia en meses y estado vital final & Definen el desenlace & Constituyen el evento y el tiempo; usarlos como predictor anularía el problema predictivo. \\
+\texttt{ULTINFO}, \texttt{DTULTINFO} y \texttt{dias\_\allowbreak seguimiento} & Definen el desenlace & Constituyen el evento, la censura y el tiempo; usarlas como predictor produce fuga directa. \\
 \addlinespace
-Clasificación de muerte específica por cáncer y causa de muerte & Posteriores al diagnóstico & Revelan el desenlace y solo están disponibles después del seguimiento. \\
+\texttt{CIRURGIA}, \texttt{QUIMIO}, \texttt{RADIO}, \texttt{IMUNO} y demás tratamientos & Posteriores a \texttt{DTCONSULT} & Introducen sesgo de tiempo inmortal; se reservan únicamente para el análisis de sensibilidad. \\
 \addlinespace
-Fecha de último contacto y estado en el último contacto & Definen la censura & Su uso como predictor introduce fuga de información y desplaza el momento de predicción. \\
+\texttt{DIAGTRAT}, \texttt{TRATCONS}, \texttt{CONSDIAG} y \texttt{flag\_\allowbreak sin\_\allowbreak fecha\_\allowbreak tratamiento} & Posteriores / colineales & Dependen de la ocurrencia del tratamiento o presentan colinealidad exacta ($\text{VIF} = \infty$) con \texttt{dias\_\allowbreak consulta\_\allowbreak dx}. \\
 \addlinespace
-Variables de recidiva o progresión, si están disponibles & Posteriores al diagnóstico & La recidiva ocurre después de la línea base y condiciona la supervivencia. \\
+Estadiamiento patológico (\texttt{PT}, \texttt{PN}, \texttt{PM}, \texttt{EC} patológico) & Posterior a cirugía & Solo se conoce tras intervención quirúrgica; no disponible en la primera consulta. \\
 \addlinespace
-Identificadores personales o geográficos excesivamente detallados & Identificativos & No aportan valor pronóstico y su inclusión puede comprometer la confidencialidad. \\
+Recidiva (\texttt{DTRECIDIVA}) y metástasis en seguimiento & Posteriores al ingreso & Ocurren después de la línea base y condicionan la supervivencia observada. \\
+\addlinespace
+Año de diagnóstico (\texttt{anio\_dx}) y columnas \texttt{*ANT} & Partición / constantes & \texttt{anio\_dx} define la validación temporal ($\le 2016$ vs. $\ge 2017$); \texttt{*ANT} son constantes (0) en la cohorte. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Toda variable se admite únicamente si su disponibilidad es anterior o igual al momento basal y si no es un descendiente del desenlace \parencite{vandemortel2025leakage}. La lista se verifica contra el diccionario de la versión de SEER utilizada.}
+\footnotesize{\textit{Nota.} Una variable se admite en el modelo principal únicamente si está disponible en la primera consulta hospitalaria (\texttt{DTCONSULT}) y no depende del curso posterior \parencite{vandemortel2025leakage}.}
 \end{table}

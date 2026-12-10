@@ -1,24 +1,24 @@
 % tesis/tables/objetivos_procedimiento.tex
 % Correspondencia entre los objetivos específicos del Capítulo I, el
-% procedimiento metodológico que los implementa y la hipótesis que contrastan.
+% procedimiento metodológico del Capítulo III y las hipótesis contrastadas.
 
 \begin{table}[htbp]
 \centering
 \small
 \caption{Correspondencia entre objetivos, procedimientos del Capítulo III e hipótesis}
 \label{tab:objetivos_procedimiento}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} X >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.2cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{1.9cm}}
 \toprule
 \textbf{Objetivo} & \textbf{Procedimiento que lo implementa} & \textbf{Producto verificable} & \textbf{Hipótesis} \\
 \midrule
-\textbf{OE1} & Construcción documentada de la cohorte ($S_0$--$S_2$), definición del desenlace, auditoría de fuga, preprocesamiento ajustado por partición e ingeniería de características con ablación R0--R2. Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Diagrama de flujo con conteos, tabla de variables admisibles/excluidas y tabla de ablación R0--R2. & HE1 \\
+\textbf{OE1} & Depuración trazable de la cohorte C34 ($S_0 \to S_1$), definición del desenlace T4 bajo riesgos competitivos, auditoría anti-fuga, ingeniería de características y ablación $R_0 \to R_1 \to R_2$ más sensibilidad post-basal (secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}). & Tabla de trazabilidad, tablas de variables admisibles/excluidas y tabla de ablación $R_0$--$R_2$. & HE1 \\
 \addlinespace
-\textbf{OE2} & Definición de la configuración de referencia y búsqueda sobre espacios pre-registrados, exclusivamente con entrenamiento y validación, con selección y congelamiento de la configuración ganadora. Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:validacion}. & Registro de ensayos, configuración seleccionada y costo de búsqueda. & HE2 \\
+\textbf{OE2} & Desarrollo de Cox basal, Cox \textit{ridge}, \xgboost{}-Cox, optimización bayesiana TPE de \xgboost{}-\gls{aft} (30 ensayos) y ensemble ponderado; evaluación en prueba, CV de 5 pliegues, validación temporal y contraste binario (secciones~\ref{sec:modelos} a~\ref{sec:comparacion}). & Hiperparámetros seleccionados, comparativa con bootstrap ($B = 500$), $\text{AUC}(t)$, Brier IPCW y curvas de calibración. & HE2 \\
 \addlinespace
-\textbf{OE3} & Análisis de valores SHAP sobre el modelo optimizado, con importancia global, contribuciones locales, dependencia y estabilidad entre pliegues o semillas. Sección~\ref{sec:interpretabilidad}. & Ranking de importancia, gráficos de dependencia y reporte de estabilidad de las contribuciones. & HE3 \\
+\textbf{OE3} & Análisis \gls{shap} (\texttt{TreeExplainer}, $n = 3\,000$ en prueba): curva de concentración acumulada para parsimonia dimensional, auditoría de consistencia temporal e interpretación clínica global y \textit{beeswarm} (sección~\ref{sec:interpretabilidad}). & Ranking de las 15 variables principales, curva de parsimonia (80\%, 90\%, 95\%) y gráfico resumen \gls{shap}. & HE3 \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} La correspondencia se declara antes de ejecutar los experimentos; ningún resultado de rendimiento se anticipa en este capítulo.}
+\footnotesize{\textit{Nota.} Cada procedimiento se ejecuta y verifica empíricamente en el Capítulo~\ref{cap:experimentacion}.}
 \end{table}

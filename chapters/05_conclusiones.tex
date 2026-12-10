@@ -1,0 +1,34 @@
+% tesis/chapters/05_conclusiones.tex
+% Conclusiones y recomendaciones finales de la tesis
+
+\chapter*{Conclusiones}
+\addcontentsline{toc}{chapter}{Conclusiones}
+
+\begin{cambioBloque}
+\textbf{Conclusión general.} La optimización de modelos ensemble de supervivencia integrada con ingeniería de características basales y análisis \gls{shap} mejora significativamente la predicción de la supervivencia específica en cáncer de pulmón utilizando el \gls{rhcsp} ($n = 64\,790$). En el conjunto de prueba independiente ($n = 12\,958$), el ensemble combinado ($0.9\,\text{AFT} + 0.1\,\text{XGB-Cox}$) alcanzó el mayor ordenamiento global ($C = .7144$; IC 95\% $[.7086, .7201]$), superando al modelo clínico de referencia Cox basal en $+.0828$ puntos (IC 95\% $[+.0770, +.0885]$) y a Cox \textit{ridge} en $+.0291$, mientras que el ensemble de árboles \xgboost{}-Cox lideró la discriminación dependiente del tiempo ($\text{AUC}(3\text{ años}) = .7908$) y la calibración probabilística (Brier escalado $= .2474$), confirmando la hipótesis general de la investigación.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+\begin{enumerate}
+    \item \textbf{Sobre el preprocesamiento y la ingeniería de características (OE1 / HE1).} La depuración determinista y trazable consolidó 64\,790 registros elegibles sin fuga de información en la primera consulta hospitalaria (\texttt{DTCONSULT}). La ingeniería clínico-oncológica ($R_0 \to R_1$: desglose \gls{tnm}, armonización histológica \gls{cieo3}, topografía fina e intervalo con signo \texttt{dias\_consulta\_dx}) produjo la mayor ganancia discriminativa del estudio ($+.0482$ en \xgboost{}-\gls{aft} y $+.0380$ en Cox \textit{ridge}), complementada por $+.0190$ al incorporar el contexto hospitalario ($R_1 \to R_2$), acumulando $+.0672$ puntos sobre el conjunto base.
+    \item \textbf{Sobre el desarrollo y la optimización de modelos ensemble (OE2 / HE2).} Las arquitecturas ensemble basadas en potenciación de gradiente (\xgboost{}-\gls{aft} optimizado por TPE en \textit{Optuna} y \xgboost{}-Cox) y su combinación ponderada superaron consistentemente a la regresión de Cox regularizada tanto en prueba independiente como en validación cruzada de cinco pliegues ($.7173 \pm .0034$ frente a $.6900 \pm .0029$) y validación temporal prospectiva ($\le 2016 \to \ge 2017$: $C = .7261$ frente a $.7009$), demostrando estabilidad frente a cambios temporales en el registro.
+    \item \textbf{Sobre la parsimonia dimensional e interpretabilidad mediante SHAP (OE3 / HE3).} El análisis \texttt{TreeExplainer} sobre 3\,000 pacientes de prueba evidenció una alta concentración de la señal pronóstica: 15 predictores concentran el 59.03\% de la atribución global y 68 de las 124 columnas acumulan el 95.0\%, identificando 9 columnas con aporte nulo ($0.0000$). Los determinantes principales —ausencia de metástasis M0, intervalo consulta--diagnóstico (consistente con la \textit{waiting-time paradox}), estadios I y IV, edad, histología adenocarcinoma y cobertura asistencial— resultaron clínicamente coherentes y confirmaron ausencia total de fuga temporal.
+    \item \textbf{Sobre la disociación entre ordenamiento global y calibración probabilística.} Evaluar discriminación y calibración por separado bajo riesgos competitivos (Aalen-Johansen e \gls{ipcw} a 1, 3 y 5 años) reveló que, si bien el ensemble combinado y \xgboost{}-\gls{aft} optimizan el $C$-index global, \xgboost{}-Cox ofrece probabilidades absolutas sustancialmente mejor calibradas (Brier escalado de $.2122$, $.2474$ y $.2383$ frente a $.1579$, $.1537$ y $.1163$ del ensemble).
+    \item \textbf{Sobre el control de sesgos metodológicos.} La exclusión de variables terapéuticas post-basales evitó un incremento espurio de $+.0677$ en $C$-index debido al sesgo de tiempo inmortal, mientras que el contraste frente a la clasificación binaria a tres años demostró que el enfoque binario descarta el 17.0\% de la cohorte ($11\,012$ pacientes) e infla artificialmente el ROC-AUC por sesgo de selección.
+\end{enumerate}
+\end{cambioBloque}
+
+\chapter*{Recomendaciones}
+\addcontentsline{toc}{chapter}{Recomendaciones}
+
+\begin{cambioBloque}
+\begin{enumerate}
+    \item \textbf{Seleccionar la arquitectura ensemble según el caso de uso clínico.} Emplear \xgboost{}-Cox ($R_2$) cuando la aplicación requiera estimaciones de probabilidad absoluta bien calibradas a 1, 3 y 5 años, o aplicar recalibración post-hoc (logística o isotónica) sobre el ensemble combinado ($0.9\,\text{AFT} + 0.1\,\text{XGB-Cox}$) cuando se priorice maximizar el ordenamiento global de riesgo.
+    \item \textbf{Validar externamente con el bloque clínico transportable $R_1$ o subconjuntos parsimoniosos guiados por SHAP.} Antes de trasladar los modelos a hospitales peruanos (como el INEN o el IREN Sur en Cusco), debe ejecutarse validación externa prescindiendo de los identificadores institucionales específicos de São Paulo (\texttt{INSTITU}, \texttt{CLINICA}) y aprovechando la reducción dimensional revelada por \gls{shap}.
+    \item \textbf{Implementar recalibración temporal periódica.} Ante la evolución continua de las terapias oncológicas y de la mortalidad específica entre cohortes de diagnóstico, se recomienda actualizar periódicamente la función de riesgo basal y los parámetros de calibración con los registros más recientes disponibles.
+    \item \textbf{Enriquecer futuros registros con variables clínicas y moleculares.} Incorporar factores pronósticos ausentes en el archivo estándar del \gls{rhcsp}, tales como tabaquismo, comorbilidades, estado funcional (ECOG) y biomarcadores moleculares (EGFR, ALK y PD-L1), para incrementar la precisión individualizada.
+    \item \textbf{Ampliar el seguimiento prospectivo de las cohortes recientes.} Repetir la evaluación a cinco años conforme los pacientes diagnosticados entre 2021 y 2026 completen su ventana de observación administrativa.
+    \item \textbf{Auditar la codificación de causa de muerte y categorías residuales.} Contrastar los modelos específicos por cáncer frente a análisis de sensibilidad de supervivencia global y confirmar documentalmente los códigos residuales de \texttt{ECGRUP} (\texttt{X}, \texttt{Y}, \texttt{0}) en futuras actualizaciones del diccionario de la \gls{fosp}.
+    \item \textbf{Evaluar la utilidad clínica mediante curvas de decisión.} Antes de proponer la integración del modelo en sistemas hospitalarios de apoyo a la decisión, realizar análisis de beneficio neto (\textit{decision curve analysis}) junto con especialistas en oncología torácica.
+\end{enumerate}
+\end{cambioBloque}

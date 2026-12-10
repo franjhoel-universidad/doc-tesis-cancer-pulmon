@@ -1,8 +1,7 @@
 % tesis/chapters/01_planteamiento.tex
 % Capítulo I: Planteamiento del Problema
-% Eje central: optimización de un modelo ensemble mediante ingeniería de
-% características y SHAP para predecir la supervivencia en cáncer de pulmón
-% con la base de datos SEER, 2015-2023.
+% Eje central: optimización de modelos ensemble mediante SHAP para predecir
+% la supervivencia en cáncer de pulmón utilizando el RHC/SP.
 
 \chapter{Planteamiento del problema}
 
@@ -59,27 +58,27 @@ En el contexto oncológico, la creación de categorías clínicas interpretables
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Por otro lado, los modelos complejos pueden presentar dificultades de interpretación. \gls{shap} (\textit{SHapley Additive exPlanations}) proporciona herramientas para explicar las contribuciones de las características a las predicciones de un modelo. Mediante sus valores es posible analizar la importancia global de las variables y la contribución de estas en predicciones individuales, a partir de un marco teórico basado en la teoría de juegos cooperativos \parencite{salih2024shap,lundberg2017unified}.
+Por otro lado, los modelos complejos pueden presentar dificultades de interpretación. \gls{shap} (\textit{SHapley Additive exPlanations}) proporciona herramientas para explicar las contribuciones de las características a las predicciones de un modelo. Mediante sus valores es posible analizar la importancia global de las variables y la contribución de estas en predicciones individuales, a partir de un marco teórico basado en la teoría de juegos cooperativos \parencite{salih2024shap,krzyzinski2023survshap}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-En esta investigación, SHAP podrá utilizarse para analizar la importancia de las características y, si el procedimiento metodológico lo contempla, apoyar una selección de características basada en su contribución predictiva. Es importante no presentar SHAP como un algoritmo que mejora automáticamente el rendimiento del modelo: su función principal es la interpretación y explicación de las predicciones.
+En esta investigación, \gls{shap} se integra en tres funciones complementarias: auditar la consistencia temporal de los predictores (verificando la ausencia de fuga de información), cuantificar la concentración y parsimonia dimensional del conjunto de variables e interpretar la contribución global y direccional de cada factor clínico y asistencial. Su rol no se plantea como una mejora automática del rendimiento, sino como un mecanismo auditable de análisis, selección parsimoniosa y transparencia del modelo.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-La base de datos \gls{seer} constituye una fuente relevante para investigaciones sobre cáncer, debido a que reúne información poblacional sobre características demográficas, diagnóstico, características tumorales y supervivencia. Es administrada por el \gls{nci} de Estados Unidos y su documentación describe los dominios, los periodos de disponibilidad y las reglas de codificación de las variables \parencite{seer2025docs}. Su utilización permite estudiar patrones asociados con la supervivencia de pacientes con cáncer de pulmón a partir de registros estructurados y de cobertura poblacional.
+El \gls{rhcsp}, coordinado por la \gls{fosp} en Brasil, reúne los casos de neoplasias malignas atendidos en los hospitales participantes del estado de São Paulo, con información demográfica, diagnóstico, características tumorales, atención hospitalaria y seguimiento longitudinal \parencite{fosp2024dicionario,fosp2025sisrhc}. Su volumen clínico y documentación estructurada permiten estudiar la supervivencia en cáncer de pulmón en un entorno hospitalario latinoamericano auditable. Otros registros internacionales, como \gls{seer} en Estados Unidos, han sido ampliamente utilizados en la literatura con propósitos similares \parencite{seer2025docs}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Sin embargo, trabajar con SEER también presenta desafíos. Es necesario conocer la documentación de las variables, los periodos de disponibilidad, los criterios de inclusión, los datos faltantes, las categorías codificadas y las limitaciones del seguimiento.
+Sin embargo, trabajar con un registro hospitalario de tumores también presenta desafíos técnicos. Es indispensable examinar el diccionario de datos, los criterios de inclusión y deduplicación, las cadenas vacías y valores faltantes, las categorías codificadas y las limitaciones del seguimiento.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Asimismo, debe definirse correctamente el evento de interés y el tiempo de supervivencia, considerando las observaciones censuradas y diferenciando la supervivencia global de la supervivencia específica por cáncer. No se debe asumir que todas las variables están disponibles para todos los años del periodo 2015--2023 ni que todos los registros cuentan con el mismo tiempo de seguimiento.
+Asimismo, debe definirse con rigor el evento de interés y el origen temporal de la predicción, considerando las observaciones censuradas y distinguiendo la muerte específica por cáncer de pulmón de las muertes por otras causas, que actúan como eventos competidores \parencite{monterrubio2024competing}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-El periodo de diagnóstico 2015--2023 debe delimitarse de manera rigurosa. No se debe asumir que todos los pacientes cuentan con cinco años de seguimiento. El periodo de diagnóstico no es equivalente al periodo de seguimiento, por lo que será necesario especificar la versión de SEER utilizada, la fecha de corte del seguimiento y las reglas de construcción de la variable de tiempo. La censura administrativa, la pérdida de seguimiento y las diferencias en la disponibilidad de variables por año son aspectos que deben reportarse antes de interpretar cualquier métrica de rendimiento \parencite{seer2025docs,collins2024tripod}.
+El periodo de diagnóstico (2000--2026) no equivale al periodo de seguimiento efectivo: los pacientes diagnosticados en años recientes disponen de menor tiempo de observación y presentan mayor proporción de censura administrativa. Por ello, la cobertura efectiva, las fechas límite del registro, la proporción de censura y la incidencia acumulada bajo riesgos competitivos deben reportarse antes de interpretar cualquier métrica de rendimiento \parencite{fosp2025sisrhc,collins2024tripod}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -95,11 +94,11 @@ En la región Cusco, los boletines de la Gerencia Regional de Salud registraron 
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Estas fuentes evidencian la importancia del problema en Cusco, aunque sus datos epidemiológicos y descriptivos no constituyen por sí mismos modelos predictivos de supervivencia. La presente investigación no utiliza esos registros locales, sino la base poblacional SEER, con el propósito de disponer de una fuente estructurada y auditable para el desarrollo metodológico.
+Estas fuentes evidencian la importancia del problema en Cusco, aunque sus datos epidemiológicos y descriptivos no constituyen por sí mismos bases longitudinales individuales para entrenar modelos predictivos de supervivencia. La presente investigación no utiliza esos registros locales, sino el \gls{rhcsp}, con el propósito de disponer de una cohorte hospitalaria latinoamericana masiva, estructurada y auditable para el desarrollo metodológico.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Además, la construcción de modelos predictivos presenta dificultades relacionadas con la heterogeneidad de los registros, los datos faltantes, la selección de variables disponibles al momento de la predicción y el riesgo de incorporar información posterior al diagnóstico. La inclusión de variables que revelan acontecimientos futuros puede producir una fuga de información y generar estimaciones de rendimiento artificialmente elevadas \parencite{vandemortel2025leakage}.
+Además, la construcción de modelos predictivos presenta dificultades relacionadas con la heterogeneidad de los registros, los datos faltantes, la selección de variables disponibles en el momento basal de la primera consulta hospitalaria y el riesgo de incorporar información terapéutica posterior. La inclusión de variables que revelan acontecimientos futuros introduce fuga de información y sesgo de tiempo inmortal, generando estimaciones de rendimiento artificialmente elevadas \parencite{vandemortel2025leakage}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -107,11 +106,11 @@ Por ello, la evaluación debe separar adecuadamente los datos utilizados para el
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Ante esta problemática, la presente investigación plantea optimizar un modelo ensemble mediante ingeniería de características y selección con SHAP para predecir la supervivencia de pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015--2023. Para ello, se propone analizar y preprocesar los datos clínicos y demográficos, construir variables predictivas relevantes, desarrollar y optimizar el modelo ensemble, y evaluar su rendimiento mediante métricas apropiadas para análisis de supervivencia.
+Ante esta problemática, la presente investigación plantea optimizar modelos ensemble mediante \gls{shap} para predecir la supervivencia específica en cáncer de pulmón utilizando el \gls{rhcsp} durante el periodo 2000--2026. Para ello, se preprocesan y depuran los registros clínicos y demográficos, se construyen variables predictivas basales mediante ingeniería de características, se desarrollan y optimizan modelos ensemble de supervivencia, y se evalúa su discriminación, calibración probabilística bajo riesgos competitivos e interpretabilidad.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Asimismo, se analizarán las contribuciones de las características mediante SHAP, con el propósito de interpretar los factores que influyen en las predicciones y de aportar evidencia sobre el comportamiento del modelo en un conjunto de prueba independiente.
+Asimismo, se analizan las contribuciones de las características mediante \gls{shap}, con el propósito de cuantificar la concentración dimensional, verificar la ausencia de fuga temporal e interpretar los factores pronósticos que gobiernan las predicciones en un conjunto de prueba independiente.
 \end{cambioBloque}
 
 \subsection{Glosario y fundamentación conceptual de la realidad problemática}
@@ -119,17 +118,17 @@ Asimismo, se analizarán las contribuciones de las características mediante SHA
 A continuación se precisan los términos clínicos y computacionales empleados en el planteamiento:
 
 \begin{enumerate}
-    \item \textbf{Estadios clínicos del cáncer (I, II, III y IV):} los estadios tempranos (I y II) comprenden neoplasias confinadas al parénquima pulmonar, susceptibles de cirugía curativa. Los estadios avanzados engloban el estadio III (invasión de ganglios mediastínicos o estructuras torácicas) y el estadio IV (metástasis a distancia). La disponibilidad y la codificación del estadio en SEER se verifican antes de incorporarlo como predictor.
+    \item \textbf{Estadios clínicos del cáncer (I, II, III y IV):} los estadios tempranos (I y II) comprenden neoplasias confinadas al parénquima pulmonar, susceptibles de cirugía curativa. Los estadios avanzados engloban el estadio III (invasión de ganglios mediastínicos o estructuras torácicas) y el estadio IV (metástasis a distancia). Su codificación en el \gls{rhcsp} (\texttt{ECGRUP}) se verifica y armoniza antes del modelado.
     \item \textbf{Histopatología:} subtipo celular del tumor determinado por biopsia. Comprende el carcinoma de células pequeñas (\gls{sclc}), de proliferación rápida y alta agresividad, y el carcinoma de células no pequeñas (\gls{nsclc}), que incluye el adenocarcinoma y el carcinoma epidermoide, con patrones biológicos y de supervivencia distintos.
-    \item \textbf{Localización tumoral:} sitio anatómico primario del tumor, codificado mediante la topografía de la \gls{cieo3}. Para el cáncer de pulmón se consideran los códigos correspondientes a tráquea, bronquios y pulmón, de acuerdo con la documentación de SEER.
-    \item \textbf{Grado tumoral:} medida de diferenciación celular del tumor. Su codificación y disponibilidad varían según el año de diagnóstico y el tipo histológico, por lo que se armoniza en categorías clínicas amplias antes de su uso.
-    \item \textbf{Extensión regional y metástasis:} indicadores de diseminación tumoral a ganglios regionales y a órganos distantes. Se construyen a partir de las variables de estadio y extensión disponibles en la versión de SEER seleccionada.
+    \item \textbf{Localización tumoral:} sitio anatómico primario del tumor, codificado mediante la topografía de la \gls{cieo3}. Para el cáncer de pulmón se consideran los códigos del grupo topográfico C34 (bronquios y pulmón, C340 a C349), de acuerdo con el diccionario del \gls{rhcsp} \parencite{fosp2024dicionario}.
+    \item \textbf{Grado tumoral:} medida de diferenciación celular del tumor. Su cobertura depende del registro; en el archivo del \gls{rhcsp} presenta una proporción de valores faltantes superior al 90\%, por lo que se descarta en la depuración y no se utiliza como predictor.
+    \item \textbf{Extensión regional y metástasis:} indicadores de diseminación tumoral a ganglios regionales y a órganos distantes. Se construyen a partir de los componentes \gls{tnm} clínicos (\texttt{T}, \texttt{N}, \texttt{M}) disponibles en el registro.
     \item \textbf{Censura a la derecha:} condición en la cual el seguimiento clínico finaliza antes de observar la muerte del paciente. Los clasificadores binarios que excluyen estas observaciones introducen un sesgo de selección; los modelos de supervivencia incorporan el tiempo parcial de seguimiento en la verosimilitud \parencite{denfeld2023survival}.
-    \item \textbf{Supervivencia global:} tiempo desde el diagnóstico hasta la muerte por cualquier causa, con censura a la derecha en los pacientes vivos al último contacto. Se diferencia de la supervivencia específica por cáncer, que considera únicamente las muertes atribuibles a la neoplasia.
-    \item \textbf{Calibración probabilística:} grado de concordancia entre la probabilidad predicha por el algoritmo y la frecuencia observada del evento. Se evalúa con el \textit{Brier Score} y sus variantes dependientes del tiempo \parencite{zhu2025brier}.
-    \item \textbf{Fuga temporal (\textit{look-ahead bias}):} sesgo producido cuando se incluyen como predictoras variables que cronológicamente ocurrieron después del momento basal del diagnóstico, como el estado vital final o el tiempo de seguimiento, lo que infla artificialmente el rendimiento en laboratorio \parencite{vandemortel2025leakage}.
-    \item \textbf{Modelo ensemble:} modelo que combina las predicciones de dos o más aprendices para obtener una estimación agregada. La combinación puede realizarse mediante promediado, votación, potenciación de gradiente o apilamiento, y su rendimiento debe contrastarse experimentalmente.
-    \item \textbf{Interpretabilidad con SHAP:} conjunto de técnicas que descomponen una predicción en contribuciones aditivas de las características, permitiendo analizar la importancia global y local de las variables \parencite{salih2024shap,lundberg2017unified}.
+    \item \textbf{Supervivencia específica por cáncer bajo riesgos competitivos:} tiempo desde el origen basal hasta la muerte causada por el cáncer de pulmón (\texttt{ULTINFO} $= 3$), con censura a la derecha en los pacientes vivos (\texttt{ULTINFO} $\in \{1, 2\}$) y con las muertes por otras causas (\texttt{ULTINFO} $= 4$) tratadas como evento competidor. Se diferencia de la supervivencia global, que agrupa la muerte por cualquier causa, y constituye el desenlace primario de esta investigación \parencite{monterrubio2024competing}.
+    \item \textbf{Calibración probabilística:} grado de concordancia entre la probabilidad predicha por el algoritmo y la incidencia acumulada observada del evento. Se evalúa con el \textit{Brier Score} y el Brier escalado ponderados por \gls{ipcw} frente al estimador de Aalen-Johansen \parencite{zhu2025brier}.
+    \item \textbf{Fuga temporal (\textit{look-ahead bias}) y sesgo de tiempo inmortal:} sesgo producido cuando se incluyen como predictoras variables posteriores al momento basal (primera consulta hospitalaria), como el estado vital, el tiempo de seguimiento o los tratamientos administrados después del ingreso, lo que infla artificialmente el rendimiento \parencite{vandemortel2025leakage}.
+    \item \textbf{Modelos ensemble:} arquitecturas que combinan múltiples aprendices para producir una estimación agregada más robusta. En esta investigación abarcan tanto ensembles homogéneos basados en potenciación de gradiente para supervivencia (\xgboost{}-Cox y \xgboost{}-\gls{aft}) como un ensemble heterogéneo ponderado que combina sus predicciones.
+    \item \textbf{Auditoría, parsimonia e interpretabilidad con SHAP:} marco basado en valores de Shapley que descompone las predicciones en contribuciones aditivas de cada característica, permitiendo cuantificar la concentración de importancia, evaluar la parsimonia dimensional, verificar ausencia de fuga temporal e interpretar los factores pronósticos \parencite{salih2024shap,krzyzinski2023survshap}.
 \end{enumerate}
 
 \section{Formulación del problema}
@@ -139,7 +138,7 @@ A continuación se precisan los términos clínicos y computacionales empleados 
 \label{sec:problema_general}
 
 \begin{cambioBloque}
-¿De qué manera \colorProceso{optimizar el rendimiento predictivo} de un \colorMetodo{modelo ensemble mediante ingeniería de características y selección con SHAP} para la predicción de la \colorContexto{supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015-2023}?
+¿De qué manera \colorProceso{optimizar el rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}?
 \end{cambioBloque}
 
 \subsection{Problemas específicos}
@@ -147,9 +146,9 @@ A continuación se precisan los términos clínicos y computacionales empleados 
 
 \begin{cambioBloque}
 \begin{itemize}
-    \item[\textbf{PE1:}] ¿Cómo realizar el \colorProceso{preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos de \colorContexto{SEER} para identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia de pacientes con cáncer de pulmón}?
-    \item[\textbf{PE2:}] ¿De qué manera \colorProceso{desarrollar y optimizar} un \colorMetodo{modelo ensemble mediante algoritmos de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en pacientes con cáncer de pulmón}?
-    \item[\textbf{PE3:}] ¿En qué medida la aplicación de \colorMetodo{SHAP} permite \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones del modelo ensemble optimizado para la supervivencia de pacientes con cáncer de pulmón}?
+    \item[\textbf{PE1:}] ¿Cómo \colorProceso{realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} para construir \colorMetodo{variables predictivas basales} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}?
+    \item[\textbf{PE2:}] ¿De qué manera \colorProceso{desarrollar y optimizar} \colorMetodo{modelos ensemble de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}?
+    \item[\textbf{PE3:}] ¿En qué medida la aplicación de \colorMetodo{SHAP} permite \colorProceso{evaluar la parsimonia dimensional e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}?
 \end{itemize}
 \end{cambioBloque}
 
@@ -160,29 +159,29 @@ A continuación se precisan los términos clínicos y computacionales empleados 
 \label{sec:delimitacion_espacial}
 
 \begin{cambioBloque}
-La investigación utilizará registros de pacientes diagnosticados con cáncer de pulmón disponibles en la base de datos \gls{seer}, administrada por el \gls{nci} de Estados Unidos. La población estará conformada por los registros que cumplan los criterios de inclusión y exclusión establecidos para el estudio. La identificación de casos se realizará utilizando los códigos de topografía y morfología correspondientes, de acuerdo con la clasificación \gls{cieo3} y la documentación oficial de SEER \parencite{seer2025docs}.
+La investigación utiliza los registros hospitalarios de tumores malignos de bronquios y pulmón (grupo topográfico C34, topografías C340 a C349) disponibles en el \gls{rhcsp}, coordinado por la \gls{fosp} del estado de São Paulo, Brasil. La identificación de casos y la armonización histológica siguen la clasificación \gls{cieo3} y el diccionario oficial del registro \parencite{fosp2024dicionario}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-El tamaño de la cohorte de esta investigación es un resultado del procedimiento de selección y no una cifra de partida. En el Capítulo~III se documentan los criterios de inclusión y exclusión, la depuración de registros y la construcción de los conjuntos de análisis. La unidad de análisis será el registro oncológico del paciente, y la definición de unicidad se establecerá de acuerdo con los identificadores disponibles en la versión de SEER utilizada.
+La unidad de análisis es el registro tumoral oncológico depurado; dado que el \gls{rhcsp} es un registro hospitalario de tumores sin identificador personal único, se aplica una deduplicación determinista por clave clínica compuesta. En el Capítulo~III se documentan los criterios de inclusión, exclusión y trazabilidad que conducen a la cohorte analítica final ($n = 64\,790$ registros a partir de $64\,915$ registros iniciales).
 \end{cambioBloque}
 
 \subsection{Delimitación temporal}
 \label{sec:delimitacion_temporal}
 
 \begin{cambioBloque}
-Se considerarán los diagnósticos registrados entre los años 2015 y 2023. Se deberá especificar la versión de SEER utilizada y la fecha de corte del seguimiento. No se debe afirmar que todos los registros cuentan con cinco años de seguimiento, porque el periodo de diagnóstico no es equivalente al periodo de seguimiento. La cobertura efectiva, la fecha de corte, la proporción de censura y la mediana de seguimiento se verificarán antes de modelar y se reportarán como parte de la descripción de los datos.
+Se analizan los diagnósticos registrados en el \gls{rhcsp} entre enero de 2000 y el 25 de agosto de 2026 (año 2026 incompleto), con fecha máxima de última información (\texttt{DTULTINFO}) al 30 de septiembre de 2026. Dado que el periodo de diagnóstico no equivale al tiempo de seguimiento efectivo, los horizontes de evaluación dependientes del tiempo se fijan en 1, 3 y 5 años (12, 36 y 60 meses), incorporando ponderación \gls{ipcw} y validación temporal prospectiva ($\le 2016$ frente a $\ge 2017$).
 \end{cambioBloque}
 
 \subsection{Delimitación teórica y tecnológica}
 \label{sec:delimitacion_teorica}
 
 \begin{cambioBloque}
-La investigación se centrará en el preprocesamiento de datos estructurados, la ingeniería de características, el desarrollo y la optimización de modelos ensemble, la evaluación de supervivencia y la interpretación mediante SHAP. Se considerarán modelos de análisis de supervivencia que manejan censura a la derecha, así como algoritmos de aprendizaje automático adecuados para datos tabulares. La comparación se realizará dentro de un procedimiento común de optimización y evaluación en datos independientes, bajo las directrices de \gls{tripodai} \parencite{collins2024tripod}.
+La investigación se centra en el preprocesamiento de datos clínicos tabulares, la ingeniería de características basales, el desarrollo y optimización de modelos ensemble de supervivencia (\xgboost{}-Cox, \xgboost{}-\gls{aft} y su combinación ponderada frente a regresión de Cox penalizada), la evaluación de discriminación y calibración bajo censura a la derecha y riesgos competitivos, y el análisis mediante \gls{shap}, siguiendo las directrices \gls{tripodai} \parencite{collins2024tripod}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-No se incluirá procesamiento de imágenes médicas, análisis genómico ni automatización del diagnóstico clínico. Tampoco se utilizarán variables posteriores al diagnóstico que comprometan la validez temporal del modelo. La optimización se limitará a estrategias de búsqueda sobre un espacio de hiperparámetros explícito, aplicadas exclusivamente sobre las particiones de entrenamiento y validación.
+No se incluye procesamiento de imágenes médicas, análisis genómico ni automatización del diagnóstico clínico. Tampoco se utilizan en los modelos principales variables terapéuticas posteriores a la primera consulta hospitalaria (\texttt{DTCONSULT}), las cuales se reservan exclusivamente para cuantificar el sesgo de tiempo inmortal. La optimización se limita a la búsqueda bayesiana sobre un espacio de hiperparámetros explícito en entrenamiento y validación, preservando el conjunto de prueba independiente.
 \end{cambioBloque}
 
 \section{Justificación de la investigación}
@@ -192,18 +191,18 @@ No se incluirá procesamiento de imágenes médicas, análisis genómico ni auto
 \label{sec:justificacion_teorica}
 
 \begin{cambioBloque}
-La investigación aporta evidencia sobre el efecto de la ingeniería de características y de la optimización de hiperparámetros en modelos ensemble que predicen la supervivencia de pacientes con cáncer de pulmón bajo censura a la derecha. La literatura consultada reporta el rendimiento de configuraciones puntuales, por lo que no siempre permite determinar cuánto de ese rendimiento proviene de la estructura del modelo, cuánto de la representación de las variables y cuánto de la búsqueda efectuada sobre los datos.
+La investigación aporta evidencia empírica sobre el efecto de la ingeniería de características basales y de la optimización de hiperparámetros en modelos ensemble que predicen la supervivencia específica en cáncer de pulmón bajo censura a la derecha y riesgos competitivos. La literatura consultada suele reportar configuraciones puntuales o formulaciones binarias estáticas, sin desagregar cuánto del rendimiento proviene de la representación clínica de las variables, cuánto de las interacciones no lineales de los modelos ensemble y cuánto de la búsqueda de hiperparámetros.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Frente a ello, el presente estudio permite contrastar, de manera cuantitativa, si las mejoras observadas durante la optimización persisten cuando el modelo se evalúa en datos independientes. Asimismo, este documento no asume que la optimización o el uso de SHAP mejoren necesariamente los indicadores: tal mejora es objeto de contraste experimental.
+Frente a ello, el presente estudio contrasta cuantitativamente la persistencia de las ganancias en un conjunto de prueba independiente, en validación cruzada y en validación temporal prospectiva, evaluando además de forma objetiva el alcance de la parsimonia y explicabilidad con \gls{shap}.
 \end{cambioBloque}
 
 \subsection{Justificación práctica}
 \label{sec:justificacion_practica}
 
 \begin{cambioBloque}
-Los servicios de salud con recursos limitados requieren criterios verificables antes de incorporar un modelo predictivo a su operación. El procedimiento propuesto produce evidencia comprobable sobre cuándo un modelo ensemble optimizado rinde mejor que su configuración de referencia, con qué costo de búsqueda y con qué nivel de calibración, lo cual es indispensable para decidir si su adopción está justificada. Asimismo, el análisis mediante SHAP orienta a los profesionales clínicos sobre las variables que el modelo considera relevantes, sin sustituir el juicio médico ni establecer relaciones causales.
+Los servicios de salud con recursos limitados requieren criterios verificables antes de incorporar herramientas predictivas a su gestión clínica. El procedimiento desarrollado proporciona evidencia comprobable sobre el desempeño discriminativo, la calibración probabilística y la transportabilidad institucional de modelos ensemble frente a modelos estadísticos de referencia, distinguiendo cuándo conviene priorizar el ordenamiento de riesgo frente a probabilidades absolutas calibradas. Asimismo, el análisis \gls{shap} transparenta las variables que sustentan cada predicción sin sustituir el juicio médico ni atribuir relaciones causales.
 \end{cambioBloque}
 
 \subsection{Justificación metodológica}
@@ -215,10 +214,10 @@ El estudio incorpora las directrices de \gls{tripodai} \parencite{collins2024tri
 
 \begin{cambioBloque}
 \begin{enumerate}
-    \item controla la fuga de información, garantizando que las predicciones utilicen variables disponibles en el momento basal del diagnóstico \parencite{vandemortel2025leakage};
-    \item separa las particiones de entrenamiento, validación y prueba, de modo que la búsqueda de hiperparámetros y la selección de características no consulten los datos de prueba;
-    \item evalúa la discriminación y la calibración probabilística mediante el índice de concordancia, el área bajo la curva dependiente del tiempo, el \textit{Brier Score} y el \textit{Integrated Brier Score} \parencite{zhu2025brier};
-    \item analiza la interpretabilidad del modelo ensemble con valores \gls{shap}, sin atribuirles carácter causal \parencite{salih2024shap}.
+    \item controla estrictamente la fuga de información y el sesgo de tiempo inmortal, garantizando que las predicciones utilicen solo variables disponibles en la primera consulta hospitalaria (\texttt{DTCONSULT}) \parencite{vandemortel2025leakage};
+    \item separa particiones independientes de entrenamiento, validación y prueba, complementadas con validación cruzada de cinco pliegues y validación temporal prospectiva;
+    \item evalúa por separado la discriminación y la calibración probabilística bajo riesgos competitivos mediante el índice de concordancia, el área bajo la curva dependiente del tiempo, el \textit{Brier Score} escalado \gls{ipcw} y curvas frente a Aalen-Johansen \parencite{zhu2025brier};
+    \item audita la parsimonia dimensional e interpreta los modelos ensemble mediante valores \gls{shap}, sin atribuirles carácter causal \parencite{salih2024shap}.
 \end{enumerate}
 \end{cambioBloque}
 
@@ -226,11 +225,11 @@ El estudio incorpora las directrices de \gls{tripodai} \parencite{collins2024tri
 \label{sec:justificacion_tecnologica}
 
 \begin{cambioBloque}
-Desde la perspectiva de la ingeniería de sistemas y ciencia de datos, se diseña un procedimiento computacional reproducible para datos tabulares clínicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo, interpretabilidad y costo computacional de la búsqueda de hiperparámetros en arquitecturas ensemble basadas en árboles y en modelos de supervivencia.
+Desde la perspectiva de la ingeniería informática y de sistemas, se diseña e implementa un pipeline computacional reproducible para datos oncológicos tabulares de gran volumen ($n = 64\,790$). Este flujo cuantifica el equilibrio operativo entre rendimiento predictivo, calibración, interpretabilidad y costo computacional de la optimización bayesiana en arquitecturas ensemble basadas en árboles de supervivencia.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Con ello se facilita su eventual integración en sistemas de información hospitalaria con infraestructura estándar. Para tal fin, el espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto se fijan en el Capítulo~III (sección~\ref{sec:optimizacion}).
+Con ello se sientan bases técnicas auditables para su eventual validación externa e integración en sistemas de información hospitalaria con infraestructura estándar. El espacio de hiperparámetros, la estrategia de búsqueda y el presupuesto se especifican en el Capítulo~III (sección~\ref{sec:optimizacion}).
 \end{cambioBloque}
 
 \section{Objetivos de la investigación}
@@ -240,7 +239,7 @@ Con ello se facilita su eventual integración en sistemas de información hospit
 \label{sec:objetivo_general}
 
 \begin{cambioBloque}
-\colorProceso{Optimizar el rendimiento predictivo} de un \colorMetodo{modelo ensemble mediante ingeniería de características y selección con SHAP} para la predicción de la \colorContexto{supervivencia en pacientes con cáncer de pulmón registrados en la base de datos SEER durante el periodo 2015-2023}.
+\colorProceso{Optimizar el rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}.
 \end{cambioBloque}
 
 \subsection{Objetivos específicos}
@@ -248,8 +247,8 @@ Con ello se facilita su eventual integración en sistemas de información hospit
 
 \begin{cambioBloque}
 \begin{itemize}
-    \item[\textbf{OE1:}] \colorProceso{Realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos de \colorContexto{SEER} para identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia de pacientes con cáncer de pulmón}.
-    \item[\textbf{OE2:}] \colorProceso{Desarrollar y optimizar} un \colorMetodo{modelo ensemble mediante algoritmos de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en pacientes con cáncer de pulmón}.
-    \item[\textbf{OE3:}] \colorProceso{Aplicar} \colorMetodo{SHAP} para \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones del modelo ensemble optimizado para la supervivencia de pacientes con cáncer de pulmón}.
+    \item[\textbf{OE1:}] \colorProceso{Realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} para construir \colorMetodo{variables predictivas basales} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}.
+    \item[\textbf{OE2:}] \colorProceso{Desarrollar y optimizar} \colorMetodo{modelos ensemble de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}.
+    \item[\textbf{OE3:}] \colorProceso{Aplicar} \colorMetodo{SHAP} para \colorProceso{evaluar la parsimonia dimensional e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}.
 \end{itemize}
 \end{cambioBloque}

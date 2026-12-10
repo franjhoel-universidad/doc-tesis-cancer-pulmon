@@ -1,7 +1,7 @@
 % tesis/chapters/02_marco_teorico.tex
 % Capítulo II: Marco Teórico
 % Antecedentes, bases teóricas y definición de términos para el estudio de
-% supervivencia en cáncer de pulmón con SEER, modelos ensemble y SHAP.
+% supervivencia en cáncer de pulmón utilizando el RHC/SP, modelos ensemble y SHAP.
 
 \chapter{Marco teórico}
 
@@ -9,7 +9,7 @@
 \label{sec:antecedentes}
 
 \begin{cambioBloque}
-Los antecedentes se seleccionaron por su pertinencia con la predicción de supervivencia a partir de datos clínicos oncológicos y con los procedimientos de entrenamiento, validación, optimización e interpretación de modelos. Para fines de esta revisión se distingue, en cada estudio, el tipo de desenlace modelado, la población estudiada y el grado de relación con la base de datos SEER. Esta distinción permite identificar qué aportes son directamente aplicables al problema y cuáles constituyen fundamento metodológico.
+Los antecedentes se seleccionaron por su pertinencia con la predicción de supervivencia a partir de datos clínicos oncológicos y con los procedimientos de entrenamiento, validación, optimización e interpretación de modelos. Para fines de esta revisión se distingue, en cada estudio, el tipo de desenlace modelado, la población estudiada y el grado de relación con registros clínicos oncológicos estructurados como el \gls{rhcsp}. Esta distinción permite identificar qué aportes son directamente aplicables al problema y cuáles constituyen fundamento metodológico.
 \end{cambioBloque}
 
 \subsection{Antecedentes internacionales}
@@ -47,11 +47,19 @@ Su relevancia se encuentra en la aplicación de diferentes modelos predictivos e
 \end{cambioBloque}
 
 \begin{cambioBloque}
-\textcite{cardoso2026cross}, en el artículo ``Cross-cancer survival prediction using machine learning models'', desarrollaron modelos de aprendizaje automático destinados a predecir la supervivencia en diferentes tipos de cáncer. El estudio constituye un antecedente sobre el uso de modelos ensemble y técnicas de optimización en datos oncológicos, aunque no emplea la base de datos SEER ni un enfoque centrado en la ingeniería de características y la interpretación mediante SHAP.
+\textcite{cardoso2026cross}, en el artículo ``Cross-cancer survival prediction using machine learning models'', desarrollaron modelos con \xgboost{} y \lightgbm{} para predecir la supervivencia a tres años en diferentes tipos de cáncer, empleando datos del \gls{rhcsp} entre 2000 y 2019. Constituye el antecedente internacional más cercano por compartir la misma fuente hospitalaria de datos; sin embargo, formula el problema como una clasificación binaria a un horizonte fijo, sin modelar el tiempo hasta el evento, la censura a la derecha ni los riesgos competitivos, ni integrar un protocolo de auditoría e interpretabilidad con \gls{shap}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-En consecuencia, su aporte se relaciona con la comparación sistemática de algoritmos y con la necesidad de documentar los procedimientos de validación, aspectos metodológicos que se retoman en esta investigación.
+En consecuencia, su aporte valida la utilidad del \gls{rhcsp} para el modelado predictivo oncológico y sirve como referencia directa de contraste metodológico. La presente investigación supera la formulación binaria al incorporar el tiempo hasta el evento, la censura, los eventos competidores, la optimización bayesiana de modelos ensemble de supervivencia y el análisis mediante \gls{shap}.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+\textcite{xie2025multicenter}, en el estudio ``Development of a machine learning-based prognostic model for survival prediction in patients with lung cancer brain metastases using multicenter clinical data'', evaluaron pipelines de aprendizaje automático de supervivencia —incluyendo variantes de \xgboost{} y bosques aleatorios— sobre cohortes clínicas multicéntricas y registros oncológicos para estimar perfiles de riesgo en cáncer de pulmón avanzado.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+Su aporte confirma la capacidad de los modelos basados en árboles para estratificar pronósticos complejos en oncología torácica, aunque subraya la necesidad de auditar la calibración probabilística en presencia de eventos competidores y de evaluar la transferibilidad institucional fuera de la red de origen.
 \end{cambioBloque}
 
 \subsection{Antecedentes nacionales}
@@ -105,7 +113,7 @@ Sin embargo, los datos corresponden a un establecimiento específico y no deben 
 \subsection{Síntesis de los antecedentes y vacío de investigación}
 
 \begin{cambioBloque}
-Los antecedentes internacionales muestran que el aprendizaje automático y el aprendizaje profundo se han utilizado para estimar la supervivencia de pacientes con cáncer de pulmón mediante diferentes fuentes de información clínica. Las investigaciones de \textcite{didier2024meta}, \textcite{jin2023deepsurv}, \textcite{astley2024calibration} y \textcite{yuan2025bias} permiten reconocer la diversidad de algoritmos y enfoques aplicados a este problema. El trabajo de \textcite{jin2023deepsurv} resulta especialmente cercano porque emplea SEER y un desenlace de supervivencia con censura, mientras que \textcite{cardoso2026cross} aporta evidencia sobre la comparación de modelos en datos oncológicos.
+Los antecedentes internacionales muestran que el aprendizaje automático y el aprendizaje profundo se han utilizado para estimar la supervivencia de pacientes con cáncer de pulmón mediante diferentes fuentes de información clínica. Las investigaciones de \textcite{didier2024meta}, \textcite{jin2023deepsurv}, \textcite{astley2024calibration}, \textcite{yuan2025bias} y \textcite{xie2025multicenter} permiten reconocer la diversidad de algoritmos y enfoques aplicados a este problema. El trabajo de \textcite{cardoso2026cross} resulta especialmente directo por compartir la cohorte del \gls{rhcsp} (bajo clasificación binaria), mientras que \textcite{jin2023deepsurv} aporta referencia metodológica sobre el modelado de supervivencia con censura en registros poblacionales como SEER.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -113,7 +121,7 @@ En el ámbito nacional, los trabajos de \textcite{galvez2023real}, \textcite{gag
 \end{cambioBloque}
 
 \begin{cambioBloque}
-A partir de estos antecedentes, se identifica la necesidad de desarrollar una investigación que se enfoque en la optimización de un modelo ensemble mediante ingeniería de características y selección con SHAP para estimar la supervivencia de pacientes con cáncer de pulmón, utilizando la base de datos SEER durante el periodo 2015--2023.
+A partir de estos antecedentes, se identifica la necesidad de desarrollar una investigación enfocada en la optimización de modelos ensemble mediante \gls{shap} para predecir la supervivencia específica en cáncer de pulmón como un problema de tiempo hasta el evento bajo riesgos competitivos, utilizando el \gls{rhcsp} durante el periodo 2000--2026.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -124,22 +132,22 @@ En particular, la investigación considera como aspectos relevantes el tratamien
 
 \section{Bases teóricas}
 
-\subsection{Cáncer de pulmón y datos de SEER}
+\subsection{Cáncer de pulmón y el Registro Hospitalario de Cáncer de São Paulo (RHC/SP)}
 
 \begin{cambioBloque}
 El cáncer de pulmón engloba un conjunto diverso de neoplasias malignas con comportamiento biológico y agresividad disímiles. La clasificación anatomopatológica distingue el \gls{nsclc}, que representa cerca del 85\% de los casos y comprende principalmente el adenocarcinoma y el carcinoma epidermoide, y el \gls{sclc}, que abarca el 15\% restante y se caracteriza por una proliferación celular rápida y un pronóstico desfavorable \parencite{bray2024globocan,didier2024meta}.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-La extensión anatómica se evalúa mediante el sistema \gls{tnm}, que combina el tamaño y la invasión del tumor primario, la afectación de ganglios regionales y la presencia de metástasis a distancia. Aunque esta clasificación define los estadios y orienta las decisiones terapéuticas, resulta insuficiente como predictor univariado de la supervivencia individual, porque no integra la edad, el tipo histológico, el grado tumoral ni otras características demográficas y clínicas del paciente. Por ello, el modelado predictivo requiere considerar un conjunto amplio de variables y evaluar su contribución conjunta.
+La extensión anatómica se evalúa mediante el sistema \gls{tnm}, que combina el tamaño y la invasión del tumor primario, la afectación de ganglios regionales y la presencia de metástasis a distancia. Aunque esta clasificación define los estadios y orienta las decisiones terapéuticas, resulta insuficiente como predictor univariado de la supervivencia individual, porque no integra la edad, el tipo histológico, los tiempos de atención ni otras características demográficas y asistenciales del paciente. Por ello, el modelado predictivo requiere considerar un conjunto amplio de variables y evaluar su contribución conjunta.
 \end{cambioBloque}
 
 \begin{cambioBloque}
-La base de datos \gls{seer} reúne registros de cáncer de base poblacional y proporciona información sobre características demográficas, fecha de diagnóstico, localización y morfología tumoral, estadio, tratamiento y seguimiento de la supervivencia. Su documentación oficial describe los diccionarios de variables, los códigos de la \gls{cieo3}, las reglas de codificación y los periodos de disponibilidad \parencite{seer2025docs}. El acceso a estos registros permite construir cohortes retrospectivas y analizar la supervivencia de pacientes oncológicos en un contexto poblacional amplio.
+Esta investigación utiliza el \gls{rhcsp}, un registro hospitalario de tumores coordinado por la \gls{fosp} del estado de São Paulo \parencite{fosp2024dicionario,fosp2025sisrhc}. El registro consolida variables demográficas, fechas de consulta y diagnóstico, topografía (\texttt{TOPOGRUP} = C34), morfología codificada según \gls{cieo3}, estadio clínico, modalidad de atención hospitalaria y estado vital en la última información (\texttt{ULTINFO}: vivo con cáncer, vivo SOE, óbito por cáncer y óbito por otras causas SOE).
 \end{cambioBloque}
 
 \begin{cambioBloque}
-El uso de SEER exige atender la heterogeneidad de codificación entre periodos, la disponibilidad diferencial de variables y la presencia de valores faltantes o categorías especiales. Asimismo, varias variables de tratamiento o de seguimiento pueden registrarse después del diagnóstico, por lo que su incorporación como predictores debe evaluarse con una regla explícita de admisibilidad temporal \parencite{vandemortel2025leakage}.
+El uso del \gls{rhcsp} exige atender cadenas vacías, valores faltantes, categorías poco frecuentes y ausencia de identificador único de persona. Asimismo, las variables de tratamiento y seguimiento se registran con posterioridad a la primera consulta hospitalaria (\texttt{DTCONSULT}), por lo que su admisibilidad como predictores requiere una regla temporal explícita para evitar fuga de información y sesgo de tiempo inmortal \parencite{vandemortel2025leakage}.
 \end{cambioBloque}
 
 \subsection{Aprendizaje automático sobre datos tabulares y modelos ensemble}
@@ -157,7 +165,7 @@ El algoritmo \lightgbm{} introduce el muestreo unilateral basado en gradientes y
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Los modelos ensemble combinan varios aprendices para obtener una predicción agregada. En datos tabulares, las estrategias más frecuentes son el \textit{bagging} de árboles, la potenciación de gradiente y el apilamiento de modelos. Los bosques aleatorios de supervivencia (\gls{rsf}) constituyen un caso particular de ensemble basado en árboles, en el que cada árbol se ajusta sobre una muestra bootstrap y los nodos se dividen con un criterio adaptado a la censura.
+Los modelos ensemble combinan múltiples aprendices para obtener una estimación agregada más robusta. En el análisis de supervivencia sobre datos tabulares se distinguen dos niveles complementarios: (a) \textit{ensembles homogéneos basados en potenciación de gradiente}, como \xgboost{}-Cox (que optimiza la verosimilitud parcial de Cox con estimador de riesgo basal de Breslow) y \xgboost{}-\gls{aft} (que modela el logaritmo del tiempo de supervivencia sin requerir proporcionalidad de riesgos \parencite{barnwal2022survival}), además de los bosques aleatorios de supervivencia (\gls{rsf}); y (b) \textit{ensembles heterogéneos multimodelo}, que combinan mediante promediado ponderado de rangos o probabilidades las salidas de familias distintas de supervivencia.
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -201,13 +209,13 @@ T = \min(T^*, C), \quad \delta = \mathbb{I}(T^* \le C)
 \end{equation}
 
 \begin{cambioBloque}
-El parámetro $\delta$ indica si el evento fue observado ($\delta = 1$) o si el seguimiento se interrumpió antes de observarlo ($\delta = 0$). La estimación de la supervivencia utiliza la información parcial de las observaciones censuradas, mientras que una formulación binaria a un horizonte fijo descarta los casos cuyo seguimiento no alcanza ese horizonte, introduciendo un sesgo de selección \parencite{denfeld2023survival,wiegrebe2024deep}. Por esta razón, el desenlace principal de esta investigación es la supervivencia global con censura a la derecha.
+El parámetro $\delta$ indica si el evento fue observado ($\delta = 1$) o si el seguimiento se interrumpió antes de observarlo ($\delta = 0$). La estimación de la supervivencia utiliza la información parcial de las observaciones censuradas, mientras que una formulación binaria a un horizonte fijo descarta los casos cuyo seguimiento no alcanza ese horizonte, introduciendo un sesgo de selección \parencite{denfeld2023survival,wiegrebe2024deep}. Por esta razón, esta investigación modela explícitamente el tiempo hasta el evento con censura a la derecha.
 \end{cambioBloque}
 
 \subsection{Riesgos competitivos}
 
 \begin{cambioBloque}
-Cuando el evento de interés es la muerte por cáncer y existen otras causas de muerte que impiden observarlo, las muertes por otras causas no son censuras ordinarias, sino eventos competitivos \parencite{monterrubio2024competing}. Ignorar esta estructura puede sobreestimar la probabilidad acumulada del evento de interés. La presente investigación adopta la supervivencia global como desenlace principal y reserva el análisis de riesgos competitivos como análisis secundario exploratorio, condicionado a que la calidad de la codificación de la causa de muerte permita distinguir las categorías \parencite{vangeloven2022validation}.
+Cuando el evento de interés es la muerte por cáncer y existen otras causas de muerte que impiden observarlo, las muertes por otras causas no son censuras ordinarias, sino eventos competitivos \parencite{monterrubio2024competing}. Ignorar esta estructura mediante el complemento de Kaplan-Meier ($1 - \hat{S}_{\text{KM}}(t)$) sobreestima sistemáticamente la probabilidad acumulada del evento de interés. En consecuencia, la presente investigación adopta como desenlace primario la \textbf{supervivencia específica por cáncer de pulmón} bajo un enfoque \textit{cause-specific} para el ordenamiento de riesgos, evaluando las probabilidades absolutas y la calibración a 1, 3 y 5 años frente a la función de incidencia acumulada no paramétrica de Aalen-Johansen y mediante ponderación \gls{ipcw} \parencite{vangeloven2022validation}.
 \end{cambioBloque}
 
 \subsection{Ingeniería de características}
@@ -227,7 +235,7 @@ La selección de características busca reducir la dimensionalidad y conservar l
 \end{cambioBloque}
 
 \begin{cambioBloque}
-SHAP proporciona una descomposición aditiva de la predicción de un modelo en contribuciones de sus características, basada en los valores de Shapley de la teoría de juegos cooperativos \parencite{lundberg2017unified,salih2024shap}. Para un modelo $f$ y una instancia $x$, la explicación se expresa como:
+SHAP proporciona una descomposición aditiva de la predicción de un modelo en contribuciones de sus características, basada en los valores de Shapley de la teoría de juegos cooperativos \parencite{krzyzinski2023survshap,salih2024shap}. Para un modelo $f$ y una instancia $x$, la explicación se expresa como:
 \end{cambioBloque}
 
 \begin{equation}
@@ -285,13 +293,13 @@ cuya integral define el \gls{ibs}. El \gls{auc} dependiente del tiempo se estima
 \end{cambioBloque}
 
 \begin{cambioBloque}
-La \textbf{métrica principal de contraste} se fija antes de ejecutar los experimentos: el \gls{cindex} de Harrell sobre el conjunto de prueba. El área bajo la curva dependiente del tiempo, el \textit{Brier Score} y el \gls{ibs} se establecen como métricas de discriminación y calibración complementarias. No se utiliza la exactitud (\textit{accuracy}) como métrica principal, porque no representa adecuadamente el tiempo hasta el evento ni la censura. Todas las métricas se reportan en el conjunto de prueba independiente.
+La \textbf{métrica principal de contraste} para el ordenamiento global de riesgo es el \gls{cindex} de Harrell sobre el conjunto de prueba independiente. De forma complementaria, se evalúan en los horizontes de 1, 3 y 5 años el área bajo la curva dependiente del tiempo ($\text{AUC}(t)$), el \textit{Brier Score} y el \textit{Brier Score} escalado con ponderación \gls{ipcw} bajo riesgos competitivos, junto con curvas de calibración por deciles frente a la incidencia acumulada de Aalen-Johansen. No se utiliza la exactitud (\textit{accuracy}) como métrica principal porque no representa el tiempo hasta el evento ni la censura.
 \end{cambioBloque}
 
 \subsection{Interpretabilidad de los modelos}
 
 \begin{cambioBloque}
-Para garantizar la interpretabilidad clínica, se emplean los valores \gls{shap} \parencite{salih2024shap,lundberg2017unified}, basados en la teoría de juegos cooperativos, que calculan la contribución marginal aditiva de cada variable a la predicción individual. Su uso persigue dos finalidades: identificar los factores de riesgo clínico de mayor peso y verificar que los predictores relevantes correspondan a información disponible en el momento basal. La atribución SHAP describe cómo el modelo utiliza las variables; no establece relaciones causales entre ellas y el desenlace.
+Para garantizar la interpretabilidad clínica, se emplean los valores \gls{shap} \parencite{salih2024shap,krzyzinski2023survshap}, basados en la teoría de juegos cooperativos, que calculan la contribución marginal aditiva de cada variable a la predicción individual. Su uso persigue dos finalidades: identificar los factores de riesgo clínico de mayor peso y verificar que los predictores relevantes correspondan a información disponible en el momento basal. La atribución SHAP describe cómo el modelo utiliza las variables; no establece relaciones causales entre ellas y el desenlace.
 \end{cambioBloque}
 
 \subsection{Fuga de información}
@@ -308,7 +316,7 @@ Por ello, su control se aborda mediante la definición explícita del momento ba
 \subsection{Reproducibilidad}
 
 \begin{cambioBloque}
-La reproducibilidad exige que otro investigador, con los mismos datos y el mismo procedimiento, obtenga resultados equivalentes. En este trabajo se concreta en: registro de la versión de SEER y de los criterios de selección; fijación de semillas y de las particiones; documentación del espacio y del presupuesto de búsqueda; publicación del código de la canalización de experimentos, y reporte conforme a \gls{tripodai} \parencite{collins2024tripod}. Toda cifra presentada como resultado de un experimento deberá provenir de la ejecución documentada de dicho procedimiento; los resultados no se anticipan en este plan de tesis.
+La reproducibilidad exige que otro investigador, con los mismos datos y el mismo procedimiento, obtenga resultados equivalentes. En este trabajo se concreta en: registro del archivo fuente del \gls{rhcsp} (2000--2026) y de los criterios deterministas de depuración; fijación de la semilla aleatoria y de las particiones; documentación del espacio y del presupuesto de búsqueda; versionamiento del código del pipeline experimental, y reporte guiado por \gls{tripodai} \parencite{collins2024tripod}. Todas las cifras, tablas y figuras presentadas en el Capítulo~IV provienen directamente de la ejecución documentada y verificable de dicho procedimiento.
 \end{cambioBloque}
 
 \section{Definición de términos básicos}
