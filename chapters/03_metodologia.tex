@@ -62,16 +62,36 @@ Las hipótesis se formulan en coherencia con el desenlace, los modelos y las mé
 \subsection{Hipótesis general}
 
 \begin{cambioBloque}
-\textbf{HG:} La \colorProceso{optimización del rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} permite mejorar la predicción de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}.
+\textbf{Hipótesis alterna ($H_a$):} La \colorProceso{optimización} de \colorMetodo{modelos ensemble mediante SHAP} mejora significativamente el rendimiento predictivo de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP} (incrementando el $C$-index de Harrell y el $\text{AUC}(t)$, y mejorando la calibración en el \textit{Brier Score} escalado \gls{ipcw}) frente a los modelos de supervivencia de referencia sin optimizar.
+\end{cambioBloque}
+
+\begin{cambioBloque}
+\textbf{Hipótesis nula ($H_0$):} La optimización de modelos ensemble mediante SHAP no mejora significativamente el rendimiento predictivo de la supervivencia en cáncer de pulmón utilizando el RHC/SP frente a los modelos de supervivencia de referencia sin optimizar.
 \end{cambioBloque}
 
 \subsection{Hipótesis específicas}
 
 \begin{cambioBloque}
+\textbf{Hipótesis específica 1 — Caracterización:}
 \begin{itemize}
-    \item[\textbf{HE1:}] El \colorProceso{preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} permiten identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}.
-    \item[\textbf{HE2:}] El \colorProceso{desarrollo y la optimización} de \colorMetodo{modelos ensemble mediante algoritmos de aprendizaje automático} mejoran el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón}.
-    \item[\textbf{HE3:}] La aplicación de \colorMetodo{SHAP} permite \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}.
+    \item[\textbf{Hipótesis alterna ($H_{a1}$):}] La \colorProceso{caracterización} de los registros clínicos y demográficos con censura a la derecha y riesgos competitivos del \colorContexto{RHC/SP (2000--2026)}, junto con el \colorProceso{preprocesamiento y la ingeniería de características} libres de fuga temporal, permiten construir un conjunto de \colorMetodo{variables predictivas relevantes} que incrementa significativamente la capacidad discriminativa ($C$-index) respecto al conjunto de variables base ($R_0 \to R_2$).
+    \item[\textbf{Hipótesis nula ($H_{01}$):}] La caracterización de los registros del RHC/SP (2000--2026) junto con el preprocesamiento y la ingeniería de características no permiten construir un conjunto de variables predictoras que incremente significativamente la capacidad discriminativa respecto al conjunto de variables base.
+\end{itemize}
+\end{cambioBloque}
+
+\begin{cambioBloque}
+\textbf{Hipótesis específica 2 — Diseño:}
+\begin{itemize}
+    \item[\textbf{Hipótesis alterna ($H_{a2}$):}] El \colorProceso{diseño y la optimización} de \colorMetodo{modelos ensemble de supervivencia} con ingeniería de características, ajuste bayesiano de hiperparámetros y análisis de parsimonia dimensional \colorMetodo{mediante valores SHAP} alcanzan una capacidad discriminativa adecuada ($C\text{-index} > 0.70$ y $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años) identificando un subconjunto reducido de características que concentra la mayor parte de la atribución predictiva frente al conjunto completo de variables.
+    \item[\textbf{Hipótesis nula ($H_{02}$):}] El diseño y la optimización de modelos ensemble de supervivencia con ingeniería de características, ajuste de hiperparámetros y análisis mediante valores SHAP no alcanzan una capacidad discriminativa adecuada ($C\text{-index} \le 0.70$ o $\text{AUC}(t) \le 0.75$) ni identifican un subconjunto reducido que concentre la señal predictiva.
+\end{itemize}
+\end{cambioBloque}
+
+\begin{cambioBloque}
+\textbf{Hipótesis específica 3 — Validación:}
+\begin{itemize}
+    \item[\textbf{Hipótesis alterna ($H_{a3}$):}] En la evaluación sobre particiones de prueba independientes, validación cruzada y validación temporal prospectiva, los \colorMetodo{modelos ensemble optimizados} superan estadísticamente a los modelos de supervivencia de referencia (regresión de riesgos proporcionales de Cox basal y Cox \textit{ridge}) en discriminación ($C$-index de Harrell y $\text{AUC}(t)$) y calibración (\textit{Brier Score} y \textit{Brier Score} escalado \gls{ipcw}), conservando consistencia clínica y ausencia de fuga temporal en las atribuciones explicativas obtenidas \colorMetodo{mediante SHAP}.
+    \item[\textbf{Hipótesis nula ($H_{03}$):}] En la evaluación sobre particiones de prueba independientes, los modelos ensemble optimizados no superan estadísticamente a los modelos de supervivencia de referencia en las métricas establecidas ni conservan consistencia explicativa mediante SHAP.
 \end{itemize}
 \end{cambioBloque}
 
@@ -260,7 +280,7 @@ El número de variables derivadas se mantiene acotado para evitar un aumento inn
 \label{sec:seleccion_caracteristicas}
 
 \begin{cambioBloque}
-Para contrastar HE1 se define una \textbf{ablación progresiva} con tres configuraciones basales sobre la misma partición estratificada:
+Para contrastar $H_{a1}/H_{01}$ se define una \textbf{ablación progresiva} con tres configuraciones basales sobre la misma partición estratificada:
 \end{cambioBloque}
 
 \begin{cambioBloque}
@@ -410,9 +430,9 @@ Las comparaciones son \textbf{emparejadas}: cada configuración optimizada se co
 \begin{cambioBloque}
 \begin{itemize}
     \item \textbf{Intervalos de confianza:} para el $C$-index y sus diferencias emparejadas $\Delta C$ se emplea \textbf{bootstrap por paciente} ($B = 500$ réplicas, \texttt{seed = 42}), con intervalos percentiles del 95\%, respetando el carácter emparejado de las predicciones \parencite{zhu2025brier}.
-    \item \textbf{Contraste de HE1:} se estiman las diferencias progresivas de $C$-index en la ablación basal, $\Delta C_{R_1 - R_0} = C_{R_1} - C_{R_0}$ y $\Delta C_{R_2 - R_1} = C_{R_2} - C_{R_1}$, verificando la ganancia neta de $R_0 \to R_2$ tanto en Cox penalizado como en \xgboost{}-AFT.
-    \item \textbf{Contraste de HE2:} se estima $\Delta C = C_{\text{ensemble}} - C_{\text{referencia}}$ con su intervalo bootstrap del 95\% frente a Cox basal ($R_0$) y Cox \textit{ridge} ($R_2$); la hipótesis se considera apoyada cuando el intervalo excluye el cero a favor de los modelos ensemble \parencite{barnett2022multiple}.
-    \item \textbf{Contraste de HE3:} el análisis SHAP se evalúa mediante la identificación de las variables de mayor contribución global (\texttt{mean|SHAP|}), el análisis de parsimonia dimensional (porcentaje acumulado en los primeros predictores), la verificación de ausencia de variables post-basales y la coherencia clínica de los patrones de riesgo.
+    \item \textbf{Contraste de $H_{a1}$/$H_{01}$ (Caracterización):} se estiman las diferencias progresivas de $C$-index en la ablación basal, $\Delta C_{R_1 - R_0} = C_{R_1} - C_{R_0}$ y $\Delta C_{R_2 - R_1} = C_{R_2} - C_{R_1}$, verificando la ganancia neta de $R_0 \to R_2$ tanto en Cox penalizado como en \xgboost{}-AFT junto con la auditoría anti-fuga temporal.
+    \item \textbf{Contraste de $H_{a2}$/$H_{02}$ (Diseño):} se verifica que los modelos ensemble diseñados y optimizados mediante búsqueda bayesiana TPE alcancen los umbrales de discriminación establecidos ($C\text{-index} > 0.70$ y $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años) y que el análisis \gls{shap} identifique un subconjunto parsimonioso de variables que concentre la mayor parte de la atribución predictiva global (\texttt{mean|SHAP|}).
+    \item \textbf{Contraste de $H_{a3}$/$H_{03}$ (Validación):} se estima $\Delta C = C_{\text{ensemble}} - C_{\text{referencia}}$ con su intervalo bootstrap del 95\% frente a Cox basal ($R_0$) y Cox \textit{ridge} ($R_2$) en prueba independiente, validación cruzada y validación temporal \parencite{barnett2022multiple}, complementado con $\text{AUC}(t)$, \textit{Brier Score} y Brier escalado \gls{ipcw}, y la verificación de coherencia clínica y ausencia de fuga temporal en las atribuciones \gls{shap}.
     \item \textbf{Evaluación por horizontes:} las métricas $\text{AUC}(t)$, \textit{Brier Score} y Brier escalado con ponderación \gls{ipcw} \parencite{hartman2023pitfalls} complementan el $C$-index global evaluando discriminación y calibración a 1, 3 y 5 años bajo riesgos competitivos.
 \end{itemize}
 \end{cambioBloque}
@@ -480,7 +500,7 @@ Se observan las siguientes previsiones:
 \label{sec:correspondencia}
 
 \begin{cambioBloque}
-La Tabla~\ref{tab:objetivos_procedimiento} resume cómo cada uno de los tres objetivos específicos del Capítulo~I se implementa en este diseño y qué hipótesis contrasta en el Capítulo~\ref{cap:experimentacion}. OE1 se vincula con HE1, OE2 con HE2 y OE3 con HE3; las tres hipótesis encuentran en la sección~\ref{sec:comparacion} su definición operativa de contraste.
+La Tabla~\ref{tab:objetivos_procedimiento} resume cómo cada uno de los tres objetivos específicos del Capítulo~I (Caracterización, Diseño y Validación) se implementa en este diseño y qué hipótesis contrasta en el Capítulo~\ref{cap:experimentacion}. OE1 se vincula con $H_{a1}/H_{01}$, OE2 con $H_{a2}/H_{02}$ y OE3 con $H_{a3}/H_{03}$; las tres hipótesis encuentran en la sección~\ref{sec:comparacion} su definición operativa de contraste.
 \end{cambioBloque}
 
 \input{tables/objetivos_procedimiento.tex}

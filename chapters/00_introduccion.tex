@@ -1,49 +1,38 @@
 % tesis/chapters/00_introduccion.tex
 % Introducción estructurada bajo el Sistema de 6 Bloques (Msc. Raúl Huillca, UNSAAC)
+% con codificación cromática por bloque estructural.
 
 \chapter*{Introducción}
 \addcontentsline{toc}{chapter}{Introducción}
 
-\begin{cambioBloque}
+% Bloque 1: Contextualización y problema general (rojo oscuro / guinda)
+{\color{introGuinda}
 El cáncer de pulmón constituye una de las principales causas de mortalidad por neoplasias en el mundo. Las estimaciones globales más recientes registran aproximadamente 2,48 millones de casos nuevos y 1,8 millones de defunciones anuales, con una supervivencia a cinco años que permanece baja en la mayoría de los países \parencite{bray2024globocan}. En el Perú, las estimaciones para 2024 reportan 3\,727 casos nuevos y 3\,100 defunciones anuales por esta enfermedad \parencite{iarc2026peru}.
-\end{cambioBloque}
+}
 
-\begin{cambioBloque}
-El pronóstico asistencial del cáncer de pulmón descansa tradicionalmente en la estadificación anatómica \gls{tnm}. Aunque este sistema es fundamental en el diagnóstico inicial, presenta limitaciones intrínsecas para capturar interacciones multivariadas complejas como la histología, la localización tumoral, el grado de diferenciación, la extensión regional, la presencia de metástasis y las características demográficas del paciente.
-\end{cambioBloque}
+% Bloque 2: Tecnología o enfoque utilizado (azul; siglas en negro)
+{\color{introAzul}
+El pronóstico asistencial del cáncer de pulmón descansa tradicionalmente en la estadificación anatómica \siglaNegra{\gls{tnm}}. Aunque este sistema es fundamental en el diagnóstico inicial, presenta limitaciones intrínsecas para capturar interacciones multivariadas no lineales entre la histología, la localización tumoral, el grado de diferenciación, la extensión regional, la presencia de metástasis y las características demográficas del paciente.
 
-\begin{cambioBloque}
-Por ello, la presente investigación adopta el \colorContexto{Registro Hospitalario de Cáncer de São Paulo (RHC/SP)}, administrado por la \gls{fosp}, que reúne registros hospitalarios estructurados con información demográfica, diagnóstico, características tumorales, atención y seguimiento longitudinal para \colorContexto{predecir la supervivencia en cáncer de pulmón} \parencite{fosp2024dicionario,fosp2025sisrhc}.
-\end{cambioBloque}
+La presente investigación emplea el \siglaNegra{\gls{rhcsp}}, administrado por la \siglaNegra{\gls{fosp}}, que reúne registros hospitalarios poblacionales estructurados con información demográfica, diagnóstico, características tumorales, atención y seguimiento longitudinal de la supervivencia para el periodo 2000--2026 \parencite{fosp2024dicionario,fosp2025sisrhc}.
 
-\begin{cambioBloque}
-Para superar las restricciones de los enfoques tradicionales, los modelos de \gls{ia} sobre datos tabulares han demostrado capacidad discriminativa en oncología. Una revisión sistemática y metaanálisis reciente, que sintetiza 12 estudios y más de 210\,000 pacientes, reportó un estadístico $C$ promedio de 0.78 para los modelos de aprendizaje automático frente a 0.70 de la regresión logística, aunque con heterogeneidad metodológica considerable \parencite{didier2024meta}.
-\end{cambioBloque}
+Para superar las restricciones de los enfoques convencionales, los modelos de \siglaNegra{\gls{ia}} y, en particular, las arquitecturas ensemble de análisis de supervivencia sobre datos tabulares han demostrado mayor capacidad discriminativa al modelar interacciones complejas respetando la censura a la derecha. Una revisión sistemática y metaanálisis reciente, que sintetiza 12 estudios y más de 210\,000 pacientes, reportó un estadístico \siglaNegra{$C$} promedio de 0.78 para los modelos de aprendizaje automático frente a 0.70 de la regresión logística, aunque con heterogeneidad metodológica considerable \parencite{didier2024meta}. Asimismo, investigaciones recientes han aplicado modelos basados en árboles de decisión potenciados por gradiente, bosques de supervivencia y redes neuronales profundas para estimar la supervivencia de pacientes con cáncer de pulmón bajo censura a la derecha \parencite{astley2024calibration,jin2023deepsurv,wiegrebe2024deep,yuan2025bias}.
+}
 
-\begin{cambioBloque}
-En esa misma línea, otras investigaciones recientes han aplicado modelos basados en árboles de decisión, bosques de supervivencia y redes neuronales profundas para estimar la supervivencia de pacientes con cáncer de pulmón bajo censura a la derecha \parencite{jin2023deepsurv,astley2024calibration,yuan2025bias,wiegrebe2024deep}.
-\end{cambioBloque}
+% Bloque 3: Vacío de investigación / Research Gap (verde; siglas en negro)
+{\color{introVerde}
+No obstante estos avances, la literatura presenta vacíos críticos en el tratamiento conjunto de la representación de las características, la optimización de modelos ensemble y la interpretación de las predicciones bajo escenarios de censura y riesgos competitivos. En el propio \siglaNegra{\gls{rhcsp}}, \textcite{cardoso2026cross} formularon la mortalidad a tres años como clasificación binaria, omitiendo la censura a la derecha y los eventos competidores; además, con frecuencia se reportan configuraciones puntuales sin controlar la fuga temporal ni aislar el efecto de la ingeniería de características y la búsqueda de hiperparámetros, mientras que la interpretación mediante \siglaNegra{\gls{shap}} suele limitarse a un plano descriptivo sin integrarse al análisis de parsimonia dimensional ni a la auditoría clínica de las variables \parencite{krzyzinski2023survshap,salih2024shap,vandemortel2025leakage}.
+}
 
-\begin{cambioBloque}
-No obstante estos avances, la literatura presenta vacíos en el tratamiento conjunto de la representación de las características, la \colorProceso{optimización} de \colorMetodo{modelos ensemble} y la interpretación de las predicciones mediante \colorMetodo{SHAP}. En el propio \gls{rhcsp}, \textcite{cardoso2026cross} formularon la mortalidad a tres años como clasificación binaria, omitiendo la censura a la derecha y los riesgos competitivos; además, con frecuencia se reportan configuraciones puntuales sin documentar el efecto de la ingeniería de características ni integrar \gls{shap} de manera explícita en el análisis de variables \parencite{salih2024shap,krzyzinski2023survshap}.
-\end{cambioBloque}
+% Bloque 4: Problema específico identificado (dorado / ocre; siglas en negro)
+{\color{introOcre}
+A partir de esta brecha, el problema específico radica en la ausencia de un protocolo reproducible que articule la caracterización e ingeniería de características libres de fuga temporal, la optimización sistemática de modelos ensemble de supervivencia y el análisis explicativo de parsimonia en registros oncológicos de gran volumen. En consecuencia, la pregunta principal de investigación se formula así: ¿cómo la optimización de modelos ensemble mediante \siglaNegra{\gls{shap}} puede mejorar la predicción de la supervivencia en cáncer de pulmón utilizando el \siglaNegra{\gls{rhcsp}} durante el periodo 2000--2026?
+}
 
-\begin{cambioBloque}
-Ante este escenario, la investigación delimita su problema en la siguiente interrogante: ¿de qué manera \colorProceso{optimizar el rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}? Para responder a esta problemática, se propone \colorProceso{realizar el preprocesamiento y la ingeniería de características} a partir de los registros clínicos y demográficos del \colorContexto{RHC/SP} para construir \colorMetodo{variables predictivas relevantes}, \colorProceso{desarrollar y optimizar} \colorMetodo{modelos ensemble} de supervivencia, y \colorProceso{aplicar} \colorMetodo{SHAP} para \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones de supervivencia en cáncer de pulmón}.
-\end{cambioBloque}
+% Bloque 5: Propuesta u objetivo frente al problema y justificación (rojo oscuro / guinda; siglas en negro)
+{\color{introGuinda}
+Para abordar estas limitaciones, en esta tesis se propone caracterizar y preprocesar los registros clínicos y demográficos del \siglaNegra{\gls{rhcsp}} con ingeniería de características libre de fuga temporal, diseñar y optimizar modelos ensemble de supervivencia integrando búsqueda bayesiana de hiperparámetros y análisis de parsimonia mediante \siglaNegra{\gls{shap}}, y validar su rendimiento en discriminación y calibración mediante el índice de concordancia de Harrell, el área bajo la curva dependiente del tiempo, el \textit{Brier Score} y el \textit{Brier Score} escalado ponderados por \siglaNegra{\gls{ipcw}} frente a modelos de supervivencia de referencia. Científicamente, el estudio aporta evidencia empírica sobre el impacto separado de la ingeniería de características y de la optimización de hiperparámetros bajo censura a la derecha y riesgos competitivos, así como sobre la interpretación de modelos ensemble mediante valores de Shapley. En el plano metodológico, implementa las directrices internacionales del estándar \siglaNegra{\textsc{tripod+ai}} \parencite{collins2024tripod}, mediante un protocolo que separa las particiones de entrenamiento, validación y prueba, controla los sesgos por fuga de información y verifica la coherencia clínica mediante valores \siglaNegra{\gls{shap}} \parencite{salih2024shap}. Desde una perspectiva tecnológica, diseña un marco de experimentación reproducible para procesar datos oncológicos de gran volumen y cuantificar el equilibrio entre rendimiento predictivo, interpretabilidad y costo computacional en modelos ensemble basados en árboles de decisión \parencite{bischl2023hyperparameter,grinsztajn2022tree}.
+}
 
-\begin{cambioBloque}
-Científicamente, el estudio aporta evidencia empírica sobre el efecto de la ingeniería de características y de la optimización de hiperparámetros en datos oncológicos con censura a la derecha y riesgos competitivos, así como sobre la interpretación de modelos ensemble mediante valores de Shapley. En el plano metodológico, la investigación implementa las directrices internacionales del estándar \textsc{tripod+ai} \parencite{collins2024tripod}. Con ello se adopta un protocolo que separa las particiones de entrenamiento, validación y prueba, controla los sesgos por fuga de información y verifica la explicabilidad clínica mediante el análisis de valores \gls{shap} \parencite{salih2024shap}.
-\end{cambioBloque}
-
-\begin{cambioBloque}
-Desde una perspectiva tecnológica, se diseña un marco de experimentación reproducible para el procesamiento de datos oncológicos de gran volumen. Este flujo permite cuantificar el equilibrio operativo entre rendimiento predictivo, interpretabilidad y costo computacional de la búsqueda de hiperparámetros en arquitecturas ensemble basadas en árboles de decisión y en modelos de supervivencia \parencite{grinsztajn2022tree,bischl2023hyperparameter}.
-\end{cambioBloque}
-
-\begin{cambioBloque}
-El documento se organiza en cuatro capítulos, conclusiones, recomendaciones y anexos: el Capítulo I expone el planteamiento del problema, la delimitación, la justificación y los objetivos; mientras que el Capítulo II desarrolla los antecedentes y las bases teóricas del estudio.
-\end{cambioBloque}
-
-\begin{cambioBloque}
-Por su parte, el Capítulo III detalla el diseño metodológico y experimental, con la formulación de las hipótesis, la definición de la cohorte del RHC/SP, del desenlace de supervivencia bajo riesgos competitivos, de los predictores, de la ingeniería de características, del pipeline de optimización, de la validación, de las métricas, de la interpretabilidad mediante SHAP y de las consideraciones éticas. Finalmente, el Capítulo IV documenta la experimentación, el contraste de hipótesis y la discusión, seguidos de las conclusiones, las recomendaciones, las referencias bibliográficas y, en los anexos, la matriz de consistencia de la investigación.
-\end{cambioBloque}
+% Bloque 6: Organización de la tesis (negro; ritmo uniforme de una oración por capítulo)
+El resto del documento se organiza de la siguiente manera: el Capítulo I expone el planteamiento del problema, la delimitación, la justificación y los objetivos de la investigación; el Capítulo II desarrolla los antecedentes y las bases teóricas del estudio; el Capítulo III describe el diseño metodológico y experimental, incluyendo la formulación de hipótesis, la definición de la cohorte del \gls{rhcsp}, el desenlace de supervivencia bajo riesgos competitivos, el control de fuga, la ingeniería de características, la optimización de modelos ensemble, la validación, las métricas, la interpretabilidad con \gls{shap} y las consideraciones éticas; el Capítulo IV presenta los resultados experimentales, el contraste de hipótesis y la discusión frente a la literatura; y, finalmente, se exponen las conclusiones, las recomendaciones, las referencias bibliográficas y los anexos con la matriz de consistencia de la investigación.
