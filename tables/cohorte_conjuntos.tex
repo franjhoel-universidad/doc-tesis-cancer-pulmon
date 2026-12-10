@@ -1,31 +1,27 @@
 % tesis/tables/cohorte_conjuntos.tex
-% Conjuntos de análisis y particiones de la cohorte C34 del RHC/SP.
+% Conjuntos de análisis derivados de la aplicación secuencial de los
+% criterios de selección sobre el RHC/SP (FOSP, 2000-2026).
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Conjuntos de análisis, particiones y esquemas de validación de la cohorte C34 del RHC/SP}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Conjuntos de análisis y regla de formación de cada uno}
 \label{tab:cohorte_conjuntos}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{2.2cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.8cm}}
 \toprule
-\textbf{Conjunto / Esquema} & \textbf{Regla de formación y uso} & \textbf{Registros} \\
+\textbf{Conjunto} & \textbf{Regla de formación} & \textbf{Uso} \\
 \midrule
-$S_0$ (cohorte inicial) & Registros del \gls{rhcsp} con grupo topográfico \texttt{TOPOGRUP} = C34 (C340--C349). & 64\,915 \\
+$S_0$ ($64\,915$) & Registros del RHC/SP (de 1\,398\,773 totales, 2000--2026) con localización primaria de bronquios y pulmón (\texttt{TOPOGRUP} = C34) según CIE-O-3. & Conteo inicial de la cohorte oncológica pulmonar. \\
 \addlinespace
-$S_1$ (cohorte depurada) & $S_0$ sin duplicados por clave clínica ($-91$) ni valores imposibles ($-34$). Base analítica total. & 64\,790 \\
+$S_1$ ($64\,790$) & $S_0$ tras eliminar duplicados exactos por clave clínica compuesta ($-91$) y valores fuera de dominio en edad o fechas ($-34$), con $(T, \delta)$ válido desde \texttt{DTCONSULT}. & Cohorte depurada elegible para supervivencia específica (T4) y análisis SHAP. \\
 \addlinespace
-Entrenamiento (60\%) & Partición estratificada por \texttt{evento\_cancer} $\times$ \texttt{ECG} (semilla 42). Ajuste de \texttt{Codificador}, modelos y Breslow. & 38\,874 \\
+Partición 60/20/20 & División aleatoria estratificada por \texttt{ULTINFO} (\texttt{seed = 42}): $38\,874$ entrenamiento, $12\,958$ validación y $12\,958$ prueba independiente. & Ajuste, optimización TPE y evaluación principal independiente. \\
 \addlinespace
-Validación (20\%) & Partición estratificada independiente. Detención temprana, búsqueda TPE en \textit{Optuna} y pesos del ensemble. & 12\,958 \\
-\addlinespace
-Prueba independiente (20\%) & Partición estratificada congelada. Evaluación final única ($C$-index, $\text{AUC}(t)$, Brier IPCW, calibración y \gls{shap}). & 12\,958 \\
-\addlinespace
-CV 5 pliegues (\texttt{train+val}) & Validación cruzada estratificada de 5 pliegues para estabilidad de hiperparámetros congelados. & 51\,832 \\
-\addlinespace
-Validación temporal & Entrenamiento con diagnósticos $\le 2016$ ($39\,060$) y evaluación prospectiva en diagnósticos $\ge 2017$ ($25\,730$). & 64\,790 \\
+Validación temporal & Entrenamiento con diagnósticos $\le 2016$ ($n = 39\,060$) y prueba prospectiva con diagnósticos $\ge 2017$ ($n = 25\,730$). & Verificación de generalización temporal en periodos recientes. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} En $S_1$ ($n = 64\,790$) se registran 47\,788 óbitos por cáncer (73.8\%), 8\,020 óbitos por otras causas (12.4\%, evento competidor) y 8\,982 pacientes vivos censurados a la derecha (13.9\%).}
+\footnotesize{\textit{Nota.} Todos los conteos provienen del pipeline determinista sobre el archivo fuente del RHC/SP (FOSP, 2000--2026) documentado en el Capítulo~\ref{cap:experimentacion}.}
 \end{table}

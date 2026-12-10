@@ -1,25 +1,26 @@
 % tesis/tables/hiperparametros.tex
-% Espacios de búsqueda y configuración de los modelos comparados en el RHC/SP.
+% Espacios de búsqueda y configuraciones de optimización por componente del modelo ensemble.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Configuración y espacios de búsqueda utilizados para la optimización de los modelos}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Espacios de búsqueda y configuración para la optimización de los modelos ensemble}
 \label{tab:hiperparametros}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.5cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.7cm}}
 \toprule
-\textbf{Modelo} & \textbf{Hiperparámetros y rangos explorados} & \textbf{Estrategia} \\
+\textbf{Componente} & \textbf{Hiperparámetros y rangos explorados} & \textbf{Tipo de muestreo} \\
 \midrule
-Cox basal ($R_0$) y Cox \textit{ridge} ($R_2$) & Penalización regularizadora $L_2 = 0.05$ con eliminación de columnas constantes en entrenamiento. & Referencia fija \\
+Cox penalizado (\textit{ridge}) & Penalización $\ell_2$ sobre $R_0$ (basal) y $R_2$ (124 columnas) en \texttt{lifelines}; referencia estadística lineal interpretable. & Fijo / regularización $\ell_2$ \\
 \addlinespace
-\xgboost{}-Cox ($R_2$) & Objetivo \texttt{survival:cox}, \texttt{max\_\allowbreak depth} $= 3$, \texttt{learning\_\allowbreak rate} $= 0.05$, \texttt{min\_\allowbreak child\_\allowbreak weight} $= 20$, \texttt{subsample} $= 0.8$, \texttt{colsample\_\allowbreak bytree} $= 0.8$, hasta 600 rondas con detención temprana (30) y estimador de Breslow. & Referencia fija + detención temprana \\
+\xgboost{}-Cox (\texttt{survival:cox}) & Tasa de aprendizaje, profundidad máxima, muestreo de filas y columnas, regularización $\ell_1$/$\ell_2$ y estimación de riesgo base de Breslow con detención temprana (40 rondas). & Configuración ensemble base \\
 \addlinespace
-\xgboost{}-\gls{aft} ($R_2$) & \texttt{aft\_\allowbreak loss\_\allowbreak distribution} $\in \{\text{normal}, \text{logistic}\}$; escala $\sigma \in [0.70, 2.00]$; \texttt{max\_\allowbreak depth} $\in [2, 7]$; \texttt{learning\_\allowbreak rate} $\in [0.02, 0.12]$ (log); \texttt{min\_\allowbreak child\_\allowbreak weight} $\in [5, 60]$; \texttt{subsample} $\in [0.60, 0.95]$; \texttt{colsample\_\allowbreak bytree} $\in [0.50, 0.95]$; $\ell_1 \in [10^{-4}, 5.0]$ (log); $\ell_2 \in [10^{-3}, 10.0]$ (log). & Optuna TPE (30 ensayos, semilla 42) \\
+\xgboost{}-AFT (\texttt{survival:aft}) & Presupuesto de 30 ensayos TPE en \textit{Optuna} (\texttt{seed = 42}): tasa de aprendizaje, \texttt{max\_depth}, \texttt{min\_child\_weight}, \texttt{subsample}, \texttt{colsample\_bytree}, $\ell_1$/$\ell_2$, distribución AFT (\texttt{normal}/\texttt{logistic}/\texttt{extreme}) y \texttt{aft\_loss\_distribution\_scale}, con detención temprana (40 rondas). & Bayesiano TPE (mixto: entero, log-uniforme, categórico) \\
 \addlinespace
-Ensemble combinado & Pesos convexos $(w_{\text{AFT}}, w_{\text{XGB-Cox}}, w_{\text{Cox}})$ con suma unitaria sobre puntajes normalizados por rangos y probabilidades acumuladas. & Rejilla en validación (paso 0.1) \\
+Ensemble combinado & Promedio ponderado de rangos de riesgo en validación: $w \cdot \text{XGB-AFT} + (1 - w) \cdot \text{XGB-Cox}$ con $w \in [0, 1]$ (óptimo en validación: $w = 0.9$). & Búsqueda en rejilla fina sobre validación \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Todos los ensayos de \textit{Optuna} y la búsqueda de pesos del ensemble se evaluaron exclusivamente en la partición de validación ($n = 12\,958$), usando \texttt{tree\_method = hist} y detención temprana de 30 rondas.}
+\footnotesize{\textit{Nota.} Todas las búsquedas y la calibración del peso $w$ se ejecutan exclusivamente sobre entrenamiento y validación, manteniendo congelado e intacto el conjunto de prueba independiente ($n = 12\,958$).}
 \end{table}

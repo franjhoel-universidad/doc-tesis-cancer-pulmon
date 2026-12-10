@@ -1,30 +1,29 @@
 % tesis/tables/predictores_fuga.tex
-% Variables excluidas del modelo principal por fuga de información, sesgo de tiempo inmortal
-% o colinealidad exacta en el RHC/SP.
+% Variables excluidas del conjunto predictor por fuga de información o por
+% derivación directa del desenlace en el RHC/SP.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Variables excluidas del modelo principal por fuga de información, tiempo inmortal o colinealidad}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Variables excluidas del modelo por fuga de información o por derivación del desenlace}
 \label{tab:predictores_fuga}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Variables del RHC/SP} & \textbf{Naturaleza temporal} & \textbf{Motivo de exclusión} \\
+\textbf{Variables} & \textbf{Naturaleza temporal} & \textbf{Motivo de exclusión} \\
 \midrule
-\texttt{ULTINFO}, \texttt{DTULTINFO} y \texttt{dias\_\allowbreak seguimiento} & Definen el desenlace & Constituyen el evento, la censura y el tiempo; usarlas como predictor produce fuga directa. \\
+\texttt{ULTINFO}, \texttt{DTULTINFO} y \texttt{dias\_\allowbreak seguimiento} & Definen el desenlace y la censura & Constituyen el evento, los eventos competidores y el tiempo; usarlos como predictor anularía el problema predictivo. \\
 \addlinespace
-\texttt{CIRURGIA}, \texttt{QUIMIO}, \texttt{RADIO}, \texttt{IMUNO} y demás tratamientos & Posteriores a \texttt{DTCONSULT} & Introducen sesgo de tiempo inmortal; se reservan únicamente para el análisis de sensibilidad. \\
+\texttt{CIRURGIA}, \texttt{RADIO}, \texttt{QUIMIO}, \texttt{HORMONIO}, \texttt{TMO}, \texttt{IMUNO}, \texttt{OUTROS} y \texttt{PRITRATH} & Posteriores a \texttt{DTCONSULT} & Se deciden y administran tras la primera consulta; incluirlas introduce sesgo de tiempo inmortal (evaluadas solo en sensibilidad). \\
 \addlinespace
-\texttt{DIAGTRAT}, \texttt{TRATCONS}, \texttt{CONSDIAG} y \texttt{flag\_\allowbreak sin\_\allowbreak fecha\_\allowbreak tratamiento} & Posteriores / colineales & Dependen de la ocurrencia del tratamiento o presentan colinealidad exacta ($\text{VIF} = \infty$) con \texttt{dias\_\allowbreak consulta\_\allowbreak dx}. \\
+\texttt{DTTRAT}, \texttt{DIAGTRAT}, \texttt{TRATCONS} y \texttt{flag\_\allowbreak sin\_\allowbreak fecha\_\allowbreak tratamiento} & Posteriores a \texttt{DTCONSULT} & Requieren que el paciente sobreviva hasta iniciar tratamiento; provocan fuga temporal directa. \\
 \addlinespace
-Estadiamiento patológico (\texttt{PT}, \texttt{PN}, \texttt{PM}, \texttt{EC} patológico) & Posterior a cirugía & Solo se conoce tras intervención quirúrgica; no disponible en la primera consulta. \\
+Variables de recidiva o progresión (\texttt{RECIDIVA}, \texttt{DTRECID}) & Posteriores a \texttt{DTCONSULT} & La recidiva ocurre después de la línea base y condiciona directamente la supervivencia. \\
 \addlinespace
-Recidiva (\texttt{DTRECIDIVA}) y metástasis en seguimiento & Posteriores al ingreso & Ocurren después de la línea base y condicionan la supervivencia observada. \\
-\addlinespace
-Año de diagnóstico (\texttt{anio\_dx}) y columnas \texttt{*ANT} & Partición / constantes & \texttt{anio\_dx} define la validación temporal ($\le 2016$ vs. $\ge 2017$); \texttt{*ANT} son constantes (0) en la cohorte. \\
+Identificadores administrativos o geográficos de alta granularidad & Identificativos & No aportan valor pronóstico clínico generalizable y pueden comprometer la privacidad. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Una variable se admite en el modelo principal únicamente si está disponible en la primera consulta hospitalaria (\texttt{DTCONSULT}) y no depende del curso posterior \parencite{vandemortel2025leakage}.}
+\footnotesize{\textit{Nota.} Toda variable se admite únicamente si su disponibilidad es anterior o igual al momento basal (\texttt{DTCONSULT}) y si no es descendiente del desenlace \parencite{vandemortel2025leakage,fosp2024dicionario}.}
 \end{table}

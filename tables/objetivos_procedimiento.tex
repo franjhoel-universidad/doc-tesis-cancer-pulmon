@@ -1,24 +1,25 @@
 % tesis/tables/objetivos_procedimiento.tex
 % Correspondencia entre los objetivos específicos del Capítulo I, el
-% procedimiento metodológico del Capítulo III y las hipótesis contrastadas.
+% procedimiento metodológico que los implementa y la hipótesis que contrastan.
 
 \begin{table}[htbp]
 \centering
 \small
+\setlength{\tabcolsep}{4.5pt}
 \caption{Correspondencia entre objetivos, procedimientos del Capítulo III e hipótesis}
 \label{tab:objetivos_procedimiento}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{1.9cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.0cm}}
 \toprule
 \textbf{Objetivo} & \textbf{Procedimiento que lo implementa} & \textbf{Producto verificable} & \textbf{Hipótesis} \\
 \midrule
-\textbf{OE1} & Depuración trazable de la cohorte C34 ($S_0 \to S_1$), definición del desenlace T4 bajo riesgos competitivos, auditoría anti-fuga, ingeniería de características y ablación $R_0 \to R_1 \to R_2$ más sensibilidad post-basal (secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}). & Tabla de trazabilidad, tablas de variables admisibles/excluidas y tabla de ablación $R_0$--$R_2$. & HE1 \\
+\textbf{OE1} & Construcción documentada de la cohorte C34 del RHC/SP ($S_0 \to S_1$), definición del desenlace T4 bajo riesgos competitivos, auditoría de fuga temporal, preprocesamiento ajustado por partición e ingeniería de características con ablación $R_0 \to R_1 \to R_2$. Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Trazabilidad de depuración, tabla de variables admisibles/excluidas y tabla de ablación $R_0$--$R_2$. & HE1 \\
 \addlinespace
-\textbf{OE2} & Desarrollo de Cox basal, Cox \textit{ridge}, \xgboost{}-Cox, optimización bayesiana TPE de \xgboost{}-\gls{aft} (30 ensayos) y ensemble ponderado; evaluación en prueba, CV de 5 pliegues, validación temporal y contraste binario (secciones~\ref{sec:modelos} a~\ref{sec:comparacion}). & Hiperparámetros seleccionados, comparativa con bootstrap ($B = 500$), $\text{AUC}(t)$, Brier IPCW y curvas de calibración. & HE2 \\
+\textbf{OE2} & Entrenamiento de modelos de referencia (Cox basal y Cox \textit{ridge}), modelos ensemble (\xgboost{}-Cox y \xgboost{}-AFT), optimización bayesiana TPE en \textit{Optuna} (30 ensayos), combinación ponderada en validación y evaluación independiente, CV y temporal. Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:validacion}. & Comparación estadística bootstrap ($B = 500$), $\text{AUC}(t)$, Brier escalado IPCW y validación temporal. & HE2 \\
 \addlinespace
-\textbf{OE3} & Análisis \gls{shap} (\texttt{TreeExplainer}, $n = 3\,000$ en prueba): curva de concentración acumulada para parsimonia dimensional, auditoría de consistencia temporal e interpretación clínica global y \textit{beeswarm} (sección~\ref{sec:interpretabilidad}). & Ranking de las 15 variables principales, curva de parsimonia (80\%, 90\%, 95\%) y gráfico resumen \gls{shap}. & HE3 \\
+\textbf{OE3} & Análisis de valores SHAP (\texttt{TreeExplainer}, $n = 3\,000$ de prueba) sobre \xgboost{}-AFT optimizado: importancia global (\texttt{mean|SHAP|}), distribución \textit{beeswarm}, auditoría anti-fuga y análisis de parsimonia dimensional. Sección~\ref{sec:interpretabilidad}. & Ranking global SHAP, gráfico \textit{beeswarm} y reporte de contribución acumulada (59.03\% en top 15). & HE3 \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Cada procedimiento se ejecuta y verifica empíricamente en el Capítulo~\ref{cap:experimentacion}.}
+\footnotesize{\textit{Nota.} Elaboración propia en correspondencia con la ejecución experimental y el contraste de hipótesis documentados en el Capítulo~\ref{cap:experimentacion}.}
 \end{table}

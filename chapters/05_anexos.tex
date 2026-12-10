@@ -20,7 +20,7 @@ En la Tabla~\ref{tab:matriz_consistencia} se presenta la matriz de consistencia 
 \end{cambioBloque}
 
 \begin{cambioBloque}
-Cada problema específico (PE1, PE2 y PE3) guarda correspondencia directa con un objetivo específico (OE1, OE2 y OE3), una hipótesis específica (HE1, HE2 y HE3) y las dimensiones establecidas para la optimización de modelos ensemble mediante SHAP y la predicción de la supervivencia en cáncer de pulmón utilizando el \gls{rhcsp} durante el periodo 2000--2026.
+Cada problema específico (PE1, PE2 y PE3) guarda correspondencia directa con un objetivo específico (OE1, OE2 y OE3), una hipótesis específica (HE1, HE2 y HE3) y las dimensiones establecidas para la optimización de modelos ensemble mediante SHAP y la predicción de la supervivencia en cáncer de pulmón utilizando el RHC/SP durante el periodo 2000--2026.
 \end{cambioBloque}
 
 \begin{landscape}
@@ -40,35 +40,35 @@ Cada problema específico (PE1, PE2 y PE3) guarda correspondencia directa con un
 \textbf{Problema general:}\par
 ¿De qué manera \colorProceso{optimizar el rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}?\par\smallskip
 \textbf{Problemas específicos:}\par
-\textbf{PE1:} ¿Cómo \colorProceso{realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} para construir \colorMetodo{variables predictivas basales} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}?\par\smallskip
-\textbf{PE2:} ¿De qué manera \colorProceso{desarrollar y optimizar} \colorMetodo{modelos ensemble de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}?\par\smallskip
-\textbf{PE3:} ¿En qué medida la aplicación de \colorMetodo{SHAP} permite \colorProceso{evaluar la parsimonia dimensional e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}?
+\textbf{PE1:} ¿Cómo realizar el \colorProceso{preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} para identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}?\par\smallskip
+\textbf{PE2:} ¿De qué manera \colorProceso{desarrollar y optimizar} \colorMetodo{modelos ensemble mediante algoritmos de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón}?\par\smallskip
+\textbf{PE3:} ¿En qué medida la aplicación de \colorMetodo{SHAP} permite \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}?
 &
 \textbf{Objetivo general:}\par
 \colorProceso{Optimizar el rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
 \textbf{Objetivos específicos:}\par
-\textbf{OE1:} \colorProceso{Realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} para construir \colorMetodo{variables predictivas basales} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}.\par\smallskip
-\textbf{OE2:} \colorProceso{Desarrollar y optimizar} \colorMetodo{modelos ensemble de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
-\textbf{OE3:} \colorProceso{Aplicar} \colorMetodo{SHAP} para \colorProceso{evaluar la parsimonia dimensional e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}.
+\textbf{OE1:} \colorProceso{Realizar el preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} para identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}.\par\smallskip
+\textbf{OE2:} \colorProceso{Desarrollar y optimizar} \colorMetodo{modelos ensemble mediante algoritmos de aprendizaje automático} para mejorar el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón}.\par\smallskip
+\textbf{OE3:} \colorProceso{Aplicar} \colorMetodo{SHAP} para \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}.
 &
 \textbf{Hipótesis general:}\par
-\textbf{HG:} La \colorProceso{optimización del rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} mejora significativamente la capacidad para \colorContexto{predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
+\textbf{HG:} La \colorProceso{optimización del rendimiento predictivo} de \colorMetodo{modelos ensemble mediante SHAP} permite mejorar la predicción de la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
 \textbf{Hipótesis específicas:}\par
-\textbf{HE1:} El \colorProceso{preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} permiten construir \colorMetodo{variables predictivas basales} que incrementan significativamente la discriminación de la \colorContexto{supervivencia en cáncer de pulmón}.\par\smallskip
-\textbf{HE2:} El \colorProceso{desarrollo y la optimización} de \colorMetodo{modelos ensemble de aprendizaje automático} mejoran significativamente el \colorProceso{rendimiento predictivo} frente al modelo estadístico de referencia al estimar la \colorContexto{supervivencia en cáncer de pulmón utilizando el RHC/SP}.\par\smallskip
-\textbf{HE3:} La aplicación de \colorMetodo{SHAP} permite \colorProceso{identificar subconjuntos parsimoniosos de predictores e interpretar con coherencia clínica las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}.
+\textbf{HE1:} El \colorProceso{preprocesamiento y la ingeniería de características} de los datos clínicos y demográficos del \colorContexto{RHC/SP} permiten identificar y construir \colorMetodo{variables predictivas relevantes} asociadas con la \colorContexto{supervivencia en cáncer de pulmón}.\par\smallskip
+\textbf{HE2:} El \colorProceso{desarrollo y la optimización} de \colorMetodo{modelos ensemble mediante algoritmos de aprendizaje automático} mejoran el \colorProceso{rendimiento predictivo} de la \colorContexto{supervivencia en cáncer de pulmón}.\par\smallskip
+\textbf{HE3:} La aplicación de \colorMetodo{SHAP} permite \colorProceso{identificar e interpretar las características} que más contribuyen a las \colorContexto{predicciones de los modelos ensemble optimizados para la supervivencia en cáncer de pulmón}.
 &
 \textbf{Variable 1 (Independiente):}\par
 Optimización de modelos ensemble mediante SHAP.\par\smallskip
 \textit{Dimensiones:}\par
-\textbullet\ Preprocesamiento, control de fuga temporal e ingeniería de características basales (ablación $R_0$, $R_1$ y $R_2$).\par
-\textbullet\ Desarrollo y optimización de hiperparámetros de modelos ensemble (\xgboost{}-Cox, \xgboost{}-AFT con búsqueda bayesiana TPE en \textit{Optuna} y ensemble combinado ponderado).\par
-\textbullet\ Auditoría anti-fuga, parsimonia dimensional e interpretabilidad clínica mediante valores SHAP.\par\smallskip
+\textbullet\ Preprocesamiento e ingeniería de características clínicas y demográficas (ablación $R_0$, $R_1$ y $R_2$).\par
+\textbullet\ Desarrollo y optimización de hiperparámetros de modelos ensemble (Cox penalizado, \xgboost{}-Cox, \xgboost{}-AFT con búsqueda bayesiana TPE y ensemble combinado).\par
+\textbullet\ Interpretación y análisis de parsimonia mediante valores SHAP (importancia global, contribución local y auditoría anti-fuga).\par\smallskip
 \textbf{Variable 2 (Dependiente):}\par
 Predicción de la supervivencia en cáncer de pulmón.\par\smallskip
 \textit{Dimensiones:}\par
 \textbullet\ Tiempo hasta óbito específico por cáncer (T4) con censura a la derecha y riesgos competitivos desde \texttt{DTCONSULT}.\par
-\textbullet\ Capacidad discriminativa ($C$-index de Harrell y $\text{AUC}(t)$ IPCW a 1, 3 y 5 años).\par
+\textbullet\ Capacidad discriminativa del pronóstico ($C$-index de Harrell y $\text{AUC}(t)$ IPCW a 1, 3 y 5 años).\par
 \textbullet\ Calibración probabilística (\textit{Brier Score}, Brier escalado IPCW y curvas frente a Aalen-Johansen).
 &
 \textbf{Tipo de investigación:}\par
@@ -80,11 +80,11 @@ Predictivo (con fase descriptiva).\par\smallskip
 \textbf{Diseño de la investigación:}\par
 No experimental, retrospectivo, longitudinal y computacional.\par\smallskip
 \textbf{Población y fuente:}\par
-Cohorte C34 ($n = 64\,790$ depurados de $64\,915$) del RHC/SP (FOSP, 2000--2026), armonizada con CIE-O-3.\par\smallskip
+Cohorte C34 ($n = 64\,790$ depurados de $64\,915$) del RHC/SP (FOSP, 2000--2026), armonizada con la CIE-O-3.\par\smallskip
 \textbf{Muestra y validación:}\par
 Partición estratificada 60/20/20 ($38\,874 / 12\,958 / 12\,958$); CV de 5 pliegues ($51\,832$); validación temporal ($\le 2016 \to \ge 2017$).\par\smallskip
 \textbf{Técnicas e instrumentos:}\par
-Optimización TPE en \textit{Optuna} (30 ensayos), \texttt{TreeExplainer} SHAP ($n = 3\,000$), bootstrap emparejado ($B = 500$), IPCW/Aalen-Johansen y guía TRIPOD+AI. \\
+Optimización TPE en \textit{Optuna} (30 ensayos), \texttt{TreeExplainer} SHAP ($n = 3\,000$), bootstrap emparejado ($B = 500$) y guía TRIPOD+AI. \\
 \bottomrule
 \end{tabular}
 \vspace{0.4ex}

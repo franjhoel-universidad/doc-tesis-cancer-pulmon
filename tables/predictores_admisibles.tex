@@ -1,28 +1,27 @@
 % tesis/tables/predictores_admisibles.tex
-% Predictores admisibles en el momento basal (primera consulta hospitalaria DTCONSULT)
-% del RHC/SP y su tratamiento de preprocesamiento e ingeniería.
+% Predictores admisibles en el momento basal (DTCONSULT), con su
+% correspondencia con las variables documentadas del RHC/SP y su tratamiento.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Predictores admisibles en la primera consulta hospitalaria (RHC/SP) y su tratamiento}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Predictores admisibles al momento basal y su tratamiento}
 \label{tab:predictores_admisibles}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Bloque} & \textbf{Variables del RHC/SP} & \textbf{Tratamiento} \\
 \midrule
-Demográficos ($R_0$) & \texttt{IDADE}, \texttt{SEXO}, \texttt{ESCOLARI}. & Edad numérica (imputación por mediana en entrenamiento); sexo y escolaridad en codificación \textit{one-hot}. \\
+Demográficos ($R_0$) & \texttt{IDADE}, \texttt{SEXO}, \texttt{ESCOLARI} y \texttt{ANODIAG} (cohorte quinquenal). & Edad continua y grupos etarios; sexo y escolaridad como categóricas preservando «sin información»; año de diagnóstico agrupado por periodo. \\
 \addlinespace
-Estadio basal ($R_0$--$R_1$) & \texttt{ECGRUP} (\texttt{ECG}), \texttt{T}, \texttt{N}, \texttt{M}. & Estadio clínico grueso en $R_0$; componentes \gls{tnm} agrupados (\texttt{T\_G}, \texttt{N\_G}, \texttt{M\_G}) en $R_1$ con ausentes como categoría \texttt{X}. \\
+Tumor y localización ($R_1$) & \texttt{TOPO}, \texttt{MORFO}, \texttt{LATERALI}, \texttt{BASEDIAG}, \texttt{DIAGPREV} y antecedentes (\texttt{HISTFAMC}, \texttt{TABAGISM}, \texttt{ALCOOLIS}). & Topografía C34 por sublocalización; morfología agrupada en subtipos clínicos amplios (NSCLC/SCLC); categorías poco frecuentes consolidadas. \\
 \addlinespace
-Tumor e histología ($R_1$) & \texttt{TOPO}, \texttt{MORFO}, \texttt{BASEDIAG}. & Topografía y base diagnóstica categóricas; morfología armonizada en 7 categorías histológicas \gls{cieo3} (\texttt{HISTOLOGIA}). \\
+Estadio y extensión ($R_0$--$R_1$) & \texttt{ECGRUP} (en $R_0$) y componentes TNM \texttt{T\_G}, \texttt{N\_G}, \texttt{M\_G} (en $R_1$). & Codificación categórica/ordinal conservando códigos ignorados y no aplicables como categorías informativas. \\
 \addlinespace
-Atención clínica ($R_1$) & \texttt{DIAGPREV}, \texttt{CATEATEND}, \texttt{dias\_consulta\_dx}. & Variables categóricas de atención; intervalo numérico con signo \texttt{DTDIAG} $-$ \texttt{DTCONSULT} en días. \\
-\addlinespace
-Estructura asistencial ($R_2$) & \texttt{INSTITU}, \texttt{CLINICA}. & Categóricas \textit{one-hot} con agrupación de niveles con frecuencia $< 0.3\%$ en \texttt{OTRO}. \\
+Acceso y contexto asistencial ($R_2$) & \texttt{dias\_\allowbreak consulta\_\allowbreak dx}, \texttt{ORIENC}, \texttt{OCUPACAO}, \texttt{PROCEDEN} e \texttt{INSTITU}. & Intervalo consulta--diagnóstico continuo (admitiendo valores negativos por diagnóstico previo); variables institucionales y territoriales codificadas dentro del entrenamiento. \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
 \raggedright
-\footnotesize{\textit{Nota.} Códigos conforme al diccionario oficial del \gls{rhcsp} \parencite{fosp2024dicionario}. Todos los parámetros de imputación y codificación se ajustan exclusivamente sobre la partición de entrenamiento.}
+\footnotesize{\textit{Nota.} Todas las variables corresponden al momento basal de la primera consulta (\texttt{DTCONSULT}) conforme al diccionario del RHC/SP \parencite{fosp2024dicionario,fosp2025sisrhc}.}
 \end{table}
