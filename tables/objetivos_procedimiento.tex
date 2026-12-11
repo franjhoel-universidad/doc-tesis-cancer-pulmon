@@ -9,15 +9,15 @@
 \setlength{\tabcolsep}{4.5pt}
 \caption{Correspondencia entre objetivos, procedimientos del Capítulo III e hipótesis}
 \label{tab:objetivos_procedimiento}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{2.0cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.0cm}}
 \toprule
 \textbf{Objetivo} & \textbf{Procedimiento que lo implementa} & \textbf{Producto verificable} & \textbf{Hipótesis} \\
 \midrule
-\textbf{OE1} (Caracterización) & Caracterización de la cohorte C34 del RHC/SP ($S_0 \to S_1$), definición del desenlace T4 con censura a la derecha y riesgos competitivos, auditoría anti-fuga temporal, preprocesamiento ajustado por partición e ingeniería de características con ablación $R_0 \to R_1 \to R_2$. Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Trazabilidad de depuración, tabla de variables admisibles/excluidas y tabla de ablación $R_0$--$R_2$. & $H_{a1}$ / $H_{01}$ \\
+\textbf{OE1} & Caracterización de la cohorte C34 del RHC/SP ($S_0 \to S_1$), definición del desenlace T4 con censura a la derecha y riesgos competitivos, auditoría anti-fuga temporal, preprocesamiento ajustado por partición e ingeniería de características con ablación $R_0 \to R_1 \to R_2$. Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Trazabilidad de depuración, tabla de variables admisibles/excluidas y tabla de ablación $R_0$--$R_2$. & $H_{a1}$ / $H_{01}$ \\
 \addlinespace
-\textbf{OE2} (Diseño) & Diseño y entrenamiento de modelos ensemble de supervivencia (\xgboost{}-Cox, \xgboost{}-AFT y combinación ponderada), optimización bayesiana TPE en \textit{Optuna} (30 ensayos) y análisis de parsimonia dimensional mediante valores SHAP (\texttt{TreeExplainer}, $n = 3\,000$). Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:interpretabilidad}. & Hiperparámetros óptimos, cumplimiento de umbrales ($C > 0.70$, $\text{AUC}(t) > 0.75$) y concentración acumulada SHAP (95\% en 68 columnas). & $H_{a2}$ / $H_{02}$ \\
+\textbf{OE2} & Diseño y entrenamiento de modelos ensemble de supervivencia (\xgboost{}-Cox, \xgboost{}-AFT y combinación ponderada), optimización bayesiana TPE en \textit{Optuna} (30 ensayos) y análisis de parsimonia dimensional mediante valores SHAP (\texttt{TreeExplainer}, $n = 3\,000$). Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:interpretabilidad}. & Hiperparámetros óptimos, cumplimiento de umbrales ($C > 0.70$, $\text{AUC}(t) > 0.75$) y concentración acumulada SHAP (95\% en 68 columnas). & $H_{a2}$ / $H_{02}$ \\
 \addlinespace
-\textbf{OE3} (Validación) & Evaluación en prueba independiente, validación cruzada (5 pliegues) y validación temporal ($\le 2016 \to \ge 2017$) frente a Cox basal y Cox \textit{ridge} mediante $C$-index, $\text{AUC}(t)$, \textit{Brier Score} y Brier escalado IPCW, verificando coherencia clínica y ausencia de fuga con SHAP. Secciones~\ref{sec:validacion} a~\ref{sec:interpretabilidad}. & Comparación estadística bootstrap ($B = 500$), curvas de calibración, ranking global y gráfico \textit{beeswarm} SHAP. & $H_{a3}$ / $H_{03}$ \\
+\textbf{OE3} & Evaluación en prueba independiente, validación cruzada (5 pliegues) y validación temporal ($\le 2016 \to \ge 2017$) frente a Cox basal y Cox \textit{ridge} mediante $C$-index, $\text{AUC}(t)$, \textit{Brier Score} y Brier escalado IPCW, verificando coherencia clínica y ausencia de fuga con SHAP. Secciones~\ref{sec:validacion} a~\ref{sec:interpretabilidad}. & Comparación estadística bootstrap ($B = 500$), curvas de calibración, ranking global y gráfico \textit{beeswarm} SHAP. & $H_{a3}$ / $H_{03}$ \\
 \bottomrule
 \end{tabularx}
 \vspace{1ex}
