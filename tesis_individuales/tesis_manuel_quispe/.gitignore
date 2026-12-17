@@ -1,0 +1,23 @@
+# tesis/.gitignore
+
+# Archivos auxiliares de compilación LaTeX y Biber
+*.aux
+*.bbl
+*.blg
+*.bcf
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.run.xml
+*-blx.bib
+
+# Archivos temporales de paquetes adicionales
+*.lot
+*.lof
+*.loa
+*.idx
+*.ilg
+*.ind

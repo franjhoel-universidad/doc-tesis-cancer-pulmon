@@ -1,0 +1,27 @@
+% tesis/tables/predictores_admisibles.tex
+% Predictores admisibles en el momento basal (DTCONSULT), con su
+% correspondencia con las variables documentadas del RHC/SP y su tratamiento.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Predictores admisibles al momento basal y su tratamiento}
+\label{tab:predictores_admisibles}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Bloque} & \textbf{Variables del RHC/SP} & \textbf{Tratamiento} \\
+\midrule
+Demográficos ($R_0$) & \texttt{IDADE}, \texttt{SEXO}, \texttt{ESCOLARI} y \texttt{ANODIAG} (cohorte quinquenal). & Edad continua y grupos etarios; sexo y escolaridad como categóricas preservando «sin información»; año de diagnóstico agrupado por periodo. \\
+\addlinespace
+Tumor y localización ($R_1$) & \texttt{TOPO}, \texttt{MORFO}, \texttt{LATERALI}, \texttt{BASEDIAG}, \texttt{DIAGPREV} y antecedentes (\texttt{HISTFAMC}, \texttt{TABAGISM}, \texttt{ALCOOLIS}). & Topografía C34 por sublocalización; morfología agrupada en subtipos clínicos amplios (NSCLC/SCLC); categorías poco frecuentes consolidadas. \\
+\addlinespace
+Estadio y extensión ($R_0$--$R_1$) & \texttt{ECGRUP} (en $R_0$) y componentes TNM \texttt{T\_G}, \texttt{N\_G}, \texttt{M\_G} (en $R_1$). & Codificación categórica/ordinal conservando códigos ignorados y no aplicables como categorías informativas. \\
+\addlinespace
+Acceso y contexto asistencial ($R_2$) & \texttt{dias\_\allowbreak consulta\_\allowbreak dx}, \texttt{ORIENC}, \texttt{OCUPACAO}, \texttt{PROCEDEN} e \texttt{INSTITU}. & Intervalo consulta--diagnóstico continuo (admitiendo valores negativos por diagnóstico previo); variables institucionales y territoriales codificadas dentro del entrenamiento. \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Todas las variables corresponden al momento basal de la primera consulta (\texttt{DTCONSULT}) conforme al diccionario del RHC/SP \parencite{fosp2024dicionario,fosp2025sisrhc}.}
+\end{table}

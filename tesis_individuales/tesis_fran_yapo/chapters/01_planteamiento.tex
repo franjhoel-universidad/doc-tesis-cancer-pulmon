@@ -1,0 +1,141 @@
+% tesis/chapters/01_planteamiento.tex
+% Capítulo I: Planteamiento del Problema
+% Eje central: optimización de modelos ensemble mediante SHAP para predecir
+% la supervivencia en cáncer de pulmón utilizando el RHC/SP (2000-2026).
+
+\chapter{Planteamiento del problema}
+
+\section{Descripción de la realidad problemática}
+\label{sec:realidad}
+
+El cáncer de pulmón figura entre los desafíos prioritarios de la salud pública contemporánea debido a la combinación de alta incidencia y elevada letalidad. Las estadísticas internacionales de \textsc{globocan} 2022 estimaron cerca de 2,48 millones de diagnósticos nuevos y 1,8 millones de fallecimientos anuales en el mundo \parencite{bray2024globocan}. La Organización Mundial de la Salud subraya que las neoplasias malignas representan una causa creciente de mortalidad prematura y que los tumores pulmonares concentran una fracción sustancial de esa carga, en especial en países que atraviesan transiciones demográficas aceleradas \parencite{who2025cancer}.
+
+En el ámbito peruano, las estimaciones de \textsc{globocan} 2024 contabilizan 3\,727 casos nuevos y 3\,100 defunciones anuales por cáncer de pulmón \parencite{iarc2026peru}. Esta relación entre incidencia y mortalidad evidencia la necesidad de contar con instrumentos analíticos rigurosos que permitan caracterizar el pronóstico de los pacientes y respaldar la gestión clínica y sanitaria.
+
+Desde el punto de vista clínico, la evolución del cáncer de pulmón es marcadamente heterogénea: el tiempo de supervivencia depende de la edad, el perfil demográfico, la histología tumoral, la localización anatómica, el grado de extensión al diagnóstico y las condiciones de acceso asistencial. Aunque el sistema \gls{tnm} constituye el estándar clínico para estadificar la enfermedad y orientar la conducta terapéutica, su estructura categórica no logra sintetizar por sí sola las interacciones multivariadas que modulan la trayectoria individual de cada paciente. Integrar variables clínicas, demográficas y hospitalarias ofrece una base más completa para estimar el riesgo pronóstico.
+
+Modelar la supervivencia en oncología supone un reto metodológico específico, ya que no basta con clasificar un estado binario de vida o muerte. Resulta imprescindible incorporar el tiempo transcurrido hasta el fallecimiento y contemplar a los pacientes cuyo seguimiento culmina antes de observarse el desenlace. Estas observaciones censuradas a la derecha exigen formulaciones propias del análisis de supervivencia; omitirlas o colapsar el seguimiento en un corte binario fijo descarta información longitudinal y genera sesgos de selección \parencite{denfeld2023survival,wiegrebe2024deep}.
+
+Durante décadas, la regresión de riesgos proporcionales de Cox ha servido como referencia estadística gracias a su formulación semiparamétrica y a la lectura directa de sus razones de riesgo. Sin embargo, cuando los registros reúnen decenas de variables heterogéneas con relaciones no lineales e interacciones complejas, los modelos lineales aditivos muestran limitaciones expresivas. Ante este escenario, el aprendizaje automático aplicado a la supervivencia permite descubrir patrones más ricos, siempre que su desarrollo respete la separación estricta de particiones y elimine toda fuga de información \parencite{didier2024meta,vandemortel2025leakage}.
+
+Dentro del aprendizaje automático sobre datos tabulares, los modelos ensemble combinan múltiples aprendices —ya sea de forma secuencial mediante potenciación de gradiente o mediante la integración ponderada de familias complementarias— para reducir la varianza y capturar interacciones no lineales. No obstante, el desempeño de un ensemble depende críticamente de la calidad del preprocesamiento, la ingeniería de características, el ajuste de hiperparámetros y la ponderación de sus componentes; por ello, sus ventajas deben verificarse mediante comparaciones controladas frente a una línea base clínica \parencite{grinsztajn2022tree,bischl2023hyperparameter}.
+
+La ingeniería de características desempeña un papel determinante al traducir códigos clínicos y administrativos en representaciones informativas para el algoritmo. En registros oncológicos, decisiones como desagregar los componentes \gls{tnm}, armonizar la morfología histológica, conservar explícitamente las categorías de información faltante y calcular intervalos de acceso diagnóstico inciden de manera directa en la capacidad discriminativa y deben documentarse de forma reproducible \parencite{buyukkececi2023feature,nijman2022missing}.
+
+Al mismo tiempo, el incremento en la complejidad de las arquitecturas ensemble exige mecanismos transparentes de interpretación. El marco \gls{shap} (\textit{SHapley Additive exPlanations}), fundamentado en la teoría de juegos cooperativos, descompone cada predicción en aportes aditivos atribuibles a las variables de entrada \parencite{salih2024shap,krzyzinski2023survshap}. En esta tesis, \gls{shap} no se plantea como un optimizador automático del desempeño, sino como una herramienta auditable para cuantificar la importancia global y local, verificar la coherencia clínica de la dirección de los efectos, confirmar la ausencia de fuga temporal y evaluar la parsimonia dimensional del conjunto predictor.
+
+Para materializar el estudio sobre una cohorte amplia y verificable, se utiliza el \gls{rhcsp}, administrado por la \gls{fosp} de Brasil \parencite{fosp2024dicionario,fosp2025sisrhc}. Este registro hospitalario sistematiza variables demográficas, características tumorales, fechas de atención y seguimiento longitudinal de decenas de miles de pacientes con cáncer de pulmón. Su explotación rigurosa requiere dominar el diccionario oficial de campos, depurar cadenas vacías y duplicados, y definir con precisión el desenlace de supervivencia específica por cáncer diferenciando en la variable \texttt{ULTINFO} el óbito por cáncer de las defunciones por otras causas (riesgos competitivos) y de los pacientes vivos censurados a la derecha.
+
+También es esencial delimitar correctamente la cobertura temporal 2000--2026: el año de diagnóstico no equivale al tiempo efectivo de seguimiento, puesto que los pacientes diagnosticados en años recientes acumulan menor exposición hasta la última fecha registrada (\texttt{DTULTINFO}). En consonancia con \gls{tripodai} \parencite{collins2024tripod}, la censura administrativa, la mediana de seguimiento y la distribución de eventos deben reportarse con transparencia antes de interpretar cualquier indicador predictivo.
+
+En el Perú se han publicado trabajos clínicos y computacionales que contextualizan la relevancia de esta línea de investigación. \textcite{galvez2023real} evaluaron desenlaces reales de la terapia anti-EGFR en pacientes peruanos con cáncer de pulmón de células no pequeñas avanzado; \textcite{gago2024machine} aplicaron algoritmos de aprendizaje automático al pronóstico de cáncer de mama; y \textcite{mamani2023machine} exploró modelos predictivos para anemia infantil en Cusco. En el ámbito cusqueño, la Gerencia Regional de Salud notificó 226 casos de tumores malignos de tráquea, bronquios y pulmón entre 2021 y 2025 \parencite{geresacusco2026boletin}, mientras que \textcite{quisperodriguez2022cancer} describió las características clínico-epidemiológicas de 78 pacientes atendidos en el Hospital Antonio Lorena entre 2015 y 2021. Si bien estas fuentes confirman la importancia regional de la enfermedad, no constituyen bases longitudinales aptas para entrenar ensembles complejos; por ello, el desarrollo metodológico se ejecuta sobre el \gls{rhcsp} como fuente estructurada y auditable.
+
+Otro riesgo crítico en el modelado pronóstico es la infiltración de variables registradas después de la primera consulta —como tratamientos administrados, intervalos hasta el inicio terapéutico o variables derivadas del seguimiento—, lo cual introduce fuga temporal y sesgo de tiempo inmortal, inflando artificialmente las métricas de laboratorio \parencite{vandemortel2025leakage}. Prevenir estos sesgos exige fijar un momento basal inequívoco (\texttt{DTCONSULT}) y evaluar los modelos congelados sobre una partición independiente siguiendo estándares internacionales \parencite{collins2024tripod,riley2024external}.
+
+Frente a esta problemática, la presente tesis propone optimizar modelos ensemble de análisis de supervivencia mediante \gls{shap} para predecir la supervivencia específica en cáncer de pulmón utilizando el \gls{rhcsp} (2000--2026). El estudio integra depuración determinista, ingeniería de características basales libres de fuga, entrenamiento de arquitecturas ensemble (\xgboost{}-Cox y ensemble combinado ponderado por rangos), evaluación diferenciada de discriminación y calibración bajo riesgos competitivos, contraste con la formulación binaria a tres años e interpretabilidad clínica mediante \gls{shap}.
+
+\subsection{Glosario y fundamentación conceptual de la realidad problemática}
+
+Con el fin de precisar el alcance técnico y clínico de los conceptos empleados en el estudio, se definen los términos centrales del planteamiento:
+
+\begin{enumerate}
+    \item \textbf{Estadios clínicos del cáncer (I, II, III y IV):} clasificación de la extensión anatómica al diagnóstico. Los estadios I y II abarcan tumores localizados susceptibles de resección curativa; el estadio III denota compromiso regional mediastínico o invasión local avanzada; y el estadio IV corresponde a enfermedad metastásica a distancia, registrada en el \gls{rhcsp} mediante \texttt{ECGRUP}.
+    \item \textbf{Histopatología:} tipificación celular obtenida por anatomía patológica. Distingue el carcinoma de células pequeñas (\gls{sclc}), de evolución rápida y alta mortalidad, del carcinoma de células no pequeñas (\gls{nsclc}), que agrupa el adenocarcinoma, el carcinoma escamoso y variantes no especificadas con trayectorias pronósticas diferenciadas.
+    \item \textbf{Localización tumoral:} sitio anatómico de origen codificado según la \gls{cieo3}. En cáncer de pulmón comprende los códigos de bronquios y pulmón (\texttt{TOPOGRUP} = C34, sublocalizaciones C340 a C349).
+    \item \textbf{Grado tumoral:} nivel de diferenciación histológica de las células neoplásicas, cuya cobertura varía según el periodo y el subtipo morfológico, por lo que requiere armonización previa.
+    \item \textbf{Extensión regional y metástasis:} indicadores del tamaño e invasión del tumor primario, compromiso ganglionar y diseminación a distancia, desagregados en las variables \texttt{T\_G}, \texttt{N\_G} y \texttt{M\_G} del \gls{rhcsp}.
+    \item \textbf{Censura a la derecha:} situación en la que el seguimiento de un paciente termina sin haberse producido el evento de interés. Los modelos de supervivencia aprovechan el tiempo parcial observado en lugar de descartar estas observaciones \parencite{denfeld2023survival}.
+    \item \textbf{Supervivencia específica por cáncer y riesgos competitivos:} lapso comprendido entre la primera consulta (\texttt{DTCONSULT}) y el óbito por cáncer (\texttt{ULTINFO} = 3), censurando a la derecha a los pacientes vivos (\texttt{ULTINFO} $\in \{1, 2\}$) y reconociendo las defunciones por otras causas (\texttt{ULTINFO} = 4) como eventos competidores que impiden observar el evento primario.
+    \item \textbf{Calibración probabilística:} correspondencia cuantitativa entre el riesgo predicho por el modelo y la incidencia acumulada observada en la población, evaluada mediante el \textit{Brier Score} y el \textit{Brier Score} escalado ponderados por \gls{ipcw} \parencite{zhu2025brier}.
+    \item \textbf{Fuga temporal (\textit{look-ahead bias}):} incorporación indebida de variables generadas después del momento basal (como tratamientos o tiempos de seguimiento), lo que distorsiona al alza las métricas predictivas \parencite{vandemortel2025leakage}.
+    \item \textbf{Modelo ensemble:} arquitectura que agrega múltiples aprendices —mediante potenciación de gradiente o combinación ponderada de modelos de supervivencia— para mejorar la precisión y estabilidad de las predicciones.
+    \item \textbf{Interpretabilidad con SHAP:} metodología basada en valores de Shapley que descompone las predicciones en contribuciones aditivas de cada variable, facilitando la auditoría clínica y el análisis de parsimonia \parencite{salih2024shap,krzyzinski2023survshap}.
+\end{enumerate}
+
+\section{Formulación del problema}
+\label{sec:formulacion}
+
+\subsection{Problema general}
+\label{sec:problema_general}
+
+¿Cómo la optimización de modelos ensemble mediante SHAP puede mejorar la predicción de la supervivencia en cáncer de pulmón utilizando el RHC/SP?
+
+\subsection{Problemas específicos}
+\label{sec:problema_especifico}
+
+\begin{itemize}
+    \item[\textbf{PE1:}] ¿Qué características clínicas, demográficas, patrones de censura a la derecha y riesgos competitivos presentan los registros de pacientes con cáncer de pulmón en el RHC/SP (2000--2026), y qué transformaciones de preprocesamiento e ingeniería de características basales ($R_0 \to R_1 \to R_2$) permiten conformar un conjunto de variables predictivas libre de fuga temporal y de sesgo de tiempo inmortal?
+    \item[\textbf{PE2:}] ¿Cómo diseñar y optimizar modelos ensemble de análisis de supervivencia (\xgboost{}-Cox con estimador basal de Breslow y ensemble combinado ponderado por rangos en validación) integrando ingeniería de características y análisis de parsimonia dimensional mediante valores SHAP para predecir la supervivencia específica en cáncer de pulmón?
+    \item[\textbf{PE3:}] ¿En qué medida los modelos ensemble optimizados mejoran la discriminación y la calibración predictiva ($C$-index de Harrell, $\text{AUC}(t)$, \textit{Brier Score} y \textit{Brier Score} escalado \gls{ipcw} a 1, 3 y 5 años) frente a la regresión de Cox basal ($R_0$) y al contraste metodológico binario a tres años en el RHC/SP, manteniendo coherencia clínica y ausencia de fuga en las atribuciones SHAP?
+\end{itemize}
+
+\section{Delimitación de la investigación}
+\label{sec:delimitacion}
+
+\subsection{Delimitación espacial y poblacional}
+\label{sec:delimitacion_espacial}
+
+El estudio trabaja con los registros de pacientes diagnosticados con cáncer de pulmón contenidos en el \gls{rhcsp}, gestionado por la \gls{fosp} del estado de São Paulo, Brasil \parencite{fosp2024dicionario,fosp2025sisrhc}. Los casos elegibles se identifican mediante la localización primaria de bronquios y pulmón (\texttt{TOPOGRUP} = C34) según la clasificación \gls{cieo3}.
+
+Mediante un flujo determinista de depuración documentado en los Capítulos~III y~IV, la cohorte inicial de $S_0 = 64\,915$ registros se consolida en $S_1 = 64\,790$ registros oncológicos elegibles, aplicando control de unicidad por clave clínica compuesta.
+
+\subsection{Delimitación temporal}
+\label{sec:delimitacion_temporal}
+
+Se incluyen los diagnósticos registrados entre los años 2000 y 2026 en el archivo oficial del \gls{rhcsp} (con último diagnóstico el 25 de agosto de 2026 y última fecha de seguimiento \texttt{DTULTINFO} el 30 de septiembre de 2026). Dado que el año de diagnóstico no implica un seguimiento mínimo de cinco años para todos los casos, la proporción de censura, la incidencia acumulada y la mediana de seguimiento se documentan explícitamente en el Capítulo~IV.
+
+\subsection{Delimitación teórica y tecnológica}
+\label{sec:delimitacion_teorica}
+
+La investigación se circunscribe al preprocesamiento de registros clínicos tabulares, la ingeniería de características basales, el diseño y optimización de modelos ensemble de supervivencia (\xgboost{}-Cox y ensemble combinado ponderado por rangos), la evaluación diferenciada de discriminación y calibración bajo riesgos competitivos, el contraste metodológico frente a la clasificación binaria a tres años y la interpretabilidad con \gls{shap}, todo ello alineado con \gls{tripodai} \parencite{collins2024tripod}.
+
+Quedan fuera del alcance el análisis de imágenes médicas, los datos genómicos y la automatización del diagnóstico clínico. Asimismo, el modelo principal excluye estrictamente toda variable posterior a la primera consulta (\texttt{DTCONSULT}) para resguardar la validez temporal de las predicciones.
+
+\section{Justificación de la investigación}
+\label{sec:justificacion}
+
+\subsection{Justificación teórica}
+\label{sec:justificacion_teorica}
+
+El estudio genera evidencia empírica sobre cómo la representación basal enriquecida ($R_0 \to R_2$) y el diseño de arquitecturas ensemble de supervivencia inciden en el pronóstico del cáncer de pulmón bajo censura a la derecha y riesgos competitivos. A diferencia de trabajos que presentan configuraciones aisladas o métricas mezcladas, aquí se separa rigurosamente la discriminación global ($C$-index), la discriminación dependiente del tiempo ($\text{AUC}(t)$) y la calibración probabilística (\textit{Brier Score} escalado \gls{ipcw}), revelando las fortalezas complementarias de \xgboost{}-Cox y del ensemble combinado.
+
+Adicionalmente, el contraste directo frente a clasificadores binarios a tres años cuantifica el efecto del sesgo de selección inducido al descartar pacientes censurados o con mortalidad competitiva, fortaleciendo la fundamentación teórica del análisis de tiempo hasta el evento en registros hospitalarios.
+
+\subsection{Justificación práctica}
+\label{sec:justificacion_practica}
+
+Antes de adoptar herramientas predictivas en entornos clínicos con recursos acotados, los servicios de salud necesitan criterios objetivos sobre su precisión, su calibración y su transparencia. El protocolo desarrollado aporta evidencia verificable sobre qué arquitectura conviene según la finalidad clínica: maximizar el ordenamiento global de riesgo mediante el ensemble combinado o comunicar probabilidades absolutas calibradas a 1, 3 y 5 años mediante \xgboost{}-Cox. A su vez, las explicaciones \gls{shap} permiten a los equipos clínicos inspeccionar la dirección de los factores pronósticos sin sustituir el criterio médico ni sugerir causalidad.
+
+\subsection{Justificación metodológica}
+\label{sec:justificacion_metodologica}
+
+La investigación operacionaliza las recomendaciones de \gls{tripodai} \parencite{collins2024tripod} y de desarrollo riguroso de modelos pronósticos clínicos \parencite{efthimiou2024developing,riley2024external} mediante cuatro salvaguardas centrales:
+
+\begin{enumerate}
+    \item control estricto de fuga temporal, restringiendo los predictores a información disponible en la primera consulta (\texttt{DTCONSULT}) y excluyendo variables terapéuticas post-basales \parencite{vandemortel2025leakage};
+    \item separación hermética de entrenamiento, validación y prueba independiente, de modo que la calibración de pesos del ensemble y la detención temprana nunca accedan al conjunto de prueba;
+    \item evaluación desacoplada de discriminación y calibración bajo riesgos competitivos mediante $C$-index, $\text{AUC}(t)$, \textit{Brier Score} y \textit{Brier Score} escalado con ponderación \gls{ipcw} \parencite{zhu2025brier};
+    \item auditoría explicativa y de parsimonia dimensional con \gls{shap}, interpretando las atribuciones como descriptivas del modelo y no como efectos causales \parencite{salih2024shap}.
+\end{enumerate}
+
+\subsection{Justificación tecnológica}
+\label{sec:justificacion_tecnologica}
+
+Desde la ingeniería informática y de sistemas, el proyecto ofrece un pipeline reproducible, modular y auditable capaz de procesar decenas de miles de registros clínicos tabulares en infraestructura computacional estándar. La integración de transformadores ajustados por partición, árboles potenciados por gradiente y cálculo eficiente mediante \texttt{TreeExplainer} demuestra un equilibrio operativo viable entre rendimiento predictivo, interpretabilidad y costo computacional \parencite{bischl2023hyperparameter,grinsztajn2022tree}.
+
+\section{Objetivos de la investigación}
+\label{sec:objetivos}
+
+\subsection{Objetivo general}
+\label{sec:objetivo_general}
+
+Optimizar modelos ensemble mediante SHAP para predecir la supervivencia en cáncer de pulmón utilizando el RHC/SP.
+
+\subsection{Objetivos específicos}
+\label{sec:objetivo_especifico}
+
+\begin{itemize}
+    \item[\textbf{OE1:}] Caracterizar las variables clínicas, demográficas y la estructura de censura a la derecha y riesgos competitivos de los registros de pacientes con cáncer de pulmón del RHC/SP (2000--2026), aplicando preprocesamiento e ingeniería de características basales ($R_0 \to R_1 \to R_2$) libres de fuga temporal y de sesgo de tiempo inmortal.
+    \item[\textbf{OE2:}] Diseñar y optimizar modelos ensemble de análisis de supervivencia (\xgboost{}-Cox con estimador basal de Breslow y ensemble combinado ponderado por rangos en validación) integrando la representación basal enriquecida y el análisis de parsimonia dimensional guiado por valores SHAP para predecir la supervivencia específica en cáncer de pulmón.
+    \item[\textbf{OE3:}] Evaluar el rendimiento predictivo de los modelos ensemble optimizados en discriminación y calibración ($C$-index de Harrell, $\text{AUC}(t)$, \textit{Brier Score} y \textit{Brier Score} escalado \gls{ipcw} a 1, 3 y 5 años) frente a la regresión de Cox basal ($R_0$) y al contraste binario a tres años en el RHC/SP, verificando la coherencia clínica y la ausencia de fuga de sus predicciones mediante SHAP.
+\end{itemize}

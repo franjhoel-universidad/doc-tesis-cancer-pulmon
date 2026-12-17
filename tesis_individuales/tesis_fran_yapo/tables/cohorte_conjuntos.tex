@@ -1,0 +1,27 @@
+% tesis/tables/cohorte_conjuntos.tex
+% Conjuntos de análisis derivados de la aplicación secuencial de los
+% criterios de selección sobre el RHC/SP (FOSP, 2000-2026).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Conjuntos de análisis y regla de formación de cada uno}
+\label{tab:cohorte_conjuntos}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.8cm}}
+\toprule
+\textbf{Conjunto} & \textbf{Regla de formación} & \textbf{Uso} \\
+\midrule
+$S_0$ ($64\,915$) & Registros del RHC/SP (de 1\,398\,773 totales, 2000--2026) con topografía primaria de bronquios y pulmón (\texttt{TOPOGRUP} = C34) según CIE-O-3. & Conteo inicial de casos de cáncer de pulmón. \\
+\addlinespace
+$S_1$ ($64\,790$) & $S_0$ tras eliminar duplicados por clave clínica compuesta ($-91$) y valores imposibles en edad o fechas ($-34$), con par $(T, \delta)$ válido desde \texttt{DTCONSULT}. & Cohorte depurada para supervivencia específica (T4) y análisis SHAP. \\
+\addlinespace
+Partición 60/20/20 & División aleatoria estratificada por \texttt{evento\_cancer} $\times$ \texttt{ECG} (\texttt{seed = 42}): $38\,874$ entrenamiento, $12\,958$ validación y $12\,958$ prueba independiente. & Ajuste de modelos, calibración de pesos del ensemble y evaluación principal. \\
+\addlinespace
+Subcohorte binaria ($53\,778$) & $S_1$ tras excluir $11\,012$ pacientes (17.0\%) vivos con seguimiento menor a 3 años o fallecidos por otras causas antes del corte. & Contraste metodológico binario a 3 años frente a \textcite{cardoso2026cross}. \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Todos los conteos provienen del pipeline determinista sobre el archivo oficial del RHC/SP (FOSP, 2000--2026) documentado en el Capítulo~\ref{cap:experimentacion}.}
+\end{table}

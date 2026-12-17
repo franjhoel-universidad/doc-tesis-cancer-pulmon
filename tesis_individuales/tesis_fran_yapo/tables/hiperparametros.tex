@@ -1,0 +1,26 @@
+% tesis/tables/hiperparametros.tex
+% Configuraciones y estrategias de optimización de los modelos evaluados.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Configuración y estrategia de ajuste de los modelos evaluados}
+\label{tab:hiperparametros}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.8cm}}
+\toprule
+\textbf{Modelo} & \textbf{Configuración y parámetros principales} & \textbf{Estrategia de ajuste} \\
+\midrule
+Cox basal ($R_0$) & Regresión de riesgos proporcionales de Cox sobre las 18 variables clínicas basales (\texttt{IDADE}, \texttt{SEXO}, \texttt{ESCOLARI}, \texttt{ECG}) en \texttt{lifelines}. & Referencia clínica lineal sin optimización \\
+\addlinespace
+\xgboost{}-Cox ($R_2$) & Función objetivo \texttt{survival:cox} sobre 124 variables basales con \texttt{tree\_method = hist}, tasa de aprendizaje, profundidad máxima, muestreo de filas/columnas, regularización $\ell_1$/$\ell_2$ y estimador de riesgo basal de Breslow con detención temprana (40 rondas). & Detención temprana en validación interna \\
+\addlinespace
+Ensemble combinado ($R_2$) & Promedio ponderado de rangos normalizados de riesgo en validación entre \xgboost{}-Cox y aprendiz complementario de árboles de supervivencia ($w \in [0, 1]$, paso $0.1$; óptimo en validación: $w = 0.9 / 0.1$). & Búsqueda en rejilla fina sobre validación \\
+\addlinespace
+Contraste binario a 3 años & Regresión logística y \xgboost{} clasificador sobre la subcohorte filtrada ($n = 53\,778$) con validación cruzada estratificada de 5 pliegues (\texttt{seed = 42}). & Línea de contraste metodológico \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} La detención temprana de \xgboost{}-Cox y la calibración de los pesos del ensemble combinado se ejecutan exclusivamente sobre entrenamiento y validación, manteniendo intacta la partición de prueba independiente ($n = 12\,958$).}
+\end{table}

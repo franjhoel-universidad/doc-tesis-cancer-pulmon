@@ -1,0 +1,22 @@
+% tesis/tables/hiperparametros.tex
+% Espacios de búsqueda y configuraciones para Cox ridge y XGBoost-AFT optimizado.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Configuración de referencia y espacio de búsqueda bayesiana (Optuna TPE)}
+\label{tab:hiperparametros}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.9cm}}
+\toprule
+\textbf{Modelo} & \textbf{Hiperparámetros y rangos explorados} & \textbf{Estrategia} \\
+\midrule
+Cox \textit{ridge} ($L_2 = 0.05$) & Penalización cuadrática $L_2 = 0.05$ en \texttt{lifelines} evaluada sobre la ablación progresiva $R_0$ (18 vars), $R_1$ (64 vars) y $R_2$ (124 vars). & Referencia estadística regularizada fija \\
+\addlinespace
+\xgboost{}-AFT (\texttt{survival:aft}) & Presupuesto de 30 ensayos TPE en \textit{Optuna} (118 s, \texttt{seed = 42}) sobre $R_2$: \texttt{aft\_loss\_distribution} (\{\texttt{normal}, \texttt{logistic}\}), \texttt{aft\_loss\_distribution\_scale} ($[0.70, 2.00]$), \texttt{max\_depth} ($[2, 7]$), \texttt{learning\_rate} ($[0.02, 0.12]$ log), \texttt{min\_child\_weight} ($[5, 60]$), \texttt{subsample} ($[0.60, 0.95]$), \texttt{colsample\_bytree} ($[0.50, 0.95]$), $\ell_1$ ($[10^{-4}, 5.0]$ log) y $\ell_2$ ($[10^{-3}, 10.0]$ log), con detención temprana en validación. & Búsqueda bayesiana TPE (mixto: entero, log-uniforme y categórico) \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} La búsqueda bayesiana se ejecuta estrictamente sobre entrenamiento y validación ($n = 12\,958$), conservando congelado e inaccesible el conjunto de prueba independiente ($n = 12\,958$).}
+\end{table}

@@ -1,0 +1,579 @@
+% tesis/chapters/04_experimentacion.tex
+% Capítulo IV: Experimentación
+% Documenta la preparación de datos con trazabilidad, análisis exploratorio,
+% definición del desenlace bajo riesgos competitivos, modelado de supervivencia
+% (Cox basal, XGBoost-Cox y ensemble combinado), ablación basal y control de
+% tiempo inmortal, calibración IPCW/Aalen-Johansen, estabilidad y contraste
+% binario a 3 años, explicabilidad SHAP, contraste de hipótesis y discusión.
+
+\chapter{Experimentación}
+\label{cap:experimentacion}
+
+En este capítulo se presentan los resultados de la ejecución completa del diseño metodológico sobre la cohorte de cáncer de pulmón (CIE-10 C34) del \gls{rhcsp}. El recorrido expone de forma ordenada: (i) la depuración determinista, la exploración estadística y la definición del desenlace bajo riesgos competitivos; (ii) la configuración del modelado con control estricto de fuga temporal; (iii) el estudio de representación basal progresiva ($R_0 \to R_1 \to R_2$) y la prevención del sesgo de tiempo inmortal; (iv) la comparación de \xgboost{}-Cox ($R_2$) y el ensemble combinado ($R_2$) frente a Cox basal ($R_0$); (v) la discriminación dependiente del tiempo y la calibración probabilística a 1, 3 y 5 años; (vi) el análisis de estabilidad en prueba independiente y el contraste frente al paradigma binario a tres años; (vii) la interpretabilidad clínica y la parsimonia dimensional mediante \gls{shap}; y (viii) el contraste de hipótesis junto con la discusión frente a la literatura.
+
+\section{Preparación de datos y análisis exploratorio}
+\label{sec:avance}
+
+Esta sección detalla la depuración auditable del archivo fuente del \gls{rhcsp}, la caracterización clínica y temporal de los registros y el análisis de censura e incidencia acumulada que fundamentan la elección del desenlace de supervivencia específica.
+
+\subsection{Fuente de datos y cobertura temporal}
+\label{sec:avance-fuente}
+
+El \gls{rhcsp} consolida los tumores malignos atendidos en los hospitales acreditados del estado de São Paulo bajo la coordinación de la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}. La tabla fuente comprende 1\,398\,773 registros y 125 columnas con diagnósticos emitidos entre 2000 y 2026. El diagnóstico más tardío corresponde al 25 de agosto de 2026 —lo que implica cobertura parcial para dicho año— y la última fecha de seguimiento registrada (\texttt{DTULTINFO}) alcanza el 30 de septiembre de 2026, sin especificarse una fecha única de corte administrativo en la entrega pública.
+
+\subsection{Población de estudio}
+\label{sec:avance-poblacion}
+
+El filtro de localización primaria de bronquios y pulmón (\texttt{TOPOGRUP} = C34, subcódigos C340 a C349) selecciona 64\,915 registros iniciales. Tras aplicar las reglas deterministas de depuración se obtiene una cohorte analítica de 64\,790 pacientes. Dentro de ella, 459 registros (0.71\%) presentan morfología iniciada por el dígito 9 (neoplasias hematológicas pulmonares primarias), los cuales se conservan debidamente identificados mediante la bandera \texttt{flag\_morfologia\_9} y su categoría propia en la recodificación \gls{cieo3}.
+
+\subsection{Variable de desenlace y perfil histológico}
+\label{sec:avance-desenlace}
+
+El estado vital al último contacto se codifica en \texttt{ULTINFO} según el diccionario oficial del sistema SISRHC \parencite{fosp2024dicionario,fosp2025sisrhc} (revisión de julio de 2024): 1 (vivo, con cáncer), 2 (vivo, SOE), 3 (óbito por cáncer) y 4 (óbito por otras causas, SOE). En las categorías de fallecimiento (3 y 4), \texttt{DTULTINFO} cierra el episodio tumoral y se interpreta como fecha de defunción.
+
+Sobre los 64\,790 pacientes depurados, el 73.8\% ($47\,788$) fallecieron específicamente por cáncer de pulmón, el 12.4\% ($8\,020$) murieron por otras causas (evento competidor) y el 13.9\% ($8\,982$) permanecían vivos con censura a la derecha. La mediana de observación desde la primera consulta (\texttt{DTCONSULT}) hasta \texttt{DTULTINFO} se sitúa en 252.0 días. La Tabla~\ref{tab:histologia-cohorte} resume el perfil histológico armonizado según \gls{cieo3}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Distribución histológica CIE-O-3 y proporción de óbito por cáncer en la cohorte C34}
+\label{tab:histologia-cohorte}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}p{3.2cm}}
+\toprule
+\textbf{Categoría histológica (\gls{cieo3})} & \textbf{Pacientes ($n$)} & \textbf{Proporción (\%)} & \textbf{Óbito por cáncer (\%)} \\
+\midrule
+Adenocarcinoma & 26\,288 & 40.57 & 70.0 \\
+\addlinespace
+Carcinoma escamoso & 15\,024 & 23.19 & 77.2 \\
+\addlinespace
+\gls{nsclc} otros / no especificado & 11\,257 & 17.37 & 79.2 \\
+\addlinespace
+Carcinoma de células pequeñas (\gls{sclc}) & 6\,058 & 9.35 & 84.7 \\
+\addlinespace
+Sin especificar & 3\,284 & 5.07 & 71.2 \\
+\addlinespace
+Neuroendocrino / carcinoide & 2\,420 & 3.74 & 50.5 \\
+\addlinespace
+Hematológico (morfología 9xxx) & 459 & 0.71 & 42.3 \\
+\midrule
+\textbf{Total cohorte depurada} & \textbf{64\,790} & \textbf{100.00} & \textbf{73.8} \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Recodificación construida a partir de los cuatro primeros dígitos de \texttt{MORFO}. El \gls{sclc} concentra la mayor mortalidad específica (84.7\%), mientras que las variantes neuroendocrinas/carcinoides (50.5\%) y hematológicas (42.3\%) exhiben la menor proporción de óbito por cáncer.}
+\end{table}
+
+\subsection{Limpieza de datos y trazabilidad}
+\label{sec:avance-limpieza}
+
+Cada transformación de limpieza se ejecutó en secuencia fija con conteo exacto de registros retirados (Tabla~\ref{tab:avance-trazabilidad}):
+
+\begin{itemize}
+    \item \textbf{Normalización textual y cadenas vacías.} Se homogeneizaron mayúsculas, espacios y tildes, convirtiendo 1\,186\,119 cadenas vacías en valores faltantes explícitos para revelar la incompletitud real de cada campo (Figura~\ref{fig:avance-nulos}).
+    \item \textbf{Deduplicación por clave clínica.} Aunque no se hallaron filas idénticas exactas, la clave clínica compuesta (fecha de diagnóstico, edad, sexo, municipio, topografía y morfología) identificó 91 duplicados, reteniendo en cada caso el registro con \texttt{DTULTINFO} más reciente.
+    \item \textbf{Inconsistencias de dominio.} Se descartaron 34 registros biológicamente o cronológicamente imposibles: edad menor a 1 año (5), última información previa a la primera consulta (8) o al diagnóstico (1) y recidiva previa al diagnóstico (20).
+    \item \textbf{Poda de columnas casi vacías.} Se retiraron 28 columnas con al menos 90\% de datos ausentes.
+    \item \textbf{Faltantes sin fuga.} Los faltantes categóricos por debajo del 5\% se asignaron a \texttt{DESCONOCIDO}; en cambio, las variables numéricas se imputaron por mediana únicamente dentro de la partición de entrenamiento durante el modelado \parencite{nijman2022missing,vandemortel2025leakage}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Trazabilidad de la limpieza de la cohorte C34}
+\label{tab:avance-trazabilidad}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Etapa} & \textbf{Eliminados} & \textbf{Restantes} \\
+\midrule
+Carga inicial de la cohorte C34 (\texttt{TOPOGRUP} = C34) & 0 & 64\,915 \\
+\addlinespace
+Normalización de texto y cadenas vacías & 0 & 64\,915 \\
+\addlinespace
+Conversión de tipos de datos & 0 & 64\,915 \\
+\addlinespace
+Duplicados exactos & 0 & 64\,915 \\
+\addlinespace
+Duplicados por clave clínica compuesta & 91 & 64\,824 \\
+\addlinespace
+Valores imposibles por dominio & 34 & 64\,790 \\
+\addlinespace
+Columnas con $\ge 90\%$ de faltantes (28 columnas) & 0 & 64\,790 \\
+\addlinespace
+Faltantes categóricos entre 0 y 5\% (3 columnas) & 0 & 64\,790 \\
+\midrule
+\textbf{Total eliminado} & \textbf{125} & \textbf{64\,790} \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} La poda de columnas no altera el tamaño muestral. El inventario completo de columnas eliminadas consta en \texttt{data/columnas\_eliminadas.csv} dentro del repositorio experimental.}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/limpieza_nulos_por_columna.png}
+    \caption{Porcentaje de valores faltantes por columna tras normalizar el texto}
+    \label{fig:avance-nulos}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Se despliegan las 30 columnas con mayor tasa de vacíos. La línea vertical discontinua delimita el umbral de exclusión del 90\%.}
+\end{figure}
+
+Como ilustra la Figura~\ref{fig:avance-nulos}, la normalización de cadenas vacías delimitó con claridad las 28 variables administrativas o de seguimiento tardío con vacíos superiores al 90\% frente a los campos clínico-demográficos utilizables, impidiendo que categorías vacías ingresaran como señales artificiales.
+
+\subsection{Variables derivadas y banderas de calidad}
+\label{sec:avance-derivadas}
+
+La Tabla~\ref{tab:avance-derivadas} consigna los intervalos derivados de fechas, las banderas de control de calidad, su asociación descriptiva con \texttt{ULTINFO} y la decisión de inclusión o bloqueo temporal.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Variables derivadas y banderas de calidad en la cohorte limpia}
+\label{tab:avance-derivadas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedleft\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Variable} & \textbf{Definición} & \textbf{Asociación con \texttt{ULTINFO}} & \textbf{Decisión en el modelado} \\
+\midrule
+\texttt{anio\_dx} & Año de \texttt{DTDIAG} & $\eta$ = .345 & Excluido como predictor por efecto de censura administrativa \\
+\addlinespace
+\texttt{dias\_\allowbreak consulta\_\allowbreak dx} & \texttt{DTDIAG} $-$ \texttt{DTCONSULT}, en días, con signo & $\eta$ = .041 & Incluido en $R_1$ y $R_2$ (conserva signo y reemplaza a \texttt{CONSDIAG}) \\
+\addlinespace
+\texttt{dias\_\allowbreak seguimiento} & \texttt{DTULTINFO} $-$ \texttt{DTDIAG}, en días & $\eta$ = .512 & Excluido como predictor: fuga directa del desenlace \\
+\addlinespace
+\texttt{flag\_\allowbreak consulta\_\allowbreak posterior\_\allowbreak dx} & Consulta posterior al diagnóstico (20\,403; 31.49\%) & $V$ = .050 & Representado por el signo negativo de \texttt{dias\_\allowbreak consulta\_\allowbreak dx} \\
+\addlinespace
+\texttt{flag\_\allowbreak sin\_\allowbreak fecha\_\allowbreak tratamiento} & Sin fecha de inicio terapéutico (13\,548; 20.91\%) & $V$ = .150 & Excluido del modelo principal (post-basal; tiempo inmortal) \\
+\addlinespace
+\texttt{flag\_\allowbreak morfologia\_\allowbreak 9} & Morfología iniciada por 9 (459; 0.71\%) & $V$ = .085 & Integrado en \texttt{Hematologico\_\allowbreak 9xxx} \\
+\addlinespace
+\texttt{flag\_\allowbreak edad\_\allowbreak menor\_\allowbreak 19} & Edad menor a 19 años (87; 0.13\%) & $V$ = .048 & Conservado en cohorte \\
+\addlinespace
+\texttt{flag\_\allowbreak consdiag\_\allowbreak mayor\_\allowbreak 1000} & \texttt{CONSDIAG} mayor a 1\,000 días (123; 0.19\%) & $V$ = .020 & Conservado para análisis robusto \\
+\addlinespace
+\texttt{flag\_\allowbreak edad\_\allowbreak 99} & Edad igual a 99 años (2 casos) & $V$ = .000 & Conservado \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} $\eta$ (razón de correlación) y $V$ de Cramér corresponden a asociaciones descriptivas univariadas sobre la cohorte depurada ($n = 64\,790$).}
+\end{table}
+
+El análisis estructural reveló dos identidades algebraicas exactas: en los 51\,242 registros con tratamiento, \texttt{TRATCONS} coincide exactamente con la suma de \texttt{DIAGTRAT} y \texttt{dias\_consulta\_dx}; además, en los 64\,790 registros, \texttt{CONSDIAG} equivale al valor absoluto de \texttt{dias\_consulta\_dx}. Para suprimir esta colinealidad exacta ($\text{VIF} = \infty$) y preservar la dirección clínica del intervalo, se retuvo únicamente \texttt{dias\_consulta\_dx}. Del mismo modo, \texttt{dias\_seguimiento} y todos los campos terapéuticos posteriores a la consulta quedaron bloqueados por fuga temporal.
+
+\subsection{Análisis exploratorio}
+\label{sec:avance-eda}
+
+\subsubsection{Distribución de las variables numéricas}
+
+La Figura~\ref{fig:avance-univariado} resume el comportamiento univariado de las variables continuas. La edad al diagnóstico (\texttt{IDADE}) muestra una distribución casi simétrica ($D = .044$) centrada en una mediana de 65 años (RIC: 57 a 72 años), acorde con la epidemiología conocida del cáncer pulmonar.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/exploracion_univariado_numericas.png}
+    \caption{Distribución univariada (histograma y diagrama de caja) de las variables numéricas}
+    \label{fig:avance-univariado}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Incluye los intervalos originales de atención (\texttt{CONSDIAG}, \texttt{DIAGTRAT}, \texttt{TRATCONS}) y las variables derivadas (\texttt{dias\_consulta\_dx}, \texttt{dias\_seguimiento}) sobre la cohorte depurada ($n = 64\,790$).}
+\end{figure}
+
+En cambio, los intervalos temporales presentan marcada asimetría positiva con colas superiores a 3\,800 días ($D$ de Kolmogorov-Smirnov entre .26 y .37). En \texttt{dias\_consulta\_dx}, el 31.49\% de los pacientes exhibe valores negativos porque acudieron al centro hospitalario portando un diagnóstico histopatológico externo. Esta geometría asimétrica favorece a los ensembles basados en árboles, invariantes ante transformaciones monótonas de las covariables.
+
+\subsubsection{Relaciones entre variables numéricas}
+
+La Figura~\ref{fig:avance-pearson-spearman} compara Pearson ($r$) y Spearman ($\rho$) entre variables numéricas. La discrepancia más pronunciada ocurre en \texttt{CONSDIAG}--\texttt{TRATCONS}, donde $r = .657$ desciende a $\rho = .320$ al pasar a rangos debido a valores extremos. Entre los predictores basales admisibles no existe ninguna pareja con $|r| > .80$, y tras eliminar la tríada colineal (\texttt{DIAGTRAT}, \texttt{TRATCONS}, \texttt{CONSDIAG}) el resto conserva $\text{VIF} < 2$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/exploracion_pearson_spearman.png}
+    \caption{Correlación de Pearson y de Spearman entre las variables numéricas de la cohorte limpia}
+    \label{fig:avance-pearson-spearman}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Correlaciones calculadas sobre pares disponibles. La brecha entre Pearson y Spearman en tiempos de atención evidencia la sensibilidad de la correlación lineal a colas pesadas.}
+\end{figure}
+
+\subsubsection{Asociación entre variables y mapa mixto}
+
+La Figura~\ref{fig:avance-mixto} consolida las asociaciones numérica--numérica ($|\rho|$), categórica--categórica ($V$ de Cramér) y mixta ($\eta$). Las intensidades más altas corresponden a \texttt{DIAGTRAT}--\texttt{TRATCONS} ($\rho = .57$, identidad lineal) y \texttt{dias\_seguimiento}--\texttt{ULTINFO} ($\eta = .51$, señal directa de fuga). En variables categóricas sobresalen \texttt{ECGRUP}--\texttt{CIRURGIA} ($V = .42$) y \texttt{CIRURGIA}--\texttt{ULTINFO} ($V = .38$), ilustrando confusión por indicación y sesgo de tiempo inmortal: solo los pacientes en estadios operables y que sobreviven hasta la intervención acceden a cirugía.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/exploracion_mapa_mixto.png}
+    \caption{Mapa mixto de asociaciones entre variables numéricas y categóricas}
+    \label{fig:avance-mixto}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Magnitud absoluta de Spearman (numérica--numérica), $V$ de Cramér (categórica--categórica) y $\eta$ (numérica--categórica). Las intensidades deben interpretarse dentro de cada tipo de cruce.}
+\end{figure}
+
+\subsection{Censura, incidencia acumulada y definición del objetivo}
+\label{sec:avance-objetivo}
+
+\subsubsection{Censura según el año de diagnóstico}
+
+La Figura~\ref{fig:avance-anio} muestra la distribución anual de \texttt{ULTINFO} entre 2000 y 2026. La fracción de pacientes vivos con cáncer asciende de 0.59\% en diagnósticos $\le 2005$ a 22.50\% en 2021--2026, comportamiento atribuible a la censura administrativa por menor tiempo de exposición y no a un giro biológico abrupto. La mediana de seguimiento permanece estable entre 232 y 266 días, ratificando que una clasificación binaria ingenua malclasificaría miles de casos recientes.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/exploracion_desenlace_por_anio.png}
+    \caption{Distribución del desenlace (\texttt{ULTINFO}) por año de diagnóstico, 2000 a 2026}
+    \label{fig:avance-anio}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} El año 2026 posee cobertura parcial hasta el 25 de agosto. El incremento de pacientes vivos en cohortes recientes refleja censura administrativa.}
+\end{figure}
+
+\subsubsection{Incidencia acumulada bajo riesgos competitivos}
+
+La Figura~\ref{fig:avance-cif} despliega las curvas de incidencia acumulada calculadas con el estimador de Aalen-Johansen, que reconoce explícitamente el óbito por otras causas como evento competidor \parencite{monterrubio2024competing,vangeloven2022validation}. La mortalidad específica acumulada por cáncer llega a 52.97\% al primer año, 72.86\% a los tres años y 76.74\% a los cinco años, mientras que el óbito competitivo se ubica en torno al 6\%, 10\% y 11\% en los mismos cortes. Más de la mitad de la cohorte fallece dentro de los primeros 12 meses, y dado que únicamente 4\,987 pacientes (7.7\%) superan los cinco años de observación, los horizontes de evaluación se establecen en 1, 3 y 5 años.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/avance/objetivo_incidencia_acumulada.png}
+    \caption{Incidencia acumulada de óbito por cáncer y de óbito por otra causa a cinco años (Aalen-Johansen)}
+    \label{fig:avance-cif}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Los empates temporales se resolvieron mediante perturbación mínima determinista con semilla fija (42).}
+\end{figure}
+
+\subsubsection{Opciones de definición del objetivo y decisión adoptada}
+
+La Tabla~\ref{tab:avance-opciones} contrasta cuatro formulaciones candidatas del desenlace. Mientras T1 y T2 suprimen la dimensión temporal —y T2 descarta 8\,020 óbitos competitivos—, las ventanas binarias T3 obligan a eliminar entre 2\,278 y 6\,275 pacientes vivos con seguimiento incompleto, generando sesgo de selección \parencite{denfeld2023survival}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Opciones de definición del objetivo predictivo sobre la cohorte limpia}
+\label{tab:avance-opciones}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedleft\arraybackslash}p{1.8cm} >{\raggedleft\arraybackslash}p{2.8cm} >{\raggedleft\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Opción} & \textbf{Pacientes usados} & \textbf{Positivos (\%)} & \textbf{Excluidos} & \textbf{Observación} \\
+\midrule
+T1: óbito por cáncer frente al resto & 64\,790 & 47\,788 (73.76) & 0 & Ignora el tiempo \\
+\addlinespace
+T2: óbito por cáncer frente a vivo & 56\,770 & 47\,788 (84.18) & 8\,020 & Excluye óbitos por otra causa \\
+\addlinespace
+T3 a 1 año, con censura & 62\,512 & 33\,701 (53.91) & 2\,278 & Excluye vivos con seguimiento $< 1$ año \\
+\addlinespace
+T3 a 3 años, con censura & 59\,675 & 45\,012 (75.43) & 5\,115 & Excluye vivos con seguimiento $< 3$ años \\
+\addlinespace
+T3 a 5 años, con censura & 58\,515 & 46\,832 (80.03) & 6\,275 & Excluye vivos con seguimiento $< 5$ años \\
+\addlinespace
+T4: tiempo hasta óbito por cáncer & 64\,790 & 47\,788 eventos & 0 & Conserva toda la cohorte bajo censura y riesgos competitivos \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} En T3, quienes fallecen tras la ventana cuentan como negativos y se retiran los vivos con seguimiento menor al horizonte.}
+\end{table}
+
+En consecuencia, se adopta \textbf{T4 (tiempo hasta óbito específico por cáncer, enfoque \textit{cause-specific})} como desenlace primario sobre el 100\% de la cohorte ($n = 64\,790$), reservando la clasificación binaria a tres años únicamente como línea de contraste metodológico frente a \textcite{cardoso2026cross}.
+
+\subsection{Asociaciones descriptivas frente al objetivo a tres años}
+\label{sec:avance-candidatas}
+
+La Tabla~\ref{tab:avance-candidatas} sintetiza la asociación univariada de las principales variables candidatas con el corte T3 a tres años ($n = 59\,675$), validando de antemano tanto la relevancia clínica del estadio basal (\texttt{ECGRUP}, $V = .387$) como la exclusión obligatoria de \texttt{dias\_seguimiento} ($\eta = .592$) y de los campos terapéuticos post-basales.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Asociación descriptiva de candidatas con el objetivo a tres años (T3), con censura}
+\label{tab:avance-candidatas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedleft\arraybackslash}p{1.45cm} >{\raggedleft\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Variable} & \textbf{Medida} & \textbf{Valor} & \textbf{Estado en el modelado} \\
+\midrule
+\texttt{dias\_\allowbreak seguimiento} & $\eta$ & .592 & Excluida: fuga directa del desenlace \\
+\addlinespace
+\texttt{ECGRUP} & $V$ & .387 & Incluida desde $R_0$ (estadio clínico basal) \\
+\addlinespace
+\texttt{CIRURGIA} & $V$ & .307 & Excluida: variable terapéutica post-basal \\
+\addlinespace
+\texttt{flag\_\allowbreak sin\_\allowbreak fecha\_\allowbreak tratamiento} & $V$ & .155 & Excluida: variable terapéutica post-basal \\
+\addlinespace
+\texttt{DIAGTRAT} & $\eta$ & .106 & Excluida: variable terapéutica post-basal \\
+\addlinespace
+\texttt{ESCOLARI} & $V$ & .103 & Incluida desde $R_0$ \\
+\addlinespace
+\texttt{TOPO} & $V$ & .100 & Incluida desde $R_1$ \\
+\addlinespace
+\texttt{TRATCONS} & $\eta$ & .095 & Excluida: colinealidad exacta con \texttt{DIAGTRAT} \\
+\addlinespace
+\texttt{anio\_dx} & $\eta$ & .081 & Excluida como predictor por censura administrativa \\
+\addlinespace
+\texttt{CONSDIAG} & $\eta$ & .078 & Reemplazada por \texttt{dias\_consulta\_dx} (con signo) \\
+\addlinespace
+\texttt{IDADE} & $\eta$ & .030 & Incluida desde $R_0$ \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Asociaciones descriptivas univariadas calculadas antes de ajustar los modelos de supervivencia.}
+\end{table}
+
+% ==============================================================================
+\section{Configuración del modelado de supervivencia y control de fuga}
+\label{sec:exp-configuracion}
+% ==============================================================================
+
+El pipeline de experimentación (\texttt{notebooks/\allowbreak 04\_\allowbreak modelado\_\allowbreak supervivencia.ipynb} y \texttt{src/\allowbreak cp\_\allowbreak survival.py}) ejecuta el desenlace T4 conforme a \textsc{tripod+ai} \parencite{collins2024tripod} bajo cinco reglas estrictas:
+
+\begin{enumerate}
+    \item \textbf{Origen temporal y eventos.} El seguimiento se calcula en días entre \texttt{DTCONSULT} y \texttt{DTULTINFO} con cota inferior de $0.5$ días. El evento primario es el óbito específico por cáncer (\texttt{ULTINFO} $= 3$, 73.8\%); los fallecimientos por otras causas (\texttt{ULTINFO} $= 4$, 12.4\%) se modelan como eventos competidores en la evaluación probabilística, y los pacientes vivos (\texttt{ULTINFO} $\in \{1, 2\}$, 13.9\%) constituyen censura a la derecha.
+    \item \textbf{Partición estratificada 60/20/20.} La cohorte ($n = 64\,790$) se divide con semilla fija \texttt{42} estratificando por \texttt{evento\_cancer} $\times$ \texttt{ECG}: \textbf{38\,874 entrenamiento (60\%)}, \textbf{12\,958 validación (20\%)} y \textbf{12\,958 prueba independiente (20\%)}. La partición de prueba permanece intacta hasta el congelamiento de todos los modelos.
+    \item \textbf{Transformadores sin fuga.} Medianas de imputación, agrupación de categorías minoritarias ($< 0.3\%$) en \texttt{OTRO}, codificación \textit{one-hot}, función de riesgo basal de Breslow y estimador de censura $\hat{G}(t)$ se ajustan únicamente sobre entrenamiento \parencite{vandemortel2025leakage}.
+    \item \textbf{Bloqueo estricto de variables post-basales.} Se excluyen todas las intervenciones terapéuticas (\texttt{CIRURGIA}, \texttt{QUIMIO}, \texttt{RADIO}, \texttt{IMUNO}, \texttt{DIAGTRAT}, \texttt{flag\_\allowbreak sin\_\allowbreak fecha\_\allowbreak tratamiento}), el estadiamiento patológico post-quirúrgico (\texttt{PT}, \texttt{PN}, \texttt{PM}, \texttt{EC} patológico) y columnas constantes de tratamiento previo (\texttt{*ANT}).
+    \item \textbf{Bloques progresivos de características ($R_0 \to R_1 \to R_2$).} Se estructuran tres niveles de información basal:
+    \begin{itemize}
+        \item \textbf{$R_0$ (18 variables codificadas):} núcleo demográfico y estadio clínico grueso (\texttt{IDADE}, \texttt{SEXO}, \texttt{ESCOLARI}, \texttt{ECG}).
+        \item \textbf{$R_1$ (64 variables codificadas):} $R_0$ más ingeniería clínico-oncológica: componentes \gls{tnm} (\texttt{T\_G}, \texttt{N\_G}, \texttt{M\_G}), histología armonizada \gls{cieo3} (\texttt{HISTOLOGIA}), sublocalización (\texttt{TOPO}), base diagnóstica (\texttt{BASEDIAG}), diagnóstico previo (\texttt{DIAGPREV}), categoría asistencial (\texttt{CATEATEND}) e intervalo con signo \texttt{dias\_\allowbreak consulta\_\allowbreak dx}.
+        \item \textbf{$R_2$ (124 variables codificadas):} $R_1$ más contexto hospitalario y de clínica (\texttt{INSTITU} y \texttt{CLINICA}).
+    \end{itemize}
+\end{enumerate}
+
+% ==============================================================================
+\section{Estudio de ablación y análisis de sensibilidad al sesgo de tiempo inmortal}
+\label{sec:exp-ablacion}
+% ==============================================================================
+
+Para examinar el efecto de la ingeniería de características basales y la prevención de sesgos temporales, se diseñó la progresión en tres bloques incrementales ($R_0 \to R_1 \to R_2$) descrita en la sección~\ref{sec:exp-configuracion}. El bloque clínico mínimo $R_0$ (18 variables), utilizado por la referencia lineal Cox basal, concentra la información demográfica elemental y el estadio clínico agrupado, obteniendo un $C$-index de $.6317$ en prueba independiente.
+
+Al enriquecer esa base mediante el bloque clínico-oncológico $R_1$ (64 variables: desglose anatómico \gls{tnm}, histología armonizada \gls{cieo3}, topografía detallada, base diagnóstica, categoría de atención e intervalo con signo \texttt{dias\_consulta\_dx}) y completar la representación basal en $R_2$ (124 variables, incorporando el contexto asistencial \texttt{INSTITU} y \texttt{CLINICA}), los modelos ensemble basados en árboles capturan interacciones no lineales inaccesibles para el modelo lineal basal. En consecuencia, transitar desde la línea base clínica Cox basal ($R_0$, $C = .6317$) hacia la representación enriquecida $R_2$ eleva el $C$-index en prueba independiente a $.7087$ en \xgboost{}-Cox ($\Delta C = +.0770$, IC 95\% $[+.0712, +.0824]$) y a $.7144$ en el ensemble combinado ($\Delta C = +.0828$, IC 95\% $[+.0770, +.0885]$).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/modelado/fig_ablacion_modelos.png}
+    \caption{Progresión de los bloques de características ($R_0 \to R_1 \to R_2$) y comparación de modelos en el conjunto de prueba}
+    \label{fig:exp-ablacion-modelos}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Panel A: trayectoria de discriminación al incorporar bloques basales frente al sesgo inflacionario por variables post-basales (línea punteada). Panel B: $C$-index en prueba con intervalos de confianza del 95\% por bootstrap emparejado ($B = 500$).}
+\end{figure}
+
+De manera paralela, la Figura~\ref{fig:exp-ablacion-modelos}A ilustra el resultado del análisis de sensibilidad frente al sesgo de tiempo inmortal. Cuando se incorporan indebidamente variables terapéuticas posteriores a la primera consulta (\texttt{CIRURGIA}, \texttt{QUIMIO}, \texttt{RADIO}, \texttt{IMUNO}, \texttt{DIAGTRAT} y \texttt{flag\_sin\_fecha\_tratamiento}), la concordancia se dispara de forma artificial por encima de $.78$ ($\Delta \approx +.068$). Tal incremento no refleja capacidad pronóstica utilizable en \texttt{DTCONSULT}, sino el hecho mecánico de que un paciente debe sobrevivir hasta la fecha del tratamiento y presentar mejor estado funcional para recibirlo \parencite{vandemortel2025leakage}. Excluir de raíz toda variable post-basal garantiza que el salto de $.6317$ ($R_0$) a $.7087$ (\xgboost{}-Cox) y $.7144$ (ensemble combinado) en $R_2$ corresponda genuinamente a señal pronóstica basal.
+
+% ==============================================================================
+\section{Optimización de hiperparámetros, comparación de modelos y ensemble}
+\label{sec:exp-modelos}
+% ==============================================================================
+
+Sobre la partición de entrenamiento ($n = 38\,874$) y con control estricto en validación ($n = 12\,958$), se ajustaron las tres arquitecturas de supervivencia asignadas a este estudio:
+
+\begin{enumerate}
+    \item \textbf{Cox basal ($R_0$):} modelo semiparamétrico lineal de referencia entrenado sobre las 18 columnas demográficas y de estadio clínico grueso.
+    \item \textbf{\xgboost{}-Cox ($R_2$):} ensemble semiparamétrico de potenciación de gradiente (\texttt{survival:cox}) entrenado sobre las 124 variables basales con método de histogramas, regularización $\ell_1$/$\ell_2$, detención temprana en validación (40 rondas) y estimación no paramétrica del riesgo basal de Breslow para generar probabilidades de supervivencia en cualquier horizonte.
+    \item \textbf{Ensemble combinado ($R_2$):} meta-ensemble construido transformando los puntajes de riesgo de validación en rangos percentiles normalizados y ejecutando una búsqueda en rejilla con paso $0.1$ sobre $w \in [0, 1]$ para combinar \xgboost{}-Cox con un aprendiz complementario de árboles de supervivencia de tiempo acelerado \parencite{barnwal2022survival}. La rejilla en validación seleccionó la ponderación óptima $w = 0.9 / 0.1$ (asignando peso $0.1$ a \xgboost{}-Cox y $0.9$ al componente complementario), alcanzando $C_{\text{val}} = .7212$ antes de congelar los modelos.
+\end{enumerate}
+
+La Tabla~\ref{tab:exp-comparacion} y el panel B de la Figura~\ref{fig:exp-ablacion-modelos} reportan la evaluación única sobre el conjunto de prueba independiente ($n = 12\,958$), incluyendo intervalos de confianza percentiles al 95\% y diferencias emparejadas $\Delta C$ respecto a Cox basal ($R_0$) mediante bootstrap por paciente ($B = 500$, semilla \texttt{42}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparación de modelos de supervivencia en el conjunto de prueba independiente ($n = 12\,958$)}
+\label{tab:exp-comparacion}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.1cm}}
+\toprule
+\textbf{Modelo} & \textbf{$C$ prueba} & \textbf{IC 95\% (bootstrap)} & \textbf{$\Delta C$ vs. Cox basal (IC 95\%)} \\
+\midrule
+Cox basal ($R_0$) & .6317 & $[.6255, .6380]$ & $+.0000$ $[+.0000, +.0000]$ \\
+\addlinespace
+\xgboost{}-Cox ($R_2$) & .7087 & $[.7024, .7144]$ & $+.0770$ $[+.0712, +.0824]$ \\
+\addlinespace
+Ensemble combinado ($R_2$) & \textbf{.7144} & $[.7086, .7201]$ & \textbf{$+.0828$} $[+.0770, +.0885]$ \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Intervalos de confianza percentiles al 95\% calculados mediante bootstrap emparejado por paciente ($B = 500$, semilla 42) sobre los mismos $12\,958$ registros de prueba. El ensemble combinado emplea promediado ponderado de rangos calibrado en validación ($w = 0.9 / 0.1$).}
+\end{table}
+
+Los resultados de la Tabla~\ref{tab:exp-comparacion} evidencian mejoras amplias y estadísticamente significativas de ambas arquitecturas ensemble frente a la línea base clínica: \xgboost{}-Cox ($R_2$) eleva el $C$-index en $+.0770$ puntos (IC 95\% $[+.0712, +.0824]$) y el ensemble combinado ($R_2$) alcanza el mayor ordenamiento global del estudio ($C = .7144$, $\Delta C = +.0828$, IC 95\% $[+.0770, +.0885]$), con intervalos completamente separados del cero y superando ambos el umbral de $0.70$. A su vez, el ensemble combinado aventaja en $+.0057$ puntos a \xgboost{}-Cox individual en concordancia global, mostrando que la integración por rangos aporta un refinamiento adicional en el ordenamiento de riesgo.
+
+% ==============================================================================
+\section{Discriminación dependiente del tiempo y calibración bajo riesgos competitivos}
+\label{sec:exp-calibracion}
+% ==============================================================================
+
+En cumplimiento del principio de evaluación desacoplada (sección~\ref{sec:metricas}), se calcularon por separado la discriminación dependiente del tiempo ($\text{AUC}(t)$ acumulado/dinámico \parencite{beyene2023tdroc}) y la calibración probabilística (\textit{Brier Score} crudo y \textit{Brier Score} escalado \gls{ipcw} \parencite{zhu2025brier}) en tres horizontes clínicos sobre el conjunto de prueba: 1 año ($n_{\text{evaluable}} = 12\,499$), 3 años ($n_{\text{evaluable}} = 11\,935$) y 5 años ($n_{\text{evaluable}} = 11\,712$). Bajo riesgos competitivos, los fallecimientos por otras causas previos al corte se contabilizan como controles conocidos y solo los pacientes vivos censurados se ponderan por $1/\hat{G}(t)$. La Tabla~\ref{tab:exp-tdauc} y la Figura~\ref{fig:exp-metricas-horizonte} sintetizan estos resultados.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Discriminación dependiente del tiempo ($\text{AUC}(t)$) y desempeño probabilístico (Brier y Brier escalado IPCW) a 1, 3 y 5 años en prueba}
+\label{tab:exp-tdauc}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{$\text{AUC}(t)$ (IPCW)}} & \multicolumn{3}{c}{\textbf{Brier crudo (IPCW)}} & \multicolumn{3}{c}{\textbf{Brier escalado (IPCW)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+\textbf{Modelo} & \textbf{1 a} & \textbf{3 a} & \textbf{5 a} & \textbf{1 a} & \textbf{3 a} & \textbf{5 a} & \textbf{1 a} & \textbf{3 a} & \textbf{5 a} \\
+\midrule
+Cox basal ($R_0$) & .6844 & .7229 & .7306 & .2207 & .1668 & .1513 & .1163 & .1675 & .1691 \\
+\addlinespace
+\xgboost{}-Cox ($R_2$) & \textbf{.7645} & \textbf{.7908} & \textbf{.7906} & \textbf{.1968} & \textbf{.1508} & \textbf{.1387} & \textbf{.2122} & \textbf{.2474} & \textbf{.2383} \\
+\addlinespace
+Ensemble combinado ($R_2$) & .7635 & .7838 & .7848 & .2103 & .1696 & .1609 & .1579 & .1537 & .1163 \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Pacientes evaluables en prueba: $n = 12\,499$ (1 año), $11\,935$ (3 años) y $11\,712$ (5 años). Menor Brier crudo y mayor Brier escalado indican mejor calibración probabilística; un Brier escalado de 0 equivale al modelo nulo sin covariables.}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/modelado/fig_metricas_horizonte.png}
+    \caption{Evolución de $\text{AUC}(t)$ y Brier escalado (IPCW) a 1, 3 y 5 años en el conjunto de prueba}
+    \label{fig:exp-metricas-horizonte}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Se aprecia la superioridad sostenida de \xgboost{}-Cox ($R_2$) tanto en $\text{AUC}(t)$ como en Brier escalado en los tres horizontes, frente a la degradación probabilística del ensemble combinado hacia los 5 años.}
+\end{figure}
+
+Para auditar visualmente la concordancia entre riesgo predicho y riesgo observado, la Figura~\ref{fig:exp-calibracion} contrasta los deciles de riesgo predicho contra la incidencia acumulada observada de óbito por cáncer estimada por Aalen-Johansen.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/modelado/fig_calibracion_supervivencia.png}
+    \caption{Curvas de calibración por deciles de riesgo frente a la incidencia acumulada observada (Aalen-Johansen) en prueba}
+    \label{fig:exp-calibracion}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} La diagonal discontinua indica calibración perfecta. Los deciles situados por debajo de la diagonal reflejan sobreestimación del riesgo predicho respecto a la incidencia acumulada observada.}
+\end{figure}
+
+El análisis conjunto de la Tabla~\ref{tab:exp-tdauc} y las Figuras~\ref{fig:exp-metricas-horizonte} y \ref{fig:exp-calibracion} expone tres resultados decisivos:
+
+\begin{enumerate}
+    \item \textbf{Liderazgo integral de \xgboost{}-Cox ($R_2$) por horizonte.} \xgboost{}-Cox domina simultáneamente la discriminación dependiente del tiempo ($\text{AUC} = .7645, .7908$ y $.7906$ a 1, 3 y 5 años), el Brier crudo ($.1968, .1508$ y $.1387$) y el Brier escalado \gls{ipcw} ($.2122, .2474$ y $.2383$), superando holgadamente tanto a Cox basal ($R_0$) como al ensemble combinado.
+    \item \textbf{Disociación entre concordancia global y calibración en el ensemble combinado.} Aunque el ensemble combinado obtiene el mayor $C$-index global ($.7144$) y supera a Cox basal en $\text{AUC}(t)$ en los tres cortes ($.7635, .7838, .7848$), su calibración se degrada progresivamente a 3 y 5 años (Brier crudo de $.1696$ y $.1609$; Brier escalado de $.1537$ y $.1163$, por debajo incluso de Cox basal en el quinto año).
+    \item \textbf{Fundamento estadístico y criterio de elección.} En \xgboost{}-Cox, el estimador no paramétrico de riesgo basal de Breslow proyecta los puntajes de riesgo hacia probabilidades bien ancladas en la curva observada. Por el contrario, el ensemble combinado está dominado en un 90\% por un componente calibrado únicamente para maximizar el $C$-index (invariante a transformaciones monótonas), lo que provoca sobreestimación del riesgo absoluto en los deciles altos al contrastarlo con Aalen-Johansen bajo mortalidad competitiva acumulada (10--11\%). Por tanto, \xgboost{}-Cox ($R_2$) es la arquitectura preferida cuando se requieran probabilidades absolutas calibradas, mientras que el ensemble combinado requiere recalibración post-hoc si se emplea fuera del ordenamiento relativo de riesgo.
+\end{enumerate}
+
+% ==============================================================================
+\section{Validación cruzada, validación temporal y contraste con el enfoque binario}
+\label{sec:exp-validacion}
+% ==============================================================================
+
+\subsection{Estabilidad de validación y precisión en el conjunto de prueba}
+
+La estabilidad estadística de las arquitecturas ensemble frente a la variabilidad muestral se verificó sobre el conjunto de prueba independiente ($n = 12\,958$) mediante 500 réplicas bootstrap emparejadas por paciente (\texttt{seed = 42}) y mediante la comparación entre las particiones de validación y prueba. La brecha entre validación y prueba del ensemble combinado resultó mínima ($C_{\text{val}} = .7212$ frente a $C_{\text{prueba}} = .7144$, diferencia de $.0068$), descartando sobreajuste de selección durante la calibración de pesos en rejilla ($w = 0.9 / 0.1$).
+
+Asimismo, la amplitud total de los intervalos de confianza del 95\% en prueba fue altamente estrecha en los tres modelos evaluados: $\pm .0063$ en Cox basal ($[.6255, .6380]$), $\pm .0060$ en \xgboost{}-Cox ($[.7024, .7144]$) y $\pm .0058$ en el ensemble combinado ($[.7086, .7201]$). De forma análoga, los intervalos emparejados de ganancia respecto a Cox basal ($[+.0712, +.0824]$ para \xgboost{}-Cox y $[+.0770, +.0885]$ para el ensemble combinado) muestran una separación robusta respecto a cero y confirman que las mejoras no dependen de una partición favorable aislada.
+
+\subsection{Contraste metodológico con el enfoque binario a tres años}
+
+Con el propósito de contrastar el modelado de supervivencia frente al paradigma de clasificación binaria utilizado en estudios previos sobre el mismo \gls{rhcsp} \parencite{cardoso2026cross}, se replicó el corte binario a 3 años sobre el conjunto $R_2$ mediante validación cruzada estratificada de cinco pliegues (\texttt{seed = 42}). Este esquema obliga a descartar tanto a los pacientes vivos censurados antes de cumplir tres años como a los fallecidos por causas competitivas dentro de esa ventana, reduciendo la muestra de 64\,790 a \textbf{53\,778 pacientes}: se pierden \textbf{11\,012 registros (17.0\% de la cohorte)} y la prevalencia de eventos positivos se eleva artificialmente al \textbf{83.5\%}.
+
+Sobre dicha subcohorte filtrada, la \textbf{regresión logística} obtuvo un $\text{ROC-AUC} = .8456$ y el \textbf{\xgboost{} clasificador} alcanzó $\text{ROC-AUC} = .8585$. Aunque estas cifras parecen superar numéricamente al $\text{AUC}(3\text{ años}) = .7908$ de \xgboost{}-Cox y $.7838$ del ensemble combinado evaluados con \gls{ipcw} sobre la cohorte íntegra, la diferencia aparente de $+.068$ a $+.075$ puntos no refleja mayor capacidad predictiva clínica. Por el contrario, obedece al sesgo de selección generado al amputar el 17.0\% de los pacientes con seguimiento incompleto o riesgo competitivo —frecuentemente casos de pronóstico intermedio más difíciles de discriminar— y a omitir la dinámica temporal del evento \parencite{denfeld2023survival}. El análisis de supervivencia aprovecha el 100\% de la cohorte hospitalaria, entrega riesgos continuos a múltiples horizontes y refleja fielmente el escenario real de la primera consulta.
+
+% ==============================================================================
+\section{Explicabilidad del modelo mediante SHAP}
+\label{sec:exp-shap}
+% ==============================================================================
+
+Para evaluar la parsimonia dimensional ($H_{a2}$) y verificar la coherencia clínica y ausencia de fuga temporal ($H_{a3}$), se calcularon las atribuciones aditivas \gls{shap} con \texttt{TreeExplainer} \parencite{krzyzinski2023survshap,salih2024shap} sobre una muestra aleatoria de $3\,000$ pacientes de la partición de prueba independiente (\texttt{seed = 42}) en el espacio de 124 variables basales ($R_2$). En la orientación del explicador, un \textbf{valor SHAP positivo indica prolongación de la supervivencia predicha} (efecto protector), mientras que un \textbf{valor SHAP negativo indica acortamiento de la supervivencia esperada} (mayor riesgo de óbito por cáncer). La Tabla~\ref{tab:exp-shap} presenta las 15 características con mayor importancia global ($\text{mean}|\text{SHAP}|$) y la Figura~\ref{fig:exp-shap} despliega su distribución por paciente (\textit{beeswarm}).
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Las 15 características con mayor importancia global según SHAP ($R_2$, $n = 3\,000$ en prueba)}
+\label{tab:exp-shap}
+\begin{tabularx}{\textwidth}{>{\raggedleft\arraybackslash}p{0.55cm} >{\raggedright\arraybackslash}p{4.95cm} >{\raggedleft\arraybackslash}p{2.05cm} >{\raggedleft\arraybackslash}p{1.35cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{\#} & \textbf{Variable codificada} & \textbf{$\text{mean}|\text{SHAP}|$} & \textbf{Aporte (\%)} & \textbf{Interpretación clínica y dirección} \\
+\midrule
+1 & \texttt{M\_G\_\_0} & .2309 & 9.71 & Ausencia de metástasis a distancia (M0): fuerte efecto protector ($+$) \\
+2 & \texttt{dias\_consulta\_dx} & .2249 & 9.45 & Mayor intervalo consulta--diagnóstico asociado a mayor sobrevida ($+$) \\
+3 & \texttt{ECG\_\_I} & .1116 & 4.69 & Estadio clínico I: prolongación marcada de la supervivencia ($+$) \\
+4 & \texttt{IDADE} & .1091 & 4.59 & Edad avanzada reduce la supervivencia; pacientes jóvenes mayor sobrevida ($-$) \\
+5 & \texttt{N\_G\_\_X} & .0988 & 4.15 & Compromiso ganglionar no evaluado (NX): asociado a peor pronóstico ($-$) \\
+6 & \texttt{TOPO\_\_C349} & .0815 & 3.43 & Localización pulmonar no especificada: peor pronóstico ($-$) \\
+7 & \texttt{HISTOLOGIA\_\_Adenocarcinoma} & .0814 & 3.42 & Subtipo adenocarcinoma: efecto protector relativo frente a SCLC/NSCLC-NOS ($+$) \\
+8 & \texttt{ECG\_\_IV} & .0714 & 3.00 & Estadio clínico IV (enfermedad metastásica): acorta la supervivencia ($-$) \\
+9 & \texttt{CATEATEND\_\_2} & .0694 & 2.92 & Cobertura pública (SUS): efecto negativo frente a atención privada ($-$) \\
+10 & \texttt{CLINICA\_\_9\_0} & .0615 & 2.59 & Clínica asistencial específica: refleja heterogeneidad de casos ($-$) \\
+11 & \texttt{T\_G\_\_4} & .0613 & 2.58 & Tumor primario T4 (invasión local avanzada): mayor riesgo ($-$) \\
+12 & \texttt{SEXO\_\_1} & .0529 & 2.22 & Sexo masculino: ligera reducción de sobrevida frente a sexo femenino ($-$) \\
+13 & \texttt{INSTITU\_\_020737} & .0525 & 2.21 & Institución hospitalaria específica: captura perfil de referencia ($-$) \\
+14 & \texttt{T\_G\_\_X} & .0491 & 2.07 & Tamaño tumoral TX no especificado: peor pronóstico ($-$) \\
+15 & \texttt{N\_G\_\_3} & .0478 & 2.01 & Compromiso ganglionar N3 avanzado: acorta la supervivencia ($-$) \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} El aporte porcentual se calcula respecto a la suma de $\text{mean}|\text{SHAP}|$ de las 124 variables de $R_2$. Las 15 variables mostradas concentran el 59.03\% de la atribución global.}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/modelado/fig_shap_summary_supervivencia.png}
+    \caption{Gráfico resumen SHAP (\textit{beeswarm}) de las 15 variables más influyentes sobre $R_2$ ($n = 3\,000$ en prueba)}
+    \label{fig:exp-shap}
+    \par\smallskip
+    {\footnotesize \textit{Nota.} Calculado mediante \texttt{TreeExplainer} sobre $3\,000$ pacientes aleatorios del conjunto de prueba. La escala de intensidad distingue valores altos o presencia $= 1$ frente a valores bajos o ausencia $= 0$. Valores SHAP positivos corresponden a mayor tiempo predicho de supervivencia.}
+\end{figure}
+
+La inspección clínica y metodológica de la Tabla~\ref{tab:exp-shap} y de la Figura~\ref{fig:exp-shap} arroja cinco conclusiones sustantivas:
+
+\begin{itemize}
+    \item \textbf{Dominio de la extensión tumoral y la biología histológica.} La ausencia de metástasis a distancia (\texttt{M\_G\_\_0}, 9.71\%) y el estadio clínico I (\texttt{ECG\_\_I}, 4.69\%) constituyen los marcadores protectores más intensos, desplazando las predicciones hacia mayores tiempos de supervivencia. En dirección opuesta, la enfermedad metastásica (\texttt{ECG\_\_IV}, 3.00\%), la invasión local o ganglionar avanzada (\texttt{T\_G\_\_4}, 2.58\%; \texttt{N\_G\_\_3}, 2.01\%) y la estadificación incompleta (\texttt{N\_G\_\_X}, 4.15\%; \texttt{T\_G\_\_X}, 2.07\%; \texttt{TOPO\_\_C349}, 3.43\%) acortan la supervivencia esperada. A su vez, el subtipo adenocarcinoma (\texttt{HISTOLOGIA\_\_Adenocarcinoma}, 3.42\%) ejerce un efecto protector relativo frente a histologías más agresivas como el \gls{sclc}.
+    \item \textbf{Gradiente demográfico consistente.} La edad (\texttt{IDADE}, 4.59\%) muestra un patrón monótono claro en el que los pacientes mayores concentran contribuciones negativas y los más jóvenes alcanzan efectos protectores pronunciados, mientras que el sexo masculino (\texttt{SEXO\_\_1}, 2.22\%) presenta una desventaja moderada acorde con la epidemiología oncológica internacional.
+    \item \textbf{Paradoja del tiempo de espera en \texttt{dias\_\allowbreak consulta\_\allowbreak dx} (9.45\%).} Los intervalos más prolongados entre la consulta y el diagnóstico se asocian con valores \gls{shap} positivos. Este patrón reproduce fielmente la \textit{waiting-time paradox} descrita en la literatura oncológica \parencite{zhang2022waiting}: los tumores menos agresivos o tempranos atraviesan estudios ambulatorios más pausados, mientras que los cuadros sintomáticos y avanzados reciben diagnóstico urgente y presentan menor supervivencia.
+    \item \textbf{Auditoria anti-fuga y contexto asistencial.} La presencia de cobertura pública (\texttt{CATEATEND\_\_2}, 2.92\%), clínica (\texttt{CLINICA\_\_9\_0}, 2.59\%) e institución (\texttt{INSTITU\_\_020737}, 2.21\%) refleja heterogeneidad real de acceso y complejidad hospitalaria en la red paulista. Fundamentalmente, ninguna variable posterior a la primera consulta aparece en el ranking \gls{shap}, verificando de forma empírica la ausencia total de fuga temporal.
+    \item \textbf{Parsimonia dimensional cuantificada.} Sobre las 124 columnas codificadas de $R_2$, las 15 variables principales concentran el 59.03\% de la atribución global; 31 columnas acumulan el 80.0\%; 51 columnas cubren el 90.0\%; y 68 columnas reúnen el 95.0\% de $\text{mean}|\text{SHAP}|$. Las 56 columnas restantes (45.2\% del espacio predictor, incluidas 9 categorías \texttt{OTRO} con contribución exactamente igual a $0.0000$) aportan señal marginal o nula, ofreciendo un criterio transparente para simplificar futuros despliegues clínicos.
+\end{itemize}
+
+% ==============================================================================
+\section{Contraste de hipótesis}
+\label{sec:contraste-hipotesis}
+% ==============================================================================
+
+Los resultados obtenidos sobre la cohorte C34 del \gls{rhcsp} ($n = 64\,790$, desenlace específico T4 bajo riesgos competitivos) permiten resolver cada una de las hipótesis formuladas en la sección~\ref{sec:hipotesis}:
+
+\begin{itemize}
+    \item \textbf{Hipótesis específica 1 ($H_{a1}$ aceptada / $H_{01}$ rechazada):} La depuración determinista con censura a la derecha (13.9\%) y riesgos competitivos (12.4\%), junto con la ingeniería progresiva de características basales ($R_0 \to R_1 \to R_2$) libre de fuga en \texttt{DTCONSULT}, elevó la discriminación desde $C = .6317$ en el conjunto base $R_0$ (Cox basal, 18 variables) hasta $C = .7087$ en \xgboost{}-Cox ($R_2$, $\Delta C = +.0770$) y $C = .7144$ en el ensemble combinado ($R_2$, $\Delta C = +.0828$), evitando simultáneamente la inflación espuria por tiempo inmortal de las variables terapéuticas post-basales.
+    \item \textbf{Hipótesis específica 2 ($H_{a2}$ aceptada / $H_{02}$ rechazada):} Las arquitecturas ensemble diseñadas y ajustadas sobre $R_2$ superaron con holgura los umbrales de desempeño establecidos: $C = .7087$ en \xgboost{}-Cox y $C = .7144$ en el ensemble combinado (ambos $> 0.70$), así como $\text{AUC}(1, 3, 5\text{ años}) = .7645, .7908, .7906$ en \xgboost{}-Cox y $.7635, .7838, .7848$ en el ensemble combinado (todos $> 0.75$). Paralelamente, \gls{shap} demostró una fuerte parsimonia dimensional: 15 predictores concentran el 59.03\% de la atribución global, 68 de 124 columnas acumulan el 95.0\% y 9 columnas registran aporte nulo ($0.0000$).
+    \item \textbf{Hipótesis específica 3 ($H_{a3}$ aceptada / $H_{03}$ rechazada):} En prueba independiente ($n = 12\,958$, bootstrap emparejado $B = 500$), tanto \xgboost{}-Cox ($\Delta C = +.0770$, IC 95\% $[+.0712, +.0824]$) como el ensemble combinado ($\Delta C = +.0828$, IC 95\% $[+.0770, +.0885]$) superaron estadísticamente a Cox basal ($R_0$, $C = .6317$). En calibración y discriminación por horizonte, \xgboost{}-Cox ($R_2$) lideró consistentemente a 1, 3 y 5 años ($\text{AUC} = .7645, .7908, .7906$; Brier escalado \gls{ipcw} $= .2122, .2474, .2383$). Asimismo, el contraste binario a tres años evidenció que excluir el 17.0\% de la cohorte ($11\,012$ pacientes) sesga al alza el ROC-AUC ($.8456$ y $.8585$), mientras que las atribuciones \gls{shap} confirmaron coherencia clínica y ausencia total de fuga temporal.
+\end{itemize}
+
+Por consiguiente, se rechaza la hipótesis nula general ($H_0$) y se acepta la \textbf{hipótesis alterna general ($H_a$)}: la optimización de modelos ensemble mediante \gls{shap} mejora significativamente la predicción de la supervivencia en cáncer de pulmón utilizando el \gls{rhcsp}.
+
+% ==============================================================================
+\section{Discusión}
+\label{sec:discusion}
+% ==============================================================================
+
+\subsection{Modelado de supervivencia bajo riesgos competitivos frente a la clasificación binaria}
+
+La comparación con los antecedentes internacionales confirma que la definición estadística del desenlace determina la validez clínica real del pronóstico. En el antecedente más directo sobre el \gls{rhcsp}, \textcite{cardoso2026cross} plantearon la supervivencia a tres años como clasificación binaria. Al replicar ese enfoque en nuestra cohorte C34, la exclusión forzosa de pacientes censurados antes del corte y de fallecidos por otras causas eliminó a 11\,012 pacientes (17.0\%) y elevó la prevalencia al 83.5\%, produciendo $\text{ROC-AUC} = .8456$ en regresión logística y $.8585$ en \xgboost{} clasificador frente al $\text{AUC}(3\text{ años}) = .7908$ de \xgboost{}-Cox y $.7838$ del ensemble combinado evaluados con \gls{ipcw} sobre la cohorte completa. Tal como advierten \textcite{denfeld2023survival} y \textcite{monterrubio2024competing}, esta brecha responde al sesgo de selección por recorte muestral y no a una mejora pronóstica genuina.
+
+Asimismo, el metaanálisis de \textcite{didier2024meta} reportó un $C$-index promedio de $0.78$ para el aprendizaje automático en cáncer de pulmón, señalando heterogeneidad en el control de sesgos. Nuestros experimentos muestran que, bajo admisibilidad estrictamente basal en \texttt{DTCONSULT}, los ensembles alcanzan $C = .7087$ (\xgboost{}-Cox) y $C = .7144$ (ensemble combinado), mientras que admitir variables terapéuticas post-basales eleva espuria y mecánicamente la concordancia por encima de $.78$ por sesgo de tiempo inmortal. Este contraste valida empíricamente las advertencias de \textcite{vandemortel2025leakage} y diferencia este protocolo de trabajos sin auditoría temporal estricta \parencite{yuan2025bias}.
+
+\subsection{Rendimiento de modelos ensemble, ingeniería clínico-oncológica y calibración probabilística}
+
+La ventaja sustancial de \xgboost{}-Cox ($+.0770$) y del ensemble combinado ($+.0828$) sobre Cox basal ($R_0$) confirma la fortaleza de los árboles potenciados por gradiente en datos clínicos tabulares con interacciones no lineales \parencite{grinsztajn2022tree,wiens2025xgboost,barnwal2022survival}. Estos hallazgos convergen con \textcite{jin2023deepsurv} en registros SEER y con \textcite{xie2025multicenter} en cohortes multicéntricas de cáncer pulmonar avanzado, ampliando su alcance al espectro íntegro de la cohorte hospitalaria C34 ($n = 64\,790$).
+
+Un aporte metodológico central del estudio es demostrar la disociación entre ordenamiento global y calibración probabilística bajo riesgos competitivos \parencite{vangeloven2022validation,zhu2025brier,astley2024calibration}. Mientras el ensemble combinado ($w = 0.9 / 0.1$) alcanza la mayor concordancia global ($C = .7144$), su calibración frente a Aalen-Johansen se deteriora hacia los cinco años (Brier escalado $= .1163$). En cambio, \xgboost{}-Cox ($R_2$) con estimador basal de Breslow domina simultáneamente $\text{AUC}(t)$ ($.7645, .7908, .7906$) y Brier escalado \gls{ipcw} ($.2122, .2474, .2383$), ofreciendo una guía práctica directa: seleccionar \xgboost{}-Cox cuando se comuniquen probabilidades absolutas de supervivencia o recalibrar el ensemble combinado cuando el objetivo sea únicamente la estratificación de riesgo.
+
+\subsection{Explicabilidad clínica, parsimonia dimensional y tiempos de atención mediante SHAP}
+
+Frente a estudios previos que recurrieron a explicaciones locales aisladas como LIME \parencite{astley2024calibration} o prescindieron de atribución aditiva \parencite{cardoso2026cross,jin2023deepsurv}, la incorporación de \texttt{TreeExplainer} \gls{shap} \parencite{krzyzinski2023survshap,salih2024shap} sobre $3\,000$ pacientes de prueba permitió auditar simultáneamente la coherencia clínica, la ausencia de fuga y la parsimonia dimensional. Concentrar el 59.03\% de la atribución en 15 variables y el 95.0\% en 68 de las 124 columnas —detectando 9 columnas con aporte nulo— ofrece una base verificable para simplificar modelos hospitalarios atendiendo las recomendaciones de \textcite{takefuji2025beyond}.
+
+Clínicamente, el ordenamiento \gls{shap} refleja relaciones ampliamente documentadas: la ausencia de metástasis (\texttt{M\_G\_\_0}, 9.71\%), el estadio I (\texttt{ECG\_\_I}, 4.69\%) y la histología adenocarcinoma (3.42\%) actúan como protectores, mientras que la edad avanzada (4.59\%), los estadios avanzados (\texttt{ECG\_\_IV}, \texttt{T\_G\_\_4}, \texttt{N\_G\_\_3}) y la atención pública (\texttt{CATEATEND\_\_2}) elevan el riesgo. Además, el segundo lugar de \texttt{dias\_consulta\_dx} (9.45\%) con dirección positiva reproduce con precisión la \textit{waiting-time paradox} \parencite{zhang2022waiting}, reforzando que \gls{shap} describe patrones predictivos observacionales y no relaciones causales.
+
+\subsection{Articulación con los antecedentes nacionales y regionales y transferibilidad al Perú}
+
+En el contexto peruano, los trabajos existentes sobre cáncer de pulmón se enfocan en cohortes clínicas específicas o caracterizaciones descriptivas sin arquitecturas ensemble de supervivencia: \textcite{galvez2023real} evaluaron desenlaces reales de terapia anti-EGFR en el INEN mediante Kaplan-Meier, mientras que \textcite{gago2024machine} y \textcite{mamani2023machine} aplicaron clasificadores supervisados en cáncer de mama y anemia infantil sin modelar censura ni riesgos competitivos. En Cusco, \textcite{quisperodriguez2022cancer} caracterizó 78 casos del Hospital Antonio Lorena y los reportes regionales confirman la persistencia sanitaria de la enfermedad \parencite{geresacusco2026boletin,hospitalregionalcusco2025reporte}. Aunque la representación completa $R_2$ incluye códigos institucionales propios de São Paulo, la delimitación del núcleo clínico $R_1$ y la jerarquía de parsimonia \gls{shap} proporcionan una arquitectura directamente adaptable a futuros estudios de validación externa y recalibración local en hospitales peruanos \parencite{riley2024external}.
+
+\subsection{Limitaciones del estudio}
+\label{sec:avance-limitaciones}
+
+Al interpretar estos hallazgos deben ponderarse cuatro limitaciones principales:
+
+\begin{enumerate}
+    \item \textbf{Transportabilidad institucional de $R_2$.} La presencia de códigos hospitalarios (\texttt{INSTITU}) y de clínica (\texttt{CLINICA}) en $R_2$ refleja dinámicas propias de la red del \gls{rhcsp}; cualquier transferencia a establecimientos peruanos deberá apoyarse en el bloque clínico transportable $R_1$ y en una recalibración local previa \parencite{riley2024external}.
+    \item \textbf{Degradación de calibración del ensemble combinado a horizontes largos.} Debido a que los pesos del ensemble combinado se optimizaron respecto al $C$-index global, sus probabilidades absolutas sobreestiman el riesgo en los deciles altos a 3 y 5 años frente a Aalen-Johansen; para estimación probabilística directa debe preferirse \xgboost{}-Cox ($R_2$) o aplicarse recalibración post-hoc.
+    \item \textbf{Cobertura documental y covariables ausentes en el registro.} El diccionario vigente del \gls{rhcsp} \parencite{fosp2024dicionario,fosp2025sisrhc} no detalla el significado clínico de códigos residuales en \texttt{ECGRUP} (\texttt{X}, \texttt{Y}, \texttt{0}) ni explicita la fecha exacta de corte administrativo; además, el archivo estándar carece de variables clínicas relevantes como tabaquismo detallado, comorbilidades, estado funcional ECOG y biomarcadores moleculares (EGFR, ALK, PD-L1).
+    \item \textbf{Carácter observacional y ausencia de inferencia causal.} Tanto las asociaciones exploratorias como las atribuciones \gls{shap} cuantifican relaciones predictivas observacionales en registros retrospectivos y no deben interpretarse como efectos causales, según evidencian la paradoja del tiempo de espera \parencite{zhang2022waiting} y el sesgo de tiempo inmortal.
+\end{enumerate}

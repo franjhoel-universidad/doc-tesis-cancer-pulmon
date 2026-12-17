@@ -1,0 +1,65 @@
+% tesis/config/packages.tex
+% Carga de paquetes fundamentales para compilación en LaTeX
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla, es-nodecimaldot, es-lcroman]{babel}
+
+% Tipografía formal
+\usepackage{mathptmx} % Times New Roman compatible
+
+% Matemáticas y símbolos avanzados
+\usepackage{amsmath, amssymb, amsfonts, amsthm}
+
+% Tablas profesionales y formateo
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+% Tablas multipágina (matriz de consistencia de los anexos y tablas extensas)
+\usepackage{longtable}
+\usepackage{xltabular}
+
+% Gráficos y figuras
+\usepackage{graphicx}
+
+% Encabezados y numeración superior derecha según APA 7
+\usepackage{fancyhdr}
+
+% Página horizontal para tablas y figuras en formato apaisado
+\usepackage{pdflscape}
+
+% Microtipografía para mejorar justificación de texto
+\usepackage{microtype}
+
+% Citas y entrecomillado formal exigido por biblatex-apa
+\usepackage{csquotes}
+
+% Herramientas auxiliares y cajas de texto
+\usepackage{etoolbox}
+\usepackage[most]{tcolorbox}
+% Entorno flotante y lista para los algoritmos del documento
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[
+    fileext=loa,
+    listname={Índice de algoritmos},
+    name=Algoritmo,
+    placement=htbp
+]{algorithm}
+
+% Enlaces e hipervínculos
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=black,
+    pdftitle={Optimización de un modelo ensemble mediante ingeniería de características y SHAP para la predicción de supervivencia en pacientes con cáncer de pulmón utilizando la base de datos SEER, 2015-2023},
+    pdfauthor={Manuel Eduardo Quispe Condori - UNSAAC}
+}
+
+% Índice de abreviaturas y acrónimos con rastreo automático de páginas
+\usepackage{acro}

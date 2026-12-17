@@ -1,0 +1,33 @@
+% tesis/tables/metricas.tex
+% Métricas de evaluación: función (discriminación, calibración, parsimonia),
+% definición y tratamiento de la censura y riesgos competitivos.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Métricas de evaluación definidas por función}
+\label{tab:metricas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Métrica} & \textbf{Función} & \textbf{Tratamiento de la censura y uso} \\
+\midrule
+$C$-index de Harrell & Discriminación global & \textbf{Métrica principal de contraste} en prueba independiente ($n = 12\,958$), con intervalos de confianza percentiles al 95\% por bootstrap emparejado ($B = 500$). \\
+\addlinespace
+$\text{AUC}(t)$ IPCW a $t = 1, 3$ y $5$ años & Discriminación dependiente del tiempo & Parejas acumulativas/dinámicas ponderadas por $1/\hat{G}(t)$ bajo riesgos competitivos \parencite{beyene2023tdroc,hartman2023pitfalls} en horizontes clínicamente relevantes. \\
+\addlinespace
+\textit{Brier Score} IPCW a $t = 1, 3$ y $5$ años & Desempeño probabilístico & Error cuadrático medio ponderado por probabilidad inversa de censura \parencite{zhu2025brier}; integra precisión probabilística y calibración. \\
+\addlinespace
+\textit{Brier Score} escalado IPCW a $1, 3$ y $5$ años & Calibración relativa & Mejora porcentual respecto al modelo nulo sin predictores ($1 - BS / BS_{\text{nulo}}$); valores más altos reflejan mejor calibración. \\
+\addlinespace
+Curvas de calibración por deciles (Aalen-Johansen) & Calibración visual & Contraste directo entre riesgo predicho y la incidencia acumulada observada de óbito por cáncer bajo eventos competidores. \\
+\addlinespace
+ROC-AUC binario a 3 años & Contraste metodológico & Evaluado únicamente en la subcohorte filtrada ($n = 53\,778$) para cuantificar el sesgo de selección respecto al modelado de supervivencia. \\
+\addlinespace
+Parsimonia y auditoría SHAP & Interpretabilidad y complejidad & Concentración acumulada de $\text{mean}|\text{SHAP}|$ (top 15, 80\%, 90\%, 95\%), dirección clínica (\textit{beeswarm}) y verificación anti-fuga. \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} La exactitud (\textit{accuracy}) no se adopta como métrica principal por omitir la dimensión temporal y la censura. Discriminación y calibración se reportan de manera separada sobre los mismos pacientes evaluables.}
+\end{table}

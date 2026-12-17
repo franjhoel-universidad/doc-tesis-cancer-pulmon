@@ -1,0 +1,58 @@
+% tesis/config/commands.tex
+% Macros de notación y registro de abreviaturas (sin codificación cromática).
+
+% ---------------------------------------------------------------------------
+% 1. Operadores matemáticos y estadísticos
+% ---------------------------------------------------------------------------
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+
+% Notación de supervivencia
+\newcommand{\Surv}{\mathcal{S}}
+\newcommand{\Hazard}{\lambda}
+\newcommand{\CumHazard}{\Lambda}
+\newcommand{\Cindex}{\mathcal{C}}
+
+% Términos de aprendizaje automático y software
+\newcommand{\deepsurv}{\textit{DeepSurv}}
+\newcommand{\lightgbm}{\textit{LightGBM}}
+\newcommand{\xgboost}{\textit{XGBoost}}
+\newcommand{\catboost}{\textit{CatBoost}}
+\newcommand{\shap}{\textsc{shap}}
+
+% ---------------------------------------------------------------------------
+% 2. Comandos de compatibilidad tipográfica (strictly black, sin colores)
+% ---------------------------------------------------------------------------
+\newcommand{\textoNuevo}[1]{#1}
+\newcommand{\cambio}[1]{#1}
+\newenvironment{cambioBloque}{}{}
+\newenvironment{textoNuevoBloque}{}{}
+
+% ---------------------------------------------------------------------------
+% 3. Abreviaturas y acrónimos utilizados en el documento
+% ---------------------------------------------------------------------------
+\newacronym{ia}{IA}{inteligencia artificial}
+\newacronym{ml}{ML}{aprendizaje automático}
+\newacronym{dl}{DL}{aprendizaje profundo}
+\newacronym{auc}{AUC}{área bajo la curva}
+\newacronym{aucroc}{AUC-ROC}{área bajo la curva de características operativas del receptor}
+\newacronym{cindex}{C-index}{índice de concordancia}
+\newacronym{cieo3}{CIE-O-3}{Clasificación Internacional de Enfermedades para Oncología, tercera edición}
+\newacronym{seer}{SEER}{\textit{Surveillance, Epidemiology, and End Results}}
+\newacronym{nci}{NCI}{\textit{National Cancer Institute}}
+\newacronym{fosp}{FOSP}{\textit{Fundação Oncocentro de São Paulo}}
+\newacronym{rhcsp}{RHC/SP}{Registro Hospitalario de Cáncer de São Paulo}
+\newacronym{gbdt}{GBDT}{\textit{gradient-boosted decision trees}}
+\newacronym{aft}{AFT}{tiempo de fallo acelerado (\textit{Accelerated Failure Time})}
+\newacronym{ipcw}{IPCW}{ponderación inversa por probabilidad de censura (\textit{Inverse Probability of Censoring Weighting})}
+\newacronym{ibs}{IBS}{\textit{Integrated Brier Score}}
+\newacronym{nsclc}{NSCLC}{cáncer de pulmón de células no pequeñas}
+\newacronym{sclc}{SCLC}{cáncer de pulmón de células pequeñas}
+\newacronym{rsf}{RSF}{\textit{Random Survival Forest}}
+\newacronym{shap}{SHAP}{\textit{SHapley Additive exPlanations}}
+\newacronym{tnm}{TNM}{tumor, ganglios y metástasis}
+\newacronym{tripodai}{TRIPOD+AI}{guía de reporte de modelos predictivos clínicos que utilizan regresión o aprendizaje automático}
+
+\makenoidxglossaries

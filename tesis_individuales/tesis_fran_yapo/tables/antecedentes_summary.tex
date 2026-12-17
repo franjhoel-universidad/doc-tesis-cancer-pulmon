@@ -1,0 +1,82 @@
+% tesis/tables/antecedentes_summary.tex
+% Síntesis comparativa de los antecedentes dividida en tres tablas (internacionales,
+% nacionales y regionales) para ajustarse adecuadamente al ancho de página.
+
+En la Tabla~\ref{tab:antecedentes_internacionales} se sintetizan los antecedentes internacionales revisados, especificando el tamaño muestral, las arquitecturas empleadas y su relación metodológica con el modelado de supervivencia en cáncer de pulmón.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Síntesis comparativa de los antecedentes internacionales: muestra, modelos y aporte}
+\label{tab:antecedentes_internacionales}
+\label{tab:antecedentes_sintesis}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Autor y año} & \textbf{Muestra ($N$)} & \textbf{Modelos / Algoritmos} & \textbf{Población, desenlace y aporte} \\
+\midrule
+Didier et al. (2024) & 12 estudios; 211\,068 pacientes & Regresión logística y modelos de ML (metaanálisis) & Cáncer de pulmón; supervivencia global. Evidencia ventaja discriminativa del ML, pero advierte heterogeneidad en censura y validación. \\
+\addlinespace
+Jin et al. (2023) & $N = 4\,617$ (SEER) & Red neuronal profunda, RSF, Cox & NSCLC estadio III resecado; supervivencia con censura. Referente directo en registros oncológicos estructurados. \\
+\addlinespace
+Astley et al. (2024) & $N = 471$ (Reino Unido) & DeepSurv, RSF, Cox, LIME & NSCLC con radioterapia radical; supervivencia y calibración. Incorpora Brier Score y explicabilidad local sin SHAP. \\
+\addlinespace
+Yuan et al. (2025) & $N = 737$ (China) & Random Forest, SVM, CatBoost & Cáncer de pulmón; pronóstico evaluado con clasificación y calibración. Muestra sensibilidad a variables sin análisis de riesgos competitivos. \\
+\addlinespace
+Cardoso et al. (2026) & RHC/SP, 2000--2019 (varios cánceres) & LightGBM, XGBoost & Supervivencia a 3 años como clasificación binaria. Comparte fuente hospitalaria; omite censura, riesgos competitivos y auditoría SHAP. \\
+\addlinespace
+Xie et al. (2025) & Cohorte multicéntrica y SEER & XGBoost-Surv, Random Forest & Cáncer de pulmón avanzado con metástasis cerebrales; estratificación de riesgo. Respalda árboles de supervivencia y recalca calibración. \\
+\bottomrule
+\end{tabularx}
+\vspace{0.8ex}
+\raggedright
+\footnotesize{\textit{Nota.} Elaboración propia bajo la norma APA 7.ª edición a partir de los estudios internacionales citados.}
+\end{table}
+
+Por su parte, la Tabla~\ref{tab:antecedentes_nacionales} consolida los antecedentes nacionales desarrollados en el Perú, detallando sus poblaciones clínicas, métodos analíticos y vínculo con la presente investigación.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Síntesis comparativa de los antecedentes nacionales: muestra, modelos y aporte}
+\label{tab:antecedentes_nacionales}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Autor y año} & \textbf{Muestra ($N$)} & \textbf{Modelos / Algoritmos} & \textbf{Población, desenlace y aporte} \\
+\midrule
+Gálvez-Nino et al. (2023) & $N = 613$ (INEN) & Kaplan-Meier, prueba \textit{log-rank} & NSCLC avanzado con mutación EGFR; supervivencia descriptiva. Evidencia clínica nacional en pulmón, sin modelos ensemble. \\
+\addlinespace
+Gago et al. (2024) & $569 + 1\,980$ registros (UPC) & Random Forest, DT, SVM, NB, GB & Cáncer de mama; clasificación diagnóstica y pronóstica. Precedente peruano de ML en oncología sin modelado de censura. \\
+\addlinespace
+Mamani Barrios (2023) & ENDES 2019--2020 (UNSAAC) & KNN, SVM, redes neuronales & Anemia infantil en Cusco; clasificación supervisada. Antecedente institucional en la UNSAAC aplicado a datos sanitarios. \\
+\bottomrule
+\end{tabularx}
+\vspace{0.8ex}
+\raggedright
+\footnotesize{\textit{Nota.} Elaboración propia bajo la norma APA 7.ª edición a partir de las investigaciones nacionales revisadas.}
+\end{table}
+
+Finalmente, la Tabla~\ref{tab:antecedentes_regionales} resume las fuentes y antecedentes regionales de Cusco, que aportan contexto epidemiológico y hospitalario sobre la presencia del cáncer de pulmón en la región.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Síntesis comparativa de los antecedentes regionales: muestra, enfoque y aporte}
+\label{tab:antecedentes_regionales}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Fuente y año} & \textbf{Muestra / Registros} & \textbf{Enfoque / Método} & \textbf{Población, alcance y aporte} \\
+\midrule
+Quispe Rodríguez (2022) & 78 pacientes (Hospital Antonio Lorena) & Estudio descriptivo clínico-epidemiológico & Cáncer de pulmón en Cusco (2015--2021). Caracterización clínica y sociodemográfica local, sin modelado predictivo. \\
+\addlinespace
+Gerencia Regional de Salud Cusco (2026) & 226 notificaciones (2021--2025) & Vigilancia epidemiológica regional & Notificaciones de tumores malignos de tráquea, bronquios y pulmón en Cusco; sustenta la relevancia sanitaria local. \\
+\addlinespace
+Hospital Regional del Cusco (2025) & Casos registrados (enero--agosto de 2025) & Registro de vigilancia institucional & Reporte hospitalario de neoplasias malignas; complementa la contextualización asistencial regional. \\
+\bottomrule
+\end{tabularx}
+\vspace{0.8ex}
+\raggedright
+\footnotesize{\textit{Nota.} Elaboración propia bajo la norma APA 7.ª edición a partir de las fuentes regionales de Cusco.}
+\end{table}

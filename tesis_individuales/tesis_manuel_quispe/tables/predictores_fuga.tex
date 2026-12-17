@@ -1,0 +1,29 @@
+% tesis/tables/predictores_fuga.tex
+% Variables excluidas del conjunto predictor por fuga de información o por
+% derivación directa del desenlace en el RHC/SP.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Variables excluidas del modelo por fuga de información o por derivación del desenlace}
+\label{tab:predictores_fuga}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Variables} & \textbf{Naturaleza temporal} & \textbf{Motivo de exclusión} \\
+\midrule
+\texttt{ULTINFO}, \texttt{DTULTINFO} y \texttt{dias\_\allowbreak seguimiento} & Definen el desenlace y la censura & Constituyen el evento, los eventos competidores y el tiempo; usarlos como predictor anularía el problema predictivo. \\
+\addlinespace
+\texttt{CIRURGIA}, \texttt{RADIO}, \texttt{QUIMIO}, \texttt{HORMONIO}, \texttt{TMO}, \texttt{IMUNO}, \texttt{OUTROS} y \texttt{PRITRATH} & Posteriores a \texttt{DTCONSULT} & Se deciden y administran tras la primera consulta; incluirlas introduce sesgo de tiempo inmortal (evaluadas solo en sensibilidad). \\
+\addlinespace
+\texttt{DTTRAT}, \texttt{DIAGTRAT}, \texttt{TRATCONS} y \texttt{flag\_\allowbreak sin\_\allowbreak fecha\_\allowbreak tratamiento} & Posteriores a \texttt{DTCONSULT} & Requieren que el paciente sobreviva hasta iniciar tratamiento; provocan fuga temporal directa. \\
+\addlinespace
+Variables de recidiva o progresión (\texttt{RECIDIVA}, \texttt{DTRECID}) & Posteriores a \texttt{DTCONSULT} & La recidiva ocurre después de la línea base y condiciona directamente la supervivencia. \\
+\addlinespace
+Identificadores administrativos o geográficos de alta granularidad & Identificativos & No aportan valor pronóstico clínico generalizable y pueden comprometer la privacidad. \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Toda variable se admite únicamente si su disponibilidad es anterior o igual al momento basal (\texttt{DTCONSULT}) y si no es descendiente del desenlace \parencite{vandemortel2025leakage,fosp2024dicionario}.}
+\end{table}

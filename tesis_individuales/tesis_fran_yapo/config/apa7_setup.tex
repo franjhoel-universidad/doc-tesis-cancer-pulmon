@@ -1,0 +1,139 @@
+% tesis/config/apa7_setup.tex
+% Configuración de estilo APA 7 adaptado a las directrices de la UNSAAC
+
+% 1. Márgenes de página (A4 con 3.0 cm izquierdo para empastado)
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    left=3.0cm,
+    right=2.54cm,
+    top=2.54cm,
+    bottom=2.54cm
+}
+
+% 2. Interlineado formal doble (2.0) en todo el documento según APA 7
+\usepackage{setspace}
+\doublespacing
+
+% 3. Sangría de párrafo oficial APA 7 (0.5 pulgadas = 1.27 cm)
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+\emergencystretch=2.5em
+
+% 4. Numeración superior derecha en todo el documento según APA 7
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyhead[R]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+% 5. Jerarquía de Títulos y numeración
+% Capítulos identificados con números romanos (Capítulo I, II, III...)
+% Secciones y subsecciones con numeración decimal (1.1, 1.2, 1.1.1...)
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+
+\usepackage{titlesec}
+
+% Nivel 1: Capítulos (Centrado, Negrita, Tamaño Grande, Formato Oración)
+\titleformat{\chapter}[display]
+    {\normalfont\bfseries\centering}
+    {\large\chaptertitlename\ \Roman{chapter}}
+    {0.5ex}
+    {\Large}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+% Nivel 2: Secciones 1.1, 1.2... (Alineado izquierda, Negrita)
+\titleformat{\section}
+    {\normalfont\bfseries\large}
+    {\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+
+% Nivel 3: Subsecciones 1.1.1... (Alineado izquierda, Negrita Cursiva)
+\titleformat{\subsection}
+    {\normalfont\bfseries\itshape}
+    {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+% Nivel 4: Sub-subsecciones (Alineado izquierda, Cursiva)
+\titleformat{\subsubsection}
+    {\normalfont\itshape}
+    {\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% 5. Formato de Tablas y Figuras en APA 7
+\usepackage{caption}
+% Tablas: Número en negrita arriba, título en cursiva abajo, sin líneas verticales
+\captionsetup[table]{
+    position=top,
+    labelsep=newline,
+    justification=raggedright,
+    singlelinecheck=false,
+    labelfont=bf,
+    textfont=it,
+    skip=6pt
+}
+
+% Figuras: Número en negrita con punto, descripción continua
+\captionsetup[figure]{
+    position=bottom,
+    labelsep=period,
+    justification=centering,
+    labelfont=bf,
+    skip=6pt
+}
+
+% 6. Configuración de Citas y Referencias con BibLaTeX (APA 7 nativo con Biber)
+\usepackage[
+    style=apa,
+    backend=biber,
+    language=spanish
+]{biblatex}
+\addbibresource{bib/references.bib}
+\AtBeginBibliography{\raggedright}
+
+% En español para que use "y" en vez de "&" en el texto corrido según APA 7
+\DeclareLanguageMapping{spanish}{spanish-apa}
+
+% 7. Configuración de Abreviaturas y Acrónimos con rastreo automático de páginas
+\acsetup{
+    make-links = true,
+    first-style = short,
+    pages/display = all,
+    pages/seq/use = false,
+    pages/name = false,
+    pages/fill = {},
+    list/template = apalist,
+    list/heading = none
+}
+
+\NewAcroTemplate[list]{apalist}{%
+  \begin{itemize}
+    \acronymsmapF{%
+      \item \textbf{\acrowrite{short}}: \acrowrite{list}%
+      \acroifpagesT{ (p.~\acropages{}{})}.%
+    }{%
+      \item \AcroRerun
+    }%
+  \end{itemize}
+}
+
+\newcommand{\newacronym}[3]{%
+  \DeclareAcronym{#1}{short={#2}, long={#3}}%
+}
+\newcommand{\gls}[1]{\ac{#1}}
+\newcommand{\glspl}[1]{\acp{#1}}
+\newcommand{\makenoidxglossaries}{}
+\newcommand{\printnoidxglossary}[1][]{\printacronyms}

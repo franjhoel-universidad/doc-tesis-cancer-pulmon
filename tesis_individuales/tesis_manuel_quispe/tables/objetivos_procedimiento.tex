@@ -1,0 +1,24 @@
+% tesis/tables/objetivos_procedimiento.tex
+% Correspondencia entre objetivos específicos, procedimientos e hipótesis.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Correspondencia entre objetivos, procedimientos del Capítulo III e hipótesis}
+\label{tab:objetivos_procedimiento}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.0cm}}
+\toprule
+\textbf{Objetivo} & \textbf{Procedimiento que lo implementa} & \textbf{Producto verificable} & \textbf{Hipótesis} \\
+\midrule
+\textbf{OE1} & Caracterización de registros oncológicos alineados al estándar SEER y operacionalizados en el RHC/SP ($S_0 \to S_1$), definición de supervivencia específica T4 bajo riesgos competitivos, control de fuga temporal e ingeniería de características progresiva ($R_0 \to R_1 \to R_2$). Secciones~\ref{sec:poblacion} a~\ref{sec:seleccion_caracteristicas}. & Trazabilidad de depuración, auditoría de predictores y tabla de ablación $R_0 \to R_1 \to R_2$. & $H_{a1}$ / $H_{01}$ \\
+\addlinespace
+\textbf{OE2} & Diseño y optimización bayesiana TPE en \textit{Optuna} (30 ensayos, 118 s) del modelo ensemble paramétrico \xgboost{}-AFT sobre $R_2$, junto con auditoría de parsimonia dimensional mediante \texttt{TreeExplainer} SHAP ($n = 3\,000$). Secciones~\ref{sec:modelos}, \ref{sec:optimizacion} y~\ref{sec:interpretabilidad}. & Hiperparámetros óptimos, superación de umbrales ($C > 0.70$, $\text{AUC}(t) > 0.75$) y curva de parsimonia SHAP (80\%, 90\%, 95\%). & $H_{a2}$ / $H_{02}$ \\
+\addlinespace
+\textbf{OE3} & Evaluación en prueba independiente, CV estratificada (5 pliegues) y validación temporal ($\le 2016 \to \ge 2017$) frente a Cox \textit{ridge} ($L_2 = 0.05$) con $C$-index, $\text{AUC}(t)$, Brier y Brier escalado IPCW, verificando coherencia clínica y ausencia de fuga con SHAP. Secciones~\ref{sec:validacion} a~\ref{sec:interpretabilidad}. & Contraste bootstrap ($B = 500$), tabla CV/temporal, curvas de calibración y gráfico \textit{beeswarm} SHAP. & $H_{a3}$ / $H_{03}$ \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Elaboración propia alineada con el contraste de hipótesis documentado en el Capítulo~\ref{cap:experimentacion}.}
+\end{table}

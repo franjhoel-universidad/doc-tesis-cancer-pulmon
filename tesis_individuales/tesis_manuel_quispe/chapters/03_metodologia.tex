@@ -1,0 +1,317 @@
+% tesis/chapters/03_metodologia.tex
+% Capítulo III: Diseño Metodológico y Experimental
+% Marco conceptual SEER (2015-2023) con ejecución operativa en el RHC/SP
+% (2000-2026), desenlace de supervivencia específica bajo riesgos competitivos,
+% ablación R0->R1->R2, Cox ridge vs. XGBoost-AFT optimizado (Optuna TPE) y SHAP.
+
+\chapter{Diseño metodológico y experimental}
+
+Este capítulo establece las reglas operativas mediante las cuales se depura la cohorte, se formaliza el desenlace de supervivencia específica bajo riesgos competitivos, se auditan los predictores basales, se construye la ingeniería de características progresiva, se entrena y optimiza el modelo ensemble paramétrico \xgboost{}-\gls{aft} frente al referente estadístico Cox \textit{ridge}, y se valida su comportamiento sobre datos independientes. Todas las decisiones de diseño se especifican con anterioridad a la inspección del conjunto de prueba, siguiendo las directrices internacionales \gls{tripodai} \parencite{collins2024tripod}.
+
+La estructura semántica de las variables oncológicas se apoya en el referente internacional \gls{seer} \parencite{seer2025docs,seer2025dictionary} y se operacionaliza a través del diccionario oficial del sistema SISRHC del \gls{rhcsp}, administrado por la \gls{fosp}, bajo la clasificación \gls{cieo3} \parencite{fosp2024dicionario,fosp2025sisrhc}. La trazabilidad completa del archivo fuente, las fechas extremas de observación y los resultados de cada etapa se reportan en el Capítulo~\ref{cap:experimentacion}.
+
+\section{Tipo, nivel y diseño de investigación}
+\label{sec:tipo}
+
+\subsection{Enfoque de investigación}
+
+El estudio se inscribe en un enfoque cuantitativo, puesto que analiza registros oncológicos estructurados de pacientes con cáncer de pulmón aplicando métodos estadísticos de supervivencia y algoritmos computacionales de aprendizaje automático. El desempeño de los modelos se cuantifica mediante métricas numéricas de discriminación y calibración, complementadas con atribuciones aditivas \gls{shap} para auditar la relevancia de las variables.
+
+\subsection{Tipo y nivel de investigación}
+
+Por su propósito, la investigación es de tipo aplicada, orientada a formular y validar una solución computacional reproducible para el pronóstico de supervivencia en cáncer de pulmón. Su nivel es predictivo, al estimar tiempos y perfiles de riesgo mediante un modelo ensemble paramétrico optimizado, apoyado inicialmente por una etapa descriptiva que audita la calidad, cobertura y estructura de censura de la cohorte.
+
+\subsection{Diseño de investigación}
+
+Se adopta un diseño no experimental, retrospectivo y longitudinal sobre fuentes secundarias, sin intervención clínica ni modificación del manejo médico de los pacientes. El carácter longitudinal proviene de modelar el tiempo transcurrido hasta el desenlace incorporando observaciones censuradas a la derecha y eventos competidores. En el ámbito computacional se ejecutan experimentos controlados de ablación y búsqueda bayesiana sobre particiones congeladas para aislar el aporte de cada componente.
+
+El flujo de trabajo se organiza en tres fases articuladas:
+
+\begin{enumerate}
+    \item \textbf{Preparación e ingeniería de características:} depuración determinista de la cohorte, control de fuga temporal en el momento basal, armonización de códigos y construcción progresiva de conjuntos de variables ($R_0 \to R_1 \to R_2$).
+    \item \textbf{Modelado y optimización:} ajuste del referente estadístico regularizado Cox \textit{ridge} ($L_2 = 0.05$) y diseño más optimización bayesiana (Optuna TPE) del modelo ensemble \xgboost{}-\gls{aft} sobre entrenamiento y validación.
+    \item \textbf{Validación y auditoría explicativa:} evaluación única en prueba independiente, validación cruzada estratificada, validación temporal prospectiva y análisis de parsimonia dimensional y coherencia clínica mediante \gls{shap}.
+\end{enumerate}
+
+\section{Hipótesis de investigación}
+\label{sec:hipotesis}
+
+Las hipótesis se estructuran en estricta correspondencia con el desenlace primario, los modelos asignados y las métricas de contraste. Se define como desenlace la \textbf{supervivencia específica por cáncer (T4)}, medida en días desde la primera consulta (\texttt{DTCONSULT}) hasta la defunción por cáncer (\texttt{ULTINFO} = 3), manteniendo censura a la derecha en pacientes vivos y tratando las muertes por otras causas (\texttt{ULTINFO} = 4) como evento competidor. La \textbf{métrica principal de contraste} es el \gls{cindex} de Harrell, complementada con el área bajo la curva dependiente del tiempo ($\text{AUC}(t)$), el \textit{Brier Score} y el \textit{Brier Score} escalado con ponderación \gls{ipcw} a 1, 3 y 5 años.
+
+\subsection{Hipótesis general}
+
+\textbf{Hipótesis alterna ($H_a$):} La optimización de un modelo ensemble mediante ingeniería de características y \gls{shap} mejora significativamente la predicción de supervivencia en pacientes con cáncer de pulmón utilizando la base de datos \gls{seer}, 2015--2023.
+
+\textbf{Hipótesis nula ($H_0$):} La optimización de un modelo ensemble mediante ingeniería de características y \gls{shap} no mejora significativamente la predicción de supervivencia en pacientes con cáncer de pulmón utilizando la base de datos \gls{seer}, 2015--2023.
+
+\subsection{Hipótesis específicas}
+
+\textbf{Hipótesis específica 1:}
+\begin{itemize}
+    \item[\textbf{Hipótesis alterna ($H_{a1}$):}] La caracterización de los registros oncológicos con censura a la derecha y riesgos competitivos en el \gls{rhcsp} (2000--2026), combinada con un preprocesamiento e ingeniería de características progresiva ($R_0 \to R_1 \to R_2$) libre de fuga temporal, conforma un conjunto de variables predictivas relevantes que incrementa significativamente el $C$-index respecto a la representación basal inicial tanto en Cox \textit{ridge} como en \xgboost{}-\gls{aft}.
+    \item[\textbf{Hipótesis nula ($H_{01}$):}] La caracterización y la ingeniería de características progresiva libre de fuga temporal no incrementan significativamente el $C$-index respecto a la representación basal inicial ($R_0$).
+\end{itemize}
+
+\textbf{Hipótesis específica 2:}
+\begin{itemize}
+    \item[\textbf{Hipótesis alterna ($H_{a2}$):}] El diseño y la optimización bayesiana (Optuna TPE) del modelo ensemble paramétrico \xgboost{}-\gls{aft} sobre el conjunto $R_2$ alcanzan una discriminación adecuada ($C\text{-index} > 0.70$ y $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años), mientras el análisis \gls{shap} demuestra parsimonia dimensional al identificar un subconjunto compacto de predictores que concentra la mayor parte de la atribución global frente a las 124 variables totales.
+    \item[\textbf{Hipótesis nula ($H_{02}$):}] El modelo ensemble \xgboost{}-\gls{aft} optimizado no alcanza los umbrales de discriminación establecidos ($C\text{-index} \le 0.70$ o $\text{AUC}(t) \le 0.75$) o el análisis \gls{shap} no identifica un subconjunto compacto que concentre la señal predictiva.
+\end{itemize}
+
+\textbf{Hipótesis específica 3:}
+\begin{itemize}
+    \item[\textbf{Hipótesis alterna ($H_{a3}$):}] En la evaluación sobre partición de prueba independiente, validación cruzada estratificada de cinco pliegues y validación temporal prospectiva, el modelo ensemble \xgboost{}-\gls{aft} optimizado supera estadísticamente al referente regularizado Cox \textit{ridge} en discriminación global ($C$-index de Harrell), caracterizando con transparencia su desempeño en $\text{AUC}(t)$ y calibración (\textit{Brier Score} y Brier escalado \gls{ipcw}) y conservando coherencia clínica y ausencia de fuga temporal en las atribuciones \gls{shap}.
+    \item[\textbf{Hipótesis nula ($H_{03}$):}] El modelo ensemble \xgboost{}-\gls{aft} optimizado no supera estadísticamente a Cox \textit{ridge} en discriminación global ($C$-index) sobre las particiones evaluadas o carece de coherencia clínica y control de fuga en sus atribuciones \gls{shap}.
+\end{itemize}
+
+\section{Población, muestra y unidad de análisis}
+\label{sec:poblacion}
+
+El marco poblacional de referencia responde a los pacientes diagnosticados con cáncer primario de pulmón bajo la codificación \gls{cieo3} (topografía \texttt{TOPOGRUP} = C34) adoptada por \gls{seer} y el \gls{rhcsp}. Operativamente, la población fuente está constituida por los registros de cáncer de pulmón contenidos en el \gls{rhcsp} de la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}. La unidad de análisis es cada registro oncológico individual; ante la ausencia de un identificador único personal en los microdatos públicos anonimizados, la unicidad se controla mediante una clave clínica compuesta de variables demográficas, tumorales y fechas clínicas.
+
+Mediante criterios secuenciales y deterministas (Tabla~\ref{tab:cohorte_conjuntos}), el archivo original de 1\,398\,773 registros oncológicos de todas las topografías se filtra inicialmente a $S_0 = 64\,915$ registros de cáncer de pulmón (C34) y posteriormente a una cohorte analítica depurada de $S_1 = 64\,790$ registros elegibles. El detalle cuantitativo de las exclusiones se documenta en la sección~\ref{sec:avance}.
+
+\input{tables/cohorte_conjuntos.tex}
+
+\section{Fuente de datos y periodo disponible}
+\label{sec:fuente}
+
+En el plano conceptual y metodológico, la tesis toma como referente epidemiológico la base de datos \gls{seer} (2015--2023), administrada por el \gls{nci} de Estados Unidos \parencite{seer2025docs,seer2025dictionary}. Sin embargo, debido a las restricciones institucionales de acceso y a los plazos de tramitación exigidos por el \textit{SEER Research Data Agreement}, la ejecución empírica del flujo experimental se realiza operativamente sobre la cohorte abierta del \gls{rhcsp}, publicada y documentada por la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}. Esta decisión cuenta con pleno sustento metodológico: ambos registros comparten equivalencia estructural directa en la topografía \gls{cieo3} (C34), la subtipificación morfológica, la estadificación clínica \gls{tnm} y el seguimiento longitudinal del estado vital con discriminación de causas competitivas. De este modo, el \gls{rhcsp} opera como una cohorte subrogada latinoamericana auditable y reproducible que valida el mismo protocolo analítico y fortalece su transferibilidad hacia registros oncológicos peruanos.
+
+El archivo operativo del \gls{rhcsp} integra 1\,398\,773 registros y 125 columnas con diagnósticos registrados entre 2000 y 2026 (fecha máxima de diagnóstico el 25 de agosto de 2026 y última fecha de información \texttt{DTULTINFO} el 30 de septiembre de 2026). Conviene recalcar que el periodo de diagnóstico no equivale al tiempo de seguimiento: los casos recientes presentan seguimiento parcial sujeto a censura administrativa, por lo que antes del modelado se reportan la distribución de tiempos de seguimiento, la mediana, la tasa de eventos específicos, los eventos competidores y la disponibilidad de cada variable.
+
+\section{Criterios de inclusión y exclusión}
+\label{sec:criterios}
+
+Los criterios de selección se ejecutan en orden estricto dejando trazabilidad exacta del número de registros descartados.
+
+\textbf{Criterios de inclusión:}
+\begin{enumerate}
+    \item Neoplasia maligna primaria de bronquios y pulmón (\texttt{TOPOGRUP} = C34 según \gls{cieo3}).
+    \item Fecha de diagnóstico comprendida dentro de la cobertura del archivo fuente (2000--2026).
+    \item Edad al diagnóstico (\texttt{IDADE}) biológicamente válida dentro del intervalo $[0, 120]$ años.
+    \item Fechas clínicas (\texttt{DTCONSULT}, \texttt{DTDIAG}, \texttt{DTULTINFO}) consistentes que originen un tiempo de seguimiento no negativo desde la primera consulta.
+    \item Estado vital en la última información (\texttt{ULTINFO}) perteneciente al dominio oficial $\{1, 2, 3, 4\}$.
+    \item Disponibilidad mínima de información para construir el par $(T, \delta)$ bajo riesgos competitivos.
+\end{enumerate}
+
+\textbf{Criterios de exclusión:}
+\begin{enumerate}
+    \item Registros duplicados exactos detectados mediante clave clínica compuesta ($-91$ registros).
+    \item Inconsistencias en edad (\texttt{IDADE}) o intervalos temporales negativos/fuera de dominio ($-34$ registros).
+    \item Tumores con localización primaria diferente de C34.
+    \item Campos identificativos personales (inexistentes en la publicación anonimizada).
+    \item Registros sin estado vital o sin fecha de seguimiento que imposibiliten definir el desenlace.
+\end{enumerate}
+
+La cobertura empírica de cada predictor se audita frente al diccionario oficial en la sección~\ref{sec:avance}, excluyendo del modelo principal las variables con cobertura deficiente o con marca temporal posterior al momento basal.
+
+\section{Definición operacional del desenlace}
+\label{sec:desenlace}
+
+\subsection{Origen temporal, tiempo y estado}
+
+El desenlace de supervivencia se construye a partir de tres componentes verificables del \gls{rhcsp}:
+
+\begin{itemize}
+    \item \textbf{Origen temporal:} fecha de primera consulta en la institución hospitalaria (\texttt{DTCONSULT}), instante basal en el cual se emite el pronóstico, evitando sesgos de tiempo inmortal en pacientes referidos con diagnóstico previo.
+    \item \textbf{Tiempo observado:} \texttt{dias\_\allowbreak seguimiento} $= \texttt{DTULTINFO} - \texttt{DTCONSULT}$ expresado en días ($\ge 0$).
+    \item \textbf{Indicador de evento:} $\delta = 1$ para defunción específica por cáncer (\texttt{ULTINFO} = 3); $\delta = 0$ para pacientes vivos al último contacto (\texttt{ULTINFO} $\in \{1, 2\}$, censura a la derecha) y para defunciones por causas ajenas al cáncer (\texttt{ULTINFO} = 4, reconocidas explícitamente como evento competidor en la evaluación de probabilidades absolutas).
+\end{itemize}
+
+\subsection{Tipo de desenlace y censura}
+
+El \textbf{desenlace primario} corresponde a la \textbf{supervivencia específica por cáncer (T4, enfoque \textit{cause-specific})}, formalizada mediante el par $(T, \delta)$ con $T = \min(T^*, C)$, donde $T^*$ denota el tiempo hasta la muerte por cáncer y $C$ el tiempo de censura. Separar la mortalidad oncológica específica (73.8\% de la cohorte) de las defunciones por otras causas (12.4\%) y de los pacientes vivos censurados (13.9\%) evita la distorsión de agrupar causas heterogéneas. Para evaluar probabilidades absolutas a horizontes fijos se utiliza la función de incidencia acumulada de Aalen-Johansen y ponderación \gls{ipcw}, superando tanto el sesgo de Kaplan-Meier ingenuo como la pérdida muestral propia de la clasificación binaria a corte fijo empleada en \textcite{cardoso2026cross}.
+
+\subsection{Horizontes de evaluación y seguimientos incompletos}
+
+Las métricas dependientes del tiempo se evalúan en los horizontes clínicos estándar de \textbf{1, 3 y 5 años} (365.25, 1\,095.75 y 1\,826.25 días), teniendo en cuenta que la mediana de seguimiento desde \texttt{DTCONSULT} es de 252 días. Las reglas de manejo del seguimiento incompleto son:
+
+\begin{enumerate}
+    \item Conservar todos los pacientes vivos censurados en su último tiempo observado para evitar sesgos de selección \parencite{denfeld2023survival}.
+    \item Delimitar la censura administrativa estrictamente en \texttt{DTULTINFO}.
+    \item Depurar tiempos negativos o incoherentes antes del entrenamiento.
+    \item Documentar la distribución de seguimiento, censura y eventos competidores previamente a la interpretación de cualquier métrica (sección~\ref{sec:avance}).
+\end{enumerate}
+
+\section{Predictores y control de la fuga de información}
+\label{sec:predictores}
+
+\subsection{Momento de predicción y regla de admisibilidad}
+
+Toda predicción se formula en la \textbf{primera consulta institucional (\texttt{DTCONSULT})}. Una variable solo se declara admisible si satisface conjuntamente tres requisitos: (i) estar efectivamente disponible en el momento basal; (ii) no formar parte del desenlace; y (iii) no derivar de eventos o decisiones posteriores a la consulta inicial \parencite{vandemortel2025leakage}.
+
+\subsection{Auditoría de las variables de desenlace}
+
+Los campos de estado vital (\texttt{ULTINFO}), fecha de último contacto (\texttt{DTULTINFO}) y duración de seguimiento (\texttt{dias\_\allowbreak seguimiento}) quedan restringidos exclusivamente a la construcción del objetivo y a las pruebas de consistencia, prohibiéndose cualquier uso directo o indirecto como predictores.
+
+\subsection{Conjuntos de predictores}
+
+El conjunto basal admisible incorpora variables demográficas (\texttt{IDADE}, \texttt{SEXO}, \texttt{ESCOLARI}), temporales (\texttt{ANODIAG}), de estadificación clínica (\texttt{ECGRUP}, \texttt{T\_G}, \texttt{N\_G}, \texttt{M\_G}), caracterización tumoral (\texttt{TOPO}, \texttt{MORFO}, \texttt{LATERALI}, \texttt{BASEDIAG}, \texttt{DIAGPREV}), antecedentes (\texttt{HISTFAMC}, \texttt{TABAGISM}, \texttt{ALCOOLIS}) y contexto asistencial inicial (\texttt{dias\_\allowbreak consulta\_\allowbreak dx}, \texttt{ORIENC}, \texttt{OCUPACAO}, \texttt{PROCEDEN}, \texttt{INSTITU}), detalladas en la Tabla~\ref{tab:predictores_admisibles}.
+
+Por el contrario, los campos de tratamiento instaurado con posterioridad a la consulta (\texttt{CIRURGIA}, \texttt{RADIO}, \texttt{QUIMIO}, \texttt{HORMONIO}, \texttt{TMO}, \texttt{IMUNO}, \texttt{OUTROS}, \texttt{PRITRATH}) y sus intervalos (\texttt{DIAGTRAT}, \texttt{TRATCONS}, \texttt{DTTRAT}) se excluyen del modelo principal para prevenir el sesgo de tiempo inmortal (Tabla~\ref{tab:predictores_fuga}), reservándose únicamente para un análisis de sensibilidad controlado que cuantifica su efecto inflacionario.
+
+\input{tables/predictores_admisibles.tex}
+
+\input{tables/predictores_fuga.tex}
+
+\section{Preprocesamiento e ingeniería de características}
+\label{sec:preprocesamiento}
+
+El preprocesamiento se implementa como una secuencia reproducible y versionada de transformaciones ajustadas únicamente en la partición de entrenamiento:
+
+\begin{enumerate}
+    \item \textbf{Tipado y validación de dominios:} normalización de fechas, campos numéricos y códigos categóricos según el diccionario oficial del \gls{rhcsp} \parencite{fosp2024dicionario}.
+    \item \textbf{Controles cronológicos y biológicos:} verificación de la ventana 2000--2026, seguimiento no negativo desde \texttt{DTCONSULT} y edad en $[0, 120]$.
+    \item \textbf{Deduplicación determinista:} eliminación de 91 registros duplicados exactos mediante clave clínica compuesta.
+    \item \textbf{Armonización histológica:} consolidación de códigos morfológicos \gls{cieo3} en categorías clínicas interpretables (\gls{sclc}, adenocarcinoma, carcinoma epidermoide y otros subtipos de \gls{nsclc}).
+    \item \textbf{Codificación y escalado por pliegue:} estimación de codificadores y estandarizadores exclusivamente sobre entrenamiento para Cox \textit{ridge} y matrices codificadas consistentes para \xgboost{}-\gls{aft}.
+    \item \textbf{Tratamiento explícito de faltantes:} conservación de las categorías «sin información» y «no aplica» como señal clínica informativa, e imputación por mediana en entrenamiento cuando resulta estrictamente necesaria \parencite{nijman2022missing}.
+    \item \textbf{Aislamiento antifuga:} prohibición absoluta de calcular estadísticos o agrupaciones utilizando información de validación o prueba \parencite{vandemortel2025leakage}.
+\end{enumerate}
+
+\subsection{Ingeniería de características}
+
+Las transformaciones de ingeniería de características se diseñan antes de la optimización y abarcan seis dimensiones clínicas y asistenciales:
+
+\begin{itemize}
+    \item \textbf{Edad:} representación continua y tramos etarios clínicos para capturar riesgos no lineales.
+    \item \textbf{Periodo diagnóstico:} variable continua (\texttt{ANODIAG}) y cohorte quinquenal para absorber cambios en prácticas de estadificación y registro.
+    \item \textbf{Estadio y extensión:} codificación ordinal del estadio clínico agrupado (\texttt{ECGRUP}) y desagregación explícita de las componentes \texttt{T\_G}, \texttt{N\_G} y \texttt{M\_G}.
+    \item \textbf{Morfología y sublocalización:} consolidación de categorías histológicas raras e indicadores para los subtipos pulmonares de mayor prevalencia.
+    \item \textbf{Acceso y contexto institucional:} demora entre diagnóstico y consulta (\texttt{dias\_\allowbreak consulta\_\allowbreak dx}, preservando valores negativos cuando el diagnóstico antecede al ingreso), origen de derivación (\texttt{ORIENC}), ocupación (\texttt{OCUPACAO}), procedencia (\texttt{PROCEDEN}) e institución tratante (\texttt{INSTITU}).
+    \item \textbf{Bloque de sensibilidad post-basal (excluido del modelo principal):} variables de tratamiento (\texttt{CIRURGIA}, \texttt{RADIO}, \texttt{QUIMIO}) e intervalo \texttt{DIAGTRAT}, evaluadas únicamente en el experimento de sesgo de tiempo inmortal.
+\end{itemize}
+
+\subsection{Selección de características y ablación}
+\label{sec:seleccion_caracteristicas}
+
+Para someter a contraste $H_{a1}/H_{01}$ y cuantificar con precisión cuánto aporta cada bloque informativo, se establece una \textbf{ablación progresiva} en tres niveles sobre idénticas particiones estratificadas:
+
+\begin{enumerate}
+    \item \textbf{$R_0$ (basal mínimo, 18 variables):} información demográfica (\texttt{IDADE}, \texttt{SEXO}, \texttt{ESCOLARI}) y estadio clínico agrupado (\texttt{ECGRUP}).
+    \item \textbf{$R_1$ (clínico-tumoral ampliado, 64 variables):} $R_0$ más componentes \gls{tnm} (\texttt{T\_G}, \texttt{N\_G}, \texttt{M\_G}), morfología armonizada, sublocalización (\texttt{TOPO}), lateralidad, base diagnóstica, diagnóstico previo y antecedentes.
+    \item \textbf{$R_2$ (basal completo con ingeniería de características, 124 variables):} $R_1$ más tiempos de acceso (\texttt{dias\_\allowbreak consulta\_\allowbreak dx}), derivación (\texttt{ORIENC}), ocupación (\texttt{OCUPACAO}), procedencia (\texttt{PROCEDEN}), institución (\texttt{INSTITU}) y cohorte quinquenal.
+\end{enumerate}
+
+Adicionalmente, sobre el modelo \xgboost{}-\gls{aft} optimizado en $R_2$ se ejecuta un análisis de \textbf{parsimonia dimensional mediante \gls{shap}}, ordenando las 124 variables por su importancia media absoluta (\texttt{mean|SHAP|}) para determinar cuántas columnas concentran el 80\%, 90\% y 95\% de la señal predictiva total y detectar características redundantes o de aporte nulo.
+
+\section{Pipeline experimental}
+\label{sec:pipeline}
+
+El flujo experimental consta de diez etapas secuenciales y trazables:
+
+\captionof{algorithm}{Pipeline experimental de diez etapas}
+\label{alg:pipeline-experimental}
+\begin{enumerate}
+    \item \textbf{Construcción determinista de la cohorte:} aplicación de los criterios de la sección~\ref{sec:criterios} para obtener $S_0 = 64\,915$ y $S_1 = 64\,790$.
+    \item \textbf{Auditoría del desenlace y control de fuga:} construcción de $(T, \delta)$ bajo riesgos competitivos y bloqueo de variables post-basales respecto a \texttt{DTCONSULT}.
+    \item \textbf{Partición estratificada congelada:} división 60/20/20 estratificada por \texttt{ULTINFO} con semilla fija \texttt{42} (sección~\ref{sec:validacion}).
+    \item \textbf{Preprocesamiento e ingeniería de características por pliegue:} construcción de las representaciones $R_0$ (18 vars), $R_1$ (64 vars) y $R_2$ (124 vars) aprendidas exclusivamente en entrenamiento.
+    \item \textbf{Evaluación de la línea base estadística:} entrenamiento de Cox \textit{ridge} ($L_2 = 0.05$) sobre $R_0$, $R_1$ y $R_2$.
+    \item \textbf{Entrenamiento base del modelo ensemble:} ajuste de \xgboost{}-\gls{aft} en configuración inicial sobre $R_0$, $R_1$ y $R_2$ para cuantificar la ablación de características.
+    \item \textbf{Optimización bayesiana de hiperparámetros:} ejecución de 30 ensayos TPE en \textit{Optuna} para \xgboost{}-\gls{aft} ($R_2$) sobre entrenamiento y validación (Tabla~\ref{tab:hiperparametros}).
+    \item \textbf{Congelamiento del modelo optimizado:} fijación de los mejores hiperparámetros y número óptimo de iteraciones por detención temprana en validación.
+    \item \textbf{Evaluación independiente y validación robusta:} evaluación única en prueba ($n = 12\,958$), validación cruzada estratificada de 5 pliegues ($n = 51\,832$), validación temporal prospectiva ($\le 2016 \to \ge 2017$) y análisis de sensibilidad a fuga temporal.
+    \item \textbf{Contraste estadístico y auditoría explicativa:} intervalos bootstrap emparejados ($B = 500$), curvas de calibración frente a Aalen-Johansen, auditoría de parsimonia y coherencia clínica con \texttt{TreeExplainer} de \gls{shap} ($n = 3\,000$).
+\end{enumerate}
+
+Este aislamiento estricto garantiza que el conjunto de prueba jamás intervenga en decisiones de ingeniería de características ni de ajuste de hiperparámetros \parencite{barrenada2024overfitting}.
+
+\section{Modelo ensemble y configuración de referencia}
+\label{sec:modelos}
+
+Con el propósito de aislar con claridad el beneficio de abandonar el supuesto de linealidad y riesgos proporcionales en favor de una arquitectura ensemble paramétrica optimizada, se contrastan dos familias bien diferenciadas sobre exactamente las mismas particiones y representaciones progresivas ($R_0 \to R_1 \to R_2$):
+
+\begin{itemize}
+    \item \textbf{Referente estadístico regularizado: regresión de Cox \textit{ridge} ($L_2 = 0.05$)} \parencite{wiegrebe2024deep,dai2024penalized}. Extiende el modelo semiparamétrico de riesgos proporcionales mediante penalización cuadrática $L_2$, evitando la inestabilidad numérica ante la expansión dimensional de $R_1$ y $R_2$. Constituye una línea base estadística rigurosa, transparente y directamente interpretable.
+    \item \textbf{Modelo ensemble paramétrico optimizado: \xgboost{}-\gls{aft} (\texttt{survival:aft})} \parencite{barnwal2022survival,wiens2025xgboost}. Implementa potenciación de gradiente sobre árboles de decisión bajo una verosimilitud de tiempo de fallo acelerado con censura a la derecha. A diferencia de Cox, prescinde del supuesto de riesgos proporcionales, captura interacciones no lineales complejas entre variables clínicas y asistenciales, y se sintoniza mediante búsqueda bayesiana TPE en \textit{Optuna}.
+\end{itemize}
+
+De este modo, la configuración de referencia queda definida por Cox \textit{ridge} ($L_2 = 0.05$) y por \xgboost{}-\gls{aft} sin optimización bayesiana, permitiendo separar con nitidez el aporte de la ingeniería de características ($R_0 \to R_1 \to R_2$), la ventaja estructural del árbol potenciado paramétrico frente al modelo lineal regularizado y la ganancia marginal atribuible a la búsqueda bayesiana.
+
+\section{Optimización de hiperparámetros}
+\label{sec:optimizacion}
+
+\subsection{Función objetivo y selección}
+
+La optimización maximiza exclusivamente el \textbf{$C$-index de Harrell} \parencite{alabdallah2024concordance} sobre la partición de validación interna. La calibración probabilística se mantiene deliberadamente fuera de la función objetivo para evaluar de manera independiente el efecto de optimizar la discriminación sobre las probabilidades absolutas estimadas por la distribución paramétrica \gls{aft}.
+
+\subsection{Estrategia y presupuesto}
+
+Se emplea la \textbf{búsqueda bayesiana mediante estimador de Parzen estructurado en árbol (TPE)} en \textit{Optuna} \parencite{optuna2025docs,bischl2023hyperparameter}, ejecutando un presupuesto acotado de \textbf{30 ensayos TPE} sobre \xgboost{}-\gls{aft} en la representación $R_2$ con semilla fija \texttt{42} y detención temprana a 40 rondas en validación (tiempo total de ejecución: 118 segundos).
+
+\subsection{Selección del modelo final}
+
+Se retiene la configuración que maximiza el $C$-index en validación interna, congelando sus hiperparámetros ---distribución de pérdida \gls{aft}, parámetro de escala $\sigma$, profundidad máxima, tasa de aprendizaje, peso mínimo por hijo, submuestreo de filas y columnas, y penalizaciones $\ell_1/\ell_2$--- antes de la única evaluación en prueba independiente \parencite{barrenada2024overfitting}. El espacio de búsqueda completo y los valores óptimos hallados se detallan en la Tabla~\ref{tab:hiperparametros}.
+
+\input{tables/hiperparametros.tex}
+
+\section{Partición y validación}
+\label{sec:validacion}
+
+\subsection{Partición principal}
+
+La partición principal consiste en una \textbf{división aleatoria estratificada} por estado vital (\texttt{ULTINFO}) con semilla \texttt{42}: 60\% entrenamiento ($n = 38\,874$), 20\% validación interna ($n = 12\,958$) y 20\% prueba independiente ($n = 12\,958$). Este esquema garantiza prevalencias idénticas de eventos oncológicos, eventos competidores y censuras en los tres subconjuntos.
+
+Adicionalmente, siguiendo las recomendaciones de \textcite{riley2024external}, se ejecuta una \textbf{validación temporal prospectiva estricta} entrenando con diagnósticos hasta 2016 ($n = 39\,060$) y evaluando en diagnósticos desde 2017 en adelante ($n = 25\,730$), con el fin de verificar la estabilidad ante cambios seculares en la práctica oncológica.
+
+\subsection{Validación cruzada interna}
+
+Sobre el bloque de desarrollo ($n = 51\,832$, entrenamiento más validación) se conduce una \textbf{validación cruzada estratificada de 5 pliegues} (\texttt{seed = 42}). En cada pliegue, todos los transformadores de preprocesamiento se ajustan únicamente sobre los cuatro pliegues de entrenamiento, obteniendo la media y desviación estándar del $C$-index para Cox \textit{ridge} y \xgboost{}-\gls{aft}.
+
+\subsection{Uso del conjunto de prueba y robustez}
+
+El conjunto de prueba ($n = 12\,958$) permanece estrictamente aislado durante la ingeniería de características y la búsqueda bayesiana, ejecutándose una sola evaluación final por configuración congelada. La consistencia entre prueba independiente, validación cruzada de 5 pliegues y validación temporal constituye la garantía de robustez externa del procedimiento.
+
+\section{Métricas de evaluación}
+\label{sec:metricas}
+
+La \textbf{métrica principal de contraste} es el \textbf{$C$-index de Harrell} \parencite{alabdallah2024concordance} en prueba independiente. De manera complementaria (Tabla~\ref{tab:metricas}), se reportan la discriminación dependiente del tiempo ($\text{AUC}(t)$ con ponderación \gls{ipcw} a 1, 3 y 5 años \parencite{beyene2023tdroc}), la calibración probabilística (\textit{Brier Score} crudo, \textit{Brier Score} escalado \gls{ipcw} \parencite{zhu2025brier} y curvas de calibración por deciles frente a la incidencia acumulada de Aalen-Johansen) y el costo computacional de la optimización.
+
+\input{tables/metricas.tex}
+
+Rigen dos reglas metodológicas innegociables: primera, reportar discriminación y calibración de manera separada para detectar posibles desajustes entre ordenamiento de riesgo y probabilidades absolutas; segunda, evaluar ambos modelos sobre exactamente los mismos individuos y pesos de censura en cada horizonte.
+
+\section{Comparación e incertidumbre estadística}
+\label{sec:comparacion}
+
+Todas las comparaciones entre configuraciones son \textbf{emparejadas} sobre los mismos pacientes de prueba:
+
+\begin{itemize}
+    \item \textbf{Incertidumbre por bootstrap:} intervalos de confianza percentiles del 95\% mediante \textbf{bootstrap por paciente} ($B = 500$ réplicas, \texttt{seed = 42}) para cada $C$-index y cada diferencia emparejada $\Delta C$ \parencite{zhu2025brier}.
+    \item \textbf{Contraste de $H_{a1}$/$H_{01}$:} cuantificación de las ganancias progresivas $\Delta C_{R_1 - R_0}$ y $\Delta C_{R_2 - R_1}$, así como la ganancia acumulada $R_0 \to R_2$, en Cox \textit{ridge} y \xgboost{}-\gls{aft}, acompañada de la auditoría de fuga temporal.
+    \item \textbf{Contraste de $H_{a2}$/$H_{02}$:} verificación de que \xgboost{}-\gls{aft} optimizado en $R_2$ supere los umbrales $C\text{-index} > 0.70$ y $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años, y que el perfil de concentración \gls{shap} demuestre parsimonia dimensional sobre las 124 variables.
+    \item \textbf{Contraste de $H_{a3}$/$H_{03}$:} estimación emparejada de $\Delta C = C_{\text{XGB-AFT}} - C_{\text{Cox ridge}}$ con IC 95\% en prueba independiente, validación cruzada de 5 pliegues y validación temporal \parencite{barnett2022multiple}, junto con la evaluación transparente de $\text{AUC}(t)$, calibración \gls{ipcw} y coherencia clínica sin fuga en \gls{shap}.
+    \item \textbf{Análisis por horizontes:} evaluación específica a 1, 3 y 5 años mediante $\text{AUC}(t)$, \textit{Brier Score} y Brier escalado \gls{ipcw} \parencite{hartman2023pitfalls}.
+\end{itemize}
+
+\section{Interpretabilidad mediante SHAP}
+\label{sec:interpretabilidad}
+
+La explicabilidad del modelo \xgboost{}-\gls{aft} optimizado se calcula con \texttt{TreeExplainer} \parencite{salih2024shap,krzyzinski2023survshap} sobre una muestra aleatoria estratificada de $n = 3\,000$ registros del conjunto de prueba independiente (\texttt{seed = 42}). Se analizan el ranking global (\texttt{mean|SHAP|}), la distribución direccional por paciente (\textit{beeswarm}) y la curva de concentración acumulada de atribución para auditar la parsimonia dimensional.
+
+Esta auditoría se rige por tres principios: (i) \textbf{verificación antifuga}, confirmando que ningún predictor dominante incorpora información posterior a \texttt{DTCONSULT}; (ii) \textbf{cautela ante colinealidad}, reconociendo que las atribuciones reflejan cómo el modelo distribuye el peso entre predictores correlacionados y no efectos causales; y (iii) \textbf{parsimonia auditable}, cuantificando el número mínimo de columnas que acumulan el 80\%, 90\% y 95\% de la atribución total e identificando variables marginales o de contribución nula.
+
+\section{Herramientas y reproducibilidad}
+\label{sec:reproducibilidad}
+
+El entorno experimental se controla con semilla fija maestra (\texttt{42}) y scripts reproducibles:
+
+\begin{itemize}
+    \item \textbf{Ecosistema de software:} Python con \texttt{pandas} y \texttt{numpy}; \texttt{scikit-learn} para particiones y preprocesamiento; \textit{Optuna} para la búsqueda bayesiana TPE \parencite{optuna2025docs}; \xgboost{} para el modelo ensemble paramétrico \gls{aft} \parencite{wiens2025xgboost}; \texttt{lifelines} para Cox \textit{ridge} y métricas de supervivencia; y \textsc{shap} (\texttt{TreeExplainer}) para la auditoría explicativa \parencite{salih2024shap}.
+    \item \textbf{Trazabilidad:} persistencia de particiones estratificadas y temporales, registro tabular de los 30 ensayos TPE y tiempos de ejecución, y versionamiento del flujo (\texttt{notebooks/\allowbreak 04\_\allowbreak modelado\_\allowbreak supervivencia.ipynb} y \texttt{src/\allowbreak cp\_\allowbreak survival.py}).
+    \item \textbf{Estándar de reporte:} adherencia completa a la lista de verificación \gls{tripodai} \parencite{collins2024tripod}.
+\end{itemize}
+
+\section{Consideraciones éticas}
+\label{sec:etica}
+
+La investigación constituye un \textbf{análisis secundario} de registros oncológicos anonimizados publicados por la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}, sin interacción directa con pacientes ni alteración de conductas clínicas. Se resguarda estrictamente la confidencialidad y la minimización de datos (sin identificadores personales ni cruces con bases externas), en concordancia con las condiciones de uso de la \gls{fosp} y la Ley N.{\textordmasculine} 29733 de protección de datos personales del Perú \parencite{anpd2025}. Los resultados tienen carácter exclusivamente científico-metodológico y no constituyen un dispositivo médico aprobado; cualquier adopción asistencial requeriría validación clínica externa prospectiva.
+
+\section{Correspondencia entre objetivos, procedimientos e hipótesis}
+\label{sec:correspondencia}
+
+La Tabla~\ref{tab:objetivos_procedimiento} sintetiza la articulación entre los tres objetivos específicos del Capítulo~I, los procedimientos ejecutados en este capítulo y las hipótesis contrastadas en el Capítulo~\ref{cap:experimentacion}: OE1 se vincula con $H_{a1}/H_{01}$, OE2 con $H_{a2}/H_{02}$ y OE3 con $H_{a3}/H_{03}$.
+
+\input{tables/objetivos_procedimiento.tex}

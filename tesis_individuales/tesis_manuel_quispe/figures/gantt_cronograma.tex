@@ -1,0 +1,49 @@
+% tesis/figures/gantt_cronograma.tex
+% Diagrama de Gantt del cronograma de actividades (Capítulo IV).
+% Eje horizontal en periodos relativos (M1–M12) contados desde la aprobación
+% del plan de tesis: no se ha fijado un calendario institucional ni una fecha
+% de sustentación. Las barras expresan duración prevista; ninguna actividad
+% se marca como finalizada. El diagrama ocupa una página horizontal.
+
+\begin{landscape}
+\begin{center}
+\begin{ganttchart}[
+    x unit=1.25cm,
+    y unit chart=0.7cm,
+    y unit title=0.55cm,
+    bar height=0.5,
+    bar/.style={draw=black!60, fill=black!20},
+    title/.style={draw=black!60, fill=black!10},
+    bar label font=\footnotesize,
+    title label font=\footnotesize,
+    hgrid,
+    vgrid={*6{dashed},{solid},*5{dashed}}
+]{1}{12}
+\gantttitle{Periodo relativo (meses desde la aprobación del plan de tesis)}{12}\\
+\gantttitle{Mes 1}{1} \gantttitle{Mes 2}{1} \gantttitle{Mes 3}{1} \gantttitle{Mes 4}{1}%
+\gantttitle{Mes 5}{1} \gantttitle{Mes 6}{1} \gantttitle{Mes 7}{1} \gantttitle{Mes 8}{1}%
+\gantttitle{Mes 9}{1} \gantttitle{Mes 10}{1} \gantttitle{Mes 11}{1} \gantttitle{Mes 12}{1}\\
+\ganttbar{Consolidación del plan de tesis}{1}{2}\\
+\ganttbar{Revisión bibliográfica}{1}{6}\\
+\ganttbar{\cambio{Verificación de la versión de SEER}}{3}{5}\\
+\ganttbar{Definición de la cohorte}{4}{6}\\
+\ganttbar{Preparación y control de calidad}{5}{7}\\
+\ganttbar{\cambio{Ingeniería de características}}{6}{7}\\
+\ganttbar{Definición del desenlace y auditoría de fuga de información}{6}{7}\\
+\ganttbar{Implementación de modelos de referencia}{7}{9}\\
+\ganttbar{Optimización de hiperparámetros}{8}{10}\\
+\ganttbar{Validación y evaluación experimental}{9}{11}\\
+\ganttbar{\cambio{Análisis SHAP e interpretación}}{10}{11}\\
+\ganttbar{Redacción de la tesis final}{9}{12}\\
+\ganttbar{Revisión del asesor}{2}{2}\ganttbar{}{5}{5}\ganttbar{}{8}{8}\ganttbar{}{11}{11}\\
+\ganttbar{Correcciones}{11}{12}\\
+\ganttbar{Preparación y presentación}{12}{12}\\
+\end{ganttchart}
+\captionof{figure}{Cronograma de actividades previstas en periodos relativos (M1--M12)}
+\label{fig:gantt_cronograma}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Las barras representan la duración prevista de cada actividad, no su estado de avance: ninguna se declara finalizada, porque no existe constancia formal de cierre. Las actividades se solapan deliberadamente; la revisión del asesor se representa en cuatro hitos (consolidación del plan, definición de la cohorte, modelos de referencia y versión final). El mes 1 comienza en la fecha de aprobación y registro del plan de tesis, que aún no ha sido fijada; el calendario definitivo, incluida la fecha de presentación, requiere confirmación.}
+\end{center}
+\end{landscape}
+\clearpage

@@ -1,0 +1,26 @@
+% tesis/tables/cohorte_conjuntos.tex
+% Conjuntos de análisis derivados de la depuración secuencial del RHC/SP.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Conjuntos de análisis y regla de formación de cada uno}
+\label{tab:cohorte_conjuntos}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.8cm}}
+\toprule
+\textbf{Conjunto} & \textbf{Regla de formación} & \textbf{Función en el estudio} \\
+\midrule
+$S_0$ ($64\,915$) & Selección de tumores primarios de bronquios y pulmón (\texttt{TOPOGRUP} = C34 según CIE-O-3) desde los 1\,398\,773 registros del RHC/SP (2000--2026), equivalente operativo del estándar SEER. & Conteo inicial de la cohorte oncológica pulmonar. \\
+\addlinespace
+$S_1$ ($64\,790$) & $S_0$ tras retirar duplicados por clave clínica compuesta ($-91$) e inconsistencias de dominio en edad o fechas ($-34$), asegurando $(T, \delta)$ válido desde \texttt{DTCONSULT}. & Cohorte depurada para ablación ($R_0 \to R_2$), modelado T4 y auditoría SHAP. \\
+\addlinespace
+Partición 60/20/20 & División aleatoria estratificada por estado vital (\texttt{seed = 42}): $38\,874$ entrenamiento, $12\,958$ validación y $12\,958$ prueba independiente. & Entrenamiento, búsqueda TPE (30 ensayos) y evaluación final única. \\
+\addlinespace
+Validación temporal & Entrenamiento con diagnósticos $\le 2016$ ($n = 39\,060$) y evaluación prospectiva en diagnósticos $\ge 2017$ ($n = 25\,730$). & Prueba de generalización prospectiva ante cambios temporales. \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Cifras exactas provenientes del pipeline determinista sobre el RHC/SP (FOSP, 2000--2026) documentado en el Capítulo~\ref{cap:experimentacion}.}
+\end{table}

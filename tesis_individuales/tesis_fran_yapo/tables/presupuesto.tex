@@ -1,0 +1,44 @@
+% tesis/tables/presupuesto.tex
+% Presupuesto del proyecto en soles (S/). Criterio de gasto incremental: solo
+% se contabilizan desembolsos nuevos atribuibles al proyecto. No se han
+% obtenido cotizaciones; los conceptos con costo figuran como pendientes y
+% ninguno se presenta como importe confirmado.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Presupuesto de recursos con costo previsto (en soles)}
+\label{tab:presupuesto}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.35cm} >{\raggedright\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{1.75cm} >{\raggedright\arraybackslash}p{1.55cm}}
+\toprule
+\textbf{Ítem} & \textbf{Descripción} & \textbf{Unidad} & \textbf{Cantidad} & \textbf{Costo unitario} & \textbf{Costo total} \\
+\midrule
+Equipo de cómputo personal & Uso del equipo portátil ya disponible de los investigadores; sin erogación atribuible al proyecto. & Equipo & 1 & S/ 0,00 & S/ 0,00 \\
+\addlinespace
+Software y bibliotecas & Python y bibliotecas de código abierto previstas en la sección~\ref{sec:reproducibilidad}, más el sistema \LaTeX{}. & Licencia & 1 & S/ 0,00 & S/ 0,00 \\
+\addlinespace
+Conectividad & Internet ya contratado, para descargar \cambio{los datos públicos del RHC/SP} (sección~\ref{sec:fuente}). & Servicio & 1 & S/ 0,00 & S/ 0,00 \\
+\addlinespace
+Almacenamiento y respaldo & Respaldo de \cambio{datos del RHC/SP}, particiones congeladas y manifiestos de experimentos. & Unidad & 1 (est.) & Pendiente & Pendiente \\
+\addlinespace
+Cómputo adicional & Solo si el equipo disponible no absorbe la búsqueda de hiperparámetros (sección~\ref{sec:optimizacion}). & Servicio & 0 a 1 (est.) & Pendiente & Pendiente \\
+\addlinespace
+Impresión y fotocopias & Impresión de capítulos, figuras y anexos para revisión y entrega. & Pliego & Por definir & Pendiente & Pendiente \\
+\addlinespace
+Encuadernación & Encuadernación de los ejemplares de entrega. & Ejemplar & 2 (est.) & Pendiente & Pendiente \\
+\addlinespace
+Materiales de escritorio & Resmas y útiles para el trabajo sobre la versión impresa. & Juego & 1 (est.) & Pendiente & Pendiente \\
+\addlinespace
+Documentación y trámites & Copias y certificados de las autorizaciones de datos y de ética (sección~\ref{sec:etica}). & Trámite & Por definir & Pendiente & Pendiente \\
+\addlinespace
+Otros gastos & Conceptos no previstos durante la ejecución. & --- & --- & Pendiente & Pendiente \\
+\midrule
+\multicolumn{4}{r}{\textbf{Total general de importes confirmados}} & & \textbf{S/ 0,00} \\
+\addlinespace
+\multicolumn{4}{r}{\textbf{Conceptos con costo pendientes de cotización}} & & \textbf{Pendiente} \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Los importes se expresan en soles (S/) y «Pendiente» significa pendiente de cotización. El presupuesto aplica el \textbf{criterio de gasto incremental}: solo se contabilizan desembolsos nuevos atribuibles al proyecto; los recursos ya disponibles (equipo de cómputo personal, software de código abierto y conectividad existente) se registran con costo S/ 0,00 y se describen en la sección~\ref{sec:recursos}, en lugar de omitirse o de contabilizarse como gasto sin justificación. No se ha obtenido ninguna cotización ni se ha contratado ningún servicio: por ello \textbf{el total general no puede fijarse todavía}. La marca «(est.)» señala cantidades provisionales, sujetas a confirmación; «por definir» señala cantidades que dependen de decisiones aún no tomadas. La única suma verificable en este momento es la de los conceptos sin erogación: S/ 0,00 + S/ 0,00 + S/ 0,00 = S/ 0,00; al recibir las cotizaciones, cada costo total se calculará como cantidad por costo unitario y se sumará para actualizar el total general.}
+\end{table}

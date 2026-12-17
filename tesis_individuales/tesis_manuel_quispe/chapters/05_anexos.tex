@@ -1,0 +1,107 @@
+% tesis/chapters/05_anexos.tex
+% Anexos de la tesis, colocados después de las referencias bibliográficas.
+% El Anexo 1 recoge la matriz de consistencia en hoja horizontal real
+% (con numeración superior derecha orientada correctamente según APA 7).
+
+\chapter*{Anexos}
+\addcontentsline{toc}{chapter}{Anexos}
+
+% La numeración de las tablas de los anexos es propia (Tabla A.1, A.2, ...).
+\setcounter{table}{0}
+\renewcommand{\thetable}{A.\arabic{table}}
+
+\phantomsection
+\section*{Anexo 1. Matriz de consistencia de la investigación}
+\addcontentsline{toc}{section}{Anexo 1. Matriz de consistencia de la investigación}
+
+La Tabla~\ref{tab:matriz_consistencia} consolida en formato apaisado la matriz de consistencia de la tesis, permitiendo auditar la articulación lógica vertical y horizontal entre el planteamiento del problema, los objetivos, las hipótesis, las variables con sus dimensiones y el diseño metodológico. Cada problema específico (PE1--PE3) se enlaza de manera biunívoca con un objetivo específico (OE1--OE3) y su hipótesis contrastada ($H_{a1}/H_{01}$ a $H_{a3}/H_{03}$), integrando el referente conceptual \gls{seer} (2015--2023) con su validación operativa en el \gls{rhcsp} (2000--2026).
+
+% Cambio a página horizontal real A4 (297mm x 210mm) para que la numeración
+% de página APA 7 permanezca derecha en la esquina superior derecha.
+\clearpage
+\pdfpagewidth=297mm
+\pdfpageheight=210mm
+\newgeometry{
+    layoutwidth=297mm,
+    layoutheight=210mm,
+    left=2.2cm,
+    right=2.2cm,
+    top=2.2cm,
+    bottom=2.0cm
+}
+\fancyhfoffset{0pt}
+
+\begin{table}[p]
+\singlespacing
+\fontsize{7.3pt}{8.6pt}\selectfont
+\captionsetup{font=footnotesize, skip=3pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.04}
+\centering
+\caption{Matriz de consistencia: Optimización de un modelo ensemble mediante ingeniería de características y SHAP para la predicción de supervivencia en pacientes con cáncer de pulmón utilizando la base de datos SEER, 2015--2023 (validación operativa en el RHC/SP)}
+\label{tab:matriz_consistencia}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+\textbf{Problema} & \textbf{Objetivos} & \textbf{Hipótesis} & \textbf{Variables y dimensiones} & \textbf{Metodología} \\
+\midrule
+\textbf{Problema general:}\par
+¿De qué manera la optimización de un modelo ensemble mediante ingeniería de características y SHAP mejora la predicción de supervivencia en pacientes con cáncer de pulmón utilizando la base de datos SEER, 2015--2023?\par\smallskip
+\textbf{Problemas específicos:}\par
+\textbf{PE1:} ¿Qué características clínicas, demográficas y patrones de censura a la derecha con riesgos competitivos presentan los registros de cáncer de pulmón alineados al estándar SEER y operacionalizados en el RHC/SP (2000--2026), y qué transformaciones de preprocesamiento e ingeniería de características progresiva ($R_0 \to R_1 \to R_2$) libres de fuga temporal conforman variables predictivas relevantes?\par\smallskip
+\textbf{PE2:} ¿Cómo diseñar y optimizar un modelo ensemble paramétrico de supervivencia (\xgboost{}-AFT) mediante ingeniería de características, búsqueda bayesiana (Optuna TPE) y análisis de parsimonia dimensional con SHAP?\par\smallskip
+\textbf{PE3:} ¿En qué medida \xgboost{}-AFT optimizado supera al referente regularizado Cox \textit{ridge} en discriminación ($C$-index, $\text{AUC}(t)$), calibración (Brier y Brier escalado IPCW), CV y validación temporal, conservando coherencia clínica y ausencia de fuga en SHAP?
+&
+\textbf{Objetivo general:}\par
+Optimizar un modelo ensemble mediante ingeniería de características y SHAP para la predicción de supervivencia en pacientes con cáncer de pulmón utilizando la base de datos SEER, 2015--2023.\par\smallskip
+\textbf{Objetivos específicos:}\par
+\textbf{OE1:} Caracterizar las variables clínicas, demográficas y la estructura de censura a la derecha con riesgos competitivos en los registros de cáncer de pulmón alineados al estándar SEER y ejecutados en el RHC/SP (2000--2026), aplicando preprocesamiento e ingeniería de características progresiva ($R_0 \to R_1 \to R_2$) libre de fuga temporal.\par\smallskip
+\textbf{OE2:} Diseñar y optimizar un modelo ensemble paramétrico de supervivencia (\xgboost{}-AFT) integrando ingeniería de características, búsqueda bayesiana de hiperparámetros (Optuna TPE) y análisis de parsimonia dimensional guiado por valores SHAP.\par\smallskip
+\textbf{OE3:} Evaluar el rendimiento predictivo de \xgboost{}-AFT optimizado frente al referente regularizado Cox \textit{ridge} en discriminación ($C$-index, $\text{AUC}(t)$), calibración (Brier y Brier escalado IPCW), CV y validación temporal, verificando coherencia clínica y ausencia de fuga mediante SHAP.
+&
+\textbf{Hipótesis general ($H_a$):}\par
+La optimización de un modelo ensemble mediante ingeniería de características y SHAP mejora significativamente la predicción de supervivencia en pacientes con cáncer de pulmón utilizando la base de datos SEER, 2015--2023.\par\smallskip
+\textbf{Hipótesis específicas ($H_{a1}$--$H_{a3}$):}\par
+\textbf{$H_{a1}$:} La caracterización con censura y riesgos competitivos del RHC/SP y la ingeniería de características progresiva libre de fuga ($R_0 \to R_1 \to R_2$) incrementan significativamente el $C$-index tanto en Cox \textit{ridge} como en \xgboost{}-AFT.\par\smallskip
+\textbf{$H_{a2}$:} El modelo \xgboost{}-AFT optimizado (Optuna TPE) en $R_2$ alcanza discriminación adecuada ($C > 0.70$, $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años) y SHAP identifica un subconjunto parsimonioso que concentra la mayor parte de la atribución global.\par\smallskip
+\textbf{$H_{a3}$:} En prueba independiente, CV de 5 pliegues y validación temporal, \xgboost{}-AFT optimizado supera estadísticamente a Cox \textit{ridge} en $C$-index, caracterizando $\text{AUC}(t)$ y calibración IPCW y conservando consistencia clínica y ausencia de fuga en SHAP.
+&
+\textbf{Variable 1 (Independiente):}\par
+Optimización de un modelo ensemble mediante ingeniería de características y SHAP.\par\smallskip
+\textit{Dimensiones:}\par
+\textbullet\ Caracterización, preprocesamiento e ingeniería de características basales libres de fuga (ablación $R_0$: 18, $R_1$: 64 y $R_2$: 124 variables).\par
+\textbullet\ Optimización bayesiana de \xgboost{}-AFT (Optuna TPE, 30 ensayos, 118 s) contrastada frente a Cox \textit{ridge} ($L_2 = 0.05$).\par
+\textbullet\ Auditoría de parsimonia dimensional e interpretabilidad mediante \texttt{TreeExplainer} SHAP (ranking, concentración acumulada y control anti-fuga).\par\smallskip
+\textbf{Variable 2 (Dependiente):}\par
+Predicción de supervivencia en pacientes con cáncer de pulmón.\par\smallskip
+\textit{Dimensiones:}\par
+\textbullet\ Supervivencia específica por cáncer (T4) con censura a la derecha y riesgos competitivos desde \texttt{DTCONSULT}.\par
+\textbullet\ Discriminación ($C$-index de Harrell y $\text{AUC}(t)$ IPCW a 1, 3 y 5 años).\par
+\textbullet\ Calibración probabilística (\textit{Brier Score}, Brier escalado IPCW y curvas frente a Aalen-Johansen).
+&
+\textbf{Tipo de investigación:}\par
+Aplicada.\par\smallskip
+\textbf{Enfoque de investigación:}\par
+Cuantitativo.\par\smallskip
+\textbf{Nivel de investigación:}\par
+Predictivo (con fase descriptiva).\par\smallskip
+\textbf{Diseño de la investigación:}\par
+No experimental, retrospectivo, longitudinal y computacional.\par\smallskip
+\textbf{Población y fuente:}\par
+Marco conceptual SEER (2015--2023); cohorte operativa C34 ($n = 64\,790$ depurados de $64\,915$) del RHC/SP (FOSP, 2000--2026) bajo CIE-O-3 y TNM.\par\smallskip
+\textbf{Muestra y validación:}\par
+Partición estratificada 60/20/20 ($38\,874 / 12\,958 / 12\,958$); CV de 5 pliegues ($51\,832$); validación temporal ($\le 2016 \to \ge 2017$).\par\smallskip
+\textbf{Técnicas e instrumentos:}\par
+Optuna TPE (30 ensayos), \texttt{TreeExplainer} SHAP ($n = 3\,000$), bootstrap emparejado ($B = 500$) y guía TRIPOD+AI. \\
+\bottomrule
+\end{tabular}
+\vspace{0.4ex}
+\raggedright
+\scriptsize{\textit{Nota.} Elaboración propia en concordancia con los Capítulos I--IV. Las hipótesis nulas correspondientes ($H_0, H_{01}, H_{02}$ y $H_{03}$) se detallan en la sección~\ref{sec:hipotesis}.}
+\end{table}
+
+% Restauración del formato vertical A4 estándar
+\clearpage
+\pdfpagewidth=210mm
+\pdfpageheight=297mm
+\restoregeometry
+\fancyhfoffset{0pt}

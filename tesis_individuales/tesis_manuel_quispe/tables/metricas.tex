@@ -1,0 +1,30 @@
+% tesis/tables/metricas.tex
+% Métricas de evaluación por función (discriminación, calibración y parsimonia).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Métricas de evaluación definidas por función}
+\label{tab:metricas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Métrica} & \textbf{Función} & \textbf{Tratamiento de la censura y propósito} \\
+\midrule
+$C$-index de Harrell & Discriminación global & \textbf{Métrica principal de contraste} entre \xgboost{}-AFT optimizado y Cox \textit{ridge}; evaluada en prueba independiente con bootstrap emparejado ($B = 500$). \\
+\addlinespace
+$\text{AUC}(t)$ IPCW a $1, 3$ y $5$ años & Discriminación por horizonte & Pares acumulativos/dinámicos con ponderación inversa por probabilidad de censura (\gls{ipcw}) \parencite{beyene2023tdroc,hartman2023pitfalls} en horizontes clínicos clave. \\
+\addlinespace
+\textit{Brier Score} crudo IPCW a $1, 3$ y $5$ años & Precisión probabilística & Error cuadrático medio ponderado por censura bajo riesgos competitivos \parencite{zhu2025brier}; valores menores reflejan mayor exactitud probabilística. \\
+\addlinespace
+\textit{Brier Score} escalado IPCW a $1, 3$ y $5$ años & Calibración relativa & Reducción proporcional del error cuadrático frente al modelo nulo sin covariables; evidencia eventuales necesidades de recalibración post-hoc. \\
+\addlinespace
+Curvas por deciles (Aalen-Johansen) & Calibración visual & Contraste gráfico entre riesgo predicho y riesgo observado bajo mortalidad competitiva a 1, 3 y 5 años. \\
+\addlinespace
+Presupuesto TPE y parsimonia SHAP & Eficiencia y complejidad & Registro de 30 ensayos (118 s), progresión $R_0 \to R_2$ y número de variables que concentran el 80\%, 90\% y 95\% de $\text{mean}|\text{SHAP}|$. \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Se descarta la exactitud (\textit{accuracy}) por omitir tiempo hasta el evento y censura. Discriminación y calibración se reportan por separado sobre los mismos registros evaluables.}
+\end{table}
