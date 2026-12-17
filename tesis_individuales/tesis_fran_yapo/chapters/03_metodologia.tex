@@ -7,7 +7,9 @@
 
 \chapter{Diseño metodológico y experimental}
 
-Este capítulo establece el protocolo técnico y estadístico seguido para depurar la cohorte oncológica, formalizar el desenlace de supervivencia específica por cáncer, auditar la admisibilidad temporal de los predictores, construir las representaciones basales progresivas, entrenar y optimizar los modelos ensemble y evaluar su rendimiento sobre una partición independiente. Todas las reglas se fijan antes de consultar el conjunto de prueba, en concordancia con las directrices \textsc{tripod+ai} \parencite{collins2024tripod}.
+Este capítulo establece el protocolo técnico y estadístico seguido para depurar la cohorte oncológica, formalizar el desenlace de supervivencia específica por cáncer, auditar la admisibilidad temporal de los predictores, construir las representaciones basales progresivas, entrenar y optimizar los modelos ensemble y evaluar su rendimiento sobre una partición independiente.
+
+Todas las reglas se fijan antes de consultar el conjunto de prueba, en concordancia con las directrices \textsc{tripod+ai} \parencite{collins2024tripod}.
 
 La interpretación de cada campo se respalda en el diccionario oficial de variables y la documentación del sistema SISRHC del \gls{rhcsp}, administrado por la \gls{fosp}, junto con la clasificación \gls{cieo3} \parencite{fosp2024dicionario,fosp2025sisrhc}. La ejecución trazable, las fechas extremas de observación y los resultados empíricos se detallan en el Capítulo~\ref{cap:experimentacion}.
 
@@ -37,7 +39,9 @@ El flujo metodológico se articula en tres etapas:
 \section{Hipótesis de investigación}
 \label{sec:hipotesis}
 
-Las hipótesis se estructuran en correspondencia exacta con el desenlace primario, las arquitecturas evaluadas y las métricas estadísticas. El desenlace primario es la \textbf{supervivencia específica por cáncer (T4)}, medida desde la primera consulta hospitalaria (\texttt{DTCONSULT}) hasta el óbito por cáncer (\texttt{ULTINFO} = 3), con censura a la derecha para los pacientes vivos (\texttt{ULTINFO} $\in \{1, 2\}$) y tratamiento explícito de los óbitos por otras causas (\texttt{ULTINFO} = 4) como riesgos competitivos. La métrica principal de contraste global es el \gls{cindex} de Harrell, acompañado de $\text{AUC}(t)$, \textit{Brier Score} y \textit{Brier Score} escalado con ponderación \gls{ipcw} a 1, 3 y 5 años.
+Las hipótesis se estructuran en correspondencia exacta con el desenlace primario, las arquitecturas evaluadas y las métricas estadísticas. El desenlace primario es la \textbf{supervivencia específica por cáncer (T4)}, medida desde la primera consulta hospitalaria (\texttt{DTCONSULT}) hasta el óbito por cáncer (\texttt{ULTINFO} = 3), con censura a la derecha para los pacientes vivos (\texttt{ULTINFO} $\in \{1, 2\}$) y tratamiento explícito de los óbitos por otras causas (\texttt{ULTINFO} = 4) como riesgos competitivos.
+
+La métrica principal de contraste global es el \gls{cindex} de Harrell, acompañado de $\text{AUC}(t)$, \textit{Brier Score} y \textit{Brier Score} escalado con ponderación \gls{ipcw} a 1, 3 y 5 años.
 
 \subsection{Hipótesis general}
 
@@ -68,7 +72,9 @@ Las hipótesis se estructuran en correspondencia exacta con el desenlace primari
 \section{Población, muestra y unidad de análisis}
 \label{sec:poblacion}
 
-La población fuente está integrada por todos los registros hospitalarios de cáncer de bronquios y pulmón (\texttt{TOPOGRUP} = C34) contenidos en el \gls{rhcsp}, administrado por la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}. La unidad de análisis corresponde al episodio oncológico individual del paciente; al no existir un identificador personal en el archivo anonimizado público, la deduplicación se garantiza mediante una clave clínica compuesta por fecha de diagnóstico, edad, sexo, municipio, topografía y morfología.
+La población fuente está integrada por todos los registros hospitalarios de cáncer de bronquios y pulmón (\texttt{TOPOGRUP} = C34) contenidos en el \gls{rhcsp}, administrado por la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}.
+
+La unidad de análisis corresponde al episodio oncológico individual del paciente; al no existir un identificador personal en el archivo anonimizado público, la deduplicación se garantiza mediante una clave clínica compuesta por fecha de diagnóstico, edad, sexo, municipio, topografía y morfología.
 
 La conformación secuencial de los conjuntos analíticos se resume en la Tabla~\ref{tab:cohorte_conjuntos}: de 1\,398\,773 registros oncológicos totales se extraen $S_0 = 64\,915$ casos de topografía C34 y, tras la depuración determinista, se obtiene la cohorte elegible $S_1 = 64\,790$.
 
@@ -120,7 +126,9 @@ El desenlace de supervivencia específica se especifica mediante tres componente
 
 \subsection{Tipo de desenlace y censura}
 
-Se adopta como desenlace primario la \textbf{supervivencia específica por cáncer (T4, enfoque \textit{cause-specific})}, que separa los fallecimientos atribuibles al cáncer de pulmón (73.8\% de la cohorte) de las defunciones por otras causas (12.4\%) y de las censuras a la derecha (13.9\%). Al evaluar probabilidades acumuladas en horizontes fijos se recurre al estimador de Aalen-Johansen y a la ponderación \gls{ipcw}, evitando la sobrestimación propia de Kaplan-Meier cuando existen riesgos competitivos. Adicionalmente, se ejecuta una replicación de la formulación binaria a tres años únicamente como contraste metodológico frente a \textcite{cardoso2026cross}.
+Se adopta como desenlace primario la \textbf{supervivencia específica por cáncer (T4, enfoque \textit{cause-specific})}, que separa los fallecimientos atribuibles al cáncer de pulmón (73.8\% de la cohorte) de las defunciones por otras causas (12.4\%) y de las censuras a la derecha (13.9\%).
+
+Al evaluar probabilidades acumuladas en horizontes fijos se recurre al estimador de Aalen-Johansen y a la ponderación \gls{ipcw}, evitando la sobrestimación propia de Kaplan-Meier cuando existen riesgos competitivos. Adicionalmente, se ejecuta una replicación de la formulación binaria a tres años únicamente como contraste metodológico frente a \textcite{cardoso2026cross}.
 
 \subsection{Horizontes de evaluación y seguimientos incompletos}
 
@@ -235,7 +243,9 @@ La optimización de la detención temprana de \xgboost{}-Cox y la calibración d
 
 \subsection{Estrategia y presupuesto}
 
-Para \xgboost{}-Cox ($R_2$) se configura un entrenamiento regularizado mediante método de histogramas (\texttt{tree\_method = hist}), regularización $\ell_1/\ell_2$, submuestreo de filas y columnas y detención temprana (\texttt{early\_stopping\_rounds = 40}) supervisada en validación. Para el ensemble combinado ($R_2$), los puntajes de riesgo se transforman a rangos percentiles uniformes y se ejecuta una búsqueda en rejilla con paso $0.1$ sobre $w \in [0, 1]$ exclusivamente en la partición de validación \parencite{bischl2023hyperparameter}, identificando el ponderador óptimo ($w = 0.9 / 0.1$).
+Para \xgboost{}-Cox ($R_2$) se configura un entrenamiento regularizado mediante método de histogramas (\texttt{tree\_method = hist}), regularización $\ell_1/\ell_2$, submuestreo de filas y columnas y detención temprana (\texttt{early\_stopping\_rounds = 40}) supervisada en validación.
+
+Para el ensemble combinado ($R_2$), los puntajes de riesgo se transforman a rangos percentiles uniformes y se ejecuta una búsqueda en rejilla con paso $0.1$ sobre $w \in [0, 1]$ exclusivamente en la partición de validación \parencite{bischl2023hyperparameter}, identificando el ponderador óptimo ($w = 0.9 / 0.1$).
 
 \subsection{Selección del modelo final}
 
@@ -261,7 +271,9 @@ La partición de prueba de supervivencia ($n = 12\,958$) permanece sellada duran
 \section{Métricas de evaluación}
 \label{sec:metricas}
 
-El \textbf{$C$-index de Harrell} en prueba independiente constituye la métrica principal de ordenamiento global de riesgo \parencite{alabdallah2024concordance}. Complementariamente, la Tabla~\ref{tab:metricas} detalla las métricas secundarias por función: discriminación dependiente del tiempo ($\text{AUC}(t)$ con ponderación \gls{ipcw} a 1, 3 y 5 años \parencite{beyene2023tdroc}), calibración probabilística (\textit{Brier Score} crudo, \textit{Brier Score} escalado \gls{ipcw} \parencite{zhu2025brier} y curvas de calibración por deciles frente a Aalen-Johansen bajo riesgos competitivos) y parsimonia dimensional \gls{shap}.
+El \textbf{$C$-index de Harrell} en prueba independiente constituye la métrica principal de ordenamiento global de riesgo \parencite{alabdallah2024concordance}.
+
+Complementariamente, la Tabla~\ref{tab:metricas} detalla las métricas secundarias por función: discriminación dependiente del tiempo ($\text{AUC}(t)$ con ponderación \gls{ipcw} a 1, 3 y 5 años \parencite{beyene2023tdroc}), calibración probabilística (\textit{Brier Score} crudo, \textit{Brier Score} escalado \gls{ipcw} \parencite{zhu2025brier} y curvas de calibración por deciles frente a Aalen-Johansen bajo riesgos competitivos) y parsimonia dimensional \gls{shap}.
 
 \input{tables/metricas.tex}
 
@@ -301,7 +313,9 @@ Todo el entorno computacional se controla con semilla fija maestra (\texttt{42})
 \section{Consideraciones éticas}
 \label{sec:etica}
 
-La investigación constituye un análisis secundario de datos hospitalarios anonimizados de acceso público del \gls{rhcsp} \parencite{fosp2024dicionario,fosp2025sisrhc}, sin contacto directo con pacientes ni alteración de conductas clínicas. Se resguardan tres principios: minimización de variables sin intentos de reidentificación; cumplimiento de las normas de acceso de la \gls{fosp} y de la Ley N.{\textordmasculine} 29733 de protección de datos personales \parencite{anpd2025}; y declaración explícita de que los modelos generados tienen alcance estrictamente científico y no constituyen un dispositivo médico aprobado para uso asistencial directo.
+La investigación constituye un análisis secundario de datos hospitalarios anonimizados de acceso público del \gls{rhcsp} \parencite{fosp2024dicionario,fosp2025sisrhc}, sin contacto directo con pacientes ni alteración de conductas clínicas.
+
+Se resguardan tres principios: minimización de variables sin intentos de reidentificación; cumplimiento de las normas de acceso de la \gls{fosp} y de la Ley N.{\textordmasculine} 29733 de protección de datos personales \parencite{anpd2025}; y declaración explícita de que los modelos generados tienen alcance estrictamente científico y no constituyen un dispositivo médico aprobado para uso asistencial directo.
 
 \section{Correspondencia entre objetivos, procedimientos e hipótesis}
 \label{sec:correspondencia}

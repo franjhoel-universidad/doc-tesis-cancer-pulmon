@@ -9,7 +9,11 @@
 \chapter{Experimentación}
 \label{cap:experimentacion}
 
-En este capítulo se expone la ejecución integral del protocolo experimental diseñado bajo el marco referencial \gls{seer} (2015--2023) y validado operativamente sobre la cohorte de cáncer de pulmón (topografía \gls{cieo3} C34) del \gls{rhcsp}. La exposición sigue una secuencia auditable: (i) depuración de registros, exploración descriptiva y formalización del desenlace bajo riesgos competitivos; (ii) configuración del modelado con bloqueo estricto de fuga temporal; (iii) ablación progresiva de ingeniería de características ($R_0 \to R_1 \to R_2$) y experimento de sensibilidad al sesgo de tiempo inmortal; (iv) optimización bayesiana TPE de \xgboost{}-\gls{aft} y comparación estadística frente a Cox \textit{ridge}; (v) evaluación por horizontes de $\text{AUC}(t)$ y calibración \gls{ipcw}/Aalen-Johansen; (vi) validación cruzada estratificada, validación temporal prospectiva y contraste metodológico con la formulación binaria; (vii) auditoría de parsimonia dimensional y coherencia clínica mediante \gls{shap}; y (viii) contraste de hipótesis, discusión crítica y limitaciones.
+En este capítulo se expone la ejecución integral del protocolo experimental diseñado bajo el marco referencial \gls{seer} (2015--2023) y validado operativamente sobre la cohorte de cáncer de pulmón (topografía \gls{cieo3} C34) del \gls{rhcsp}.
+
+La exposición sigue una secuencia auditable: (i) depuración de registros, exploración descriptiva y formalización del desenlace bajo riesgos competitivos; (ii) configuración del modelado con bloqueo estricto de fuga temporal; (iii) ablación progresiva de ingeniería de características ($R_0 \to R_1 \to R_2$) y experimento de sensibilidad al sesgo de tiempo inmortal.
+
+(iv) optimización bayesiana TPE de \xgboost{}-\gls{aft} y comparación estadística frente a Cox \textit{ridge}; (v) evaluación por horizontes de $\text{AUC}(t)$ y calibración \gls{ipcw}/Aalen-Johansen; (vi) validación cruzada estratificada, validación temporal prospectiva y contraste metodológico con la formulación binaria; (vii) auditoría de parsimonia dimensional y coherencia clínica mediante \gls{shap}; y (viii) contraste de hipótesis, discusión crítica y limitaciones.
 
 \section{Preparación de datos y análisis exploratorio}
 \label{sec:avance}
@@ -19,12 +23,18 @@ Esta sección detalla la trazabilidad de la limpieza de la cohorte operativa, el
 \subsection{Fuente de datos y cobertura temporal}
 \label{sec:avance-fuente}
 
-Si bien la formulación conceptual y la arquitectura de variables clínicas se alinean con el estándar epidemiológico internacional de la base \gls{seer} (2015--2023) del \gls{nci} \parencite{seer2025docs,seer2025dictionary}, la experimentación se ejecuta operativamente sobre el \gls{rhcsp}, coordinado por la \gls{fosp} del estado de São Paulo \parencite{fosp2024dicionario,fosp2025sisrhc}. Esta sustitución operativa responde a las restricciones institucionales y plazos de aprobación del \textit{SEER Research Data Agreement}, aprovechando la equivalencia estructural entre ambos registros en codificación \gls{cieo3} (C34), subtipificación morfológica, estadificación clínica \gls{tnm} y seguimiento longitudinal con discriminación de causas competitivas. El archivo fuente consolida 1\,398\,773 registros oncológicos y 125 campos, con diagnósticos entre 2000 y 2026 (último diagnóstico el 25 de agosto de 2026, por lo que 2026 es un año incompleto, y última fecha de seguimiento \texttt{DTULTINFO} el 30 de septiembre de 2026).
+Si bien la formulación conceptual y la arquitectura de variables clínicas se alinean con el estándar epidemiológico internacional de la base \gls{seer} (2015--2023) del \gls{nci} \parencite{seer2025docs,seer2025dictionary}, la experimentación se ejecuta operativamente sobre el \gls{rhcsp}, coordinado por la \gls{fosp} del estado de São Paulo \parencite{fosp2024dicionario,fosp2025sisrhc}.
+
+Esta sustitución operativa responde a las restricciones institucionales y plazos de aprobación del \textit{SEER Research Data Agreement}, aprovechando la equivalencia estructural entre ambos registros en codificación \gls{cieo3} (C34), subtipificación morfológica, estadificación clínica \gls{tnm} y seguimiento longitudinal con discriminación de causas competitivas.
+
+El archivo fuente consolida 1\,398\,773 registros oncológicos y 125 campos, con diagnósticos entre 2000 y 2026 (último diagnóstico el 25 de agosto de 2026, por lo que 2026 es un año incompleto, y última fecha de seguimiento \texttt{DTULTINFO} el 30 de septiembre de 2026).
 
 \subsection{Población de estudio}
 \label{sec:avance-poblacion}
 
-El filtrado inicial por topografía primaria \texttt{TOPOGRUP} = C34 (bronquios y pulmón, subcódigos C340 a C349) arroja $S_0 = 64\,915$ registros. Tras aplicar las reglas deterministas de depuración permanecen $S_1 = 64\,790$ pacientes elegibles. Dentro de esta cohorte, 459 registros (0.71\%) presentan morfología iniciada por el dígito 9 (neoplasias hematológicas pulmonares primarias), los cuales se preservan e identifican explícitamente mediante \texttt{flag\_morfologia\_9} y su propia categoría en la armonización \gls{cieo3}.
+El filtrado inicial por topografía primaria \texttt{TOPOGRUP} = C34 (bronquios y pulmón, subcódigos C340 a C349) arroja $S_0 = 64\,915$ registros. Tras aplicar las reglas deterministas de depuración permanecen $S_1 = 64\,790$ pacientes elegibles.
+
+Dentro de esta cohorte, 459 registros (0.71\%) presentan morfología iniciada por el dígito 9 (neoplasias hematológicas pulmonares primarias), los cuales se preservan e identifican explícitamente mediante \texttt{flag\_morfologia\_9} y su propia categoría en la armonización \gls{cieo3}.
 
 \subsection{Variable de desenlace y perfil histológico}
 \label{sec:avance-desenlace}
@@ -167,7 +177,9 @@ La auditoría algebraica reveló que \texttt{TRATCONS} equivale exactamente a $\
 
 \subsubsection{Distribución de las variables numéricas}
 
-Como ilustra la Figura~\ref{fig:avance-univariado}, la edad al diagnóstico (\texttt{IDADE}) muestra una distribución casi simétrica ($D = .044$) con mediana de 65 años (RIC: 57--72 años). En contraste, los intervalos temporales presentan colas derechas pronunciadas que superan los 3\,800 días ($D$ de Kolmogorov-Smirnov entre .26 y .37). Además, \texttt{dias\_consulta\_dx} adopta valores negativos en el 31.49\% de los casos, reflejando pacientes que llegan a la institución con diagnóstico histológico previo. Esta asimetría respalda el empleo de árboles de decisión, invariantes a transformaciones monótonas.
+Como ilustra la Figura~\ref{fig:avance-univariado}, la edad al diagnóstico (\texttt{IDADE}) muestra una distribución casi simétrica ($D = .044$) con mediana de 65 años (RIC: 57--72 años). En contraste, los intervalos temporales presentan colas derechas pronunciadas que superan los 3\,800 días ($D$ de Kolmogorov-Smirnov entre .26 y .37).
+
+Además, \texttt{dias\_consulta\_dx} adopta valores negativos en el 31.49\% de los casos, reflejando pacientes que llegan a la institución con diagnóstico histológico previo. Esta asimetría respalda el empleo de árboles de decisión, invariantes a transformaciones monótonas.
 
 \begin{figure}[htbp]
     \centering
@@ -431,14 +443,18 @@ Cox \textit{ridge} ($L_2 = 0.05$) & .6853 & $[.6790, .6914]$ & Referencia \\
 \footnotesize{\textit{Nota.} Intervalos de confianza percentiles al 95\% mediante bootstrap emparejado por paciente ($B = 500$, semilla 42). Los intervalos de ambos modelos no se solapan, evidenciando una ventaja estadísticamente significativa de $+.0288$ puntos de $C$-index a favor de \xgboost{}-AFT optimizado.}
 \end{table}
 
-El resultado es concluyente: en igualdad estricta de variables ($R_2$, 124 columnas) y particiones, \xgboost{}-\gls{aft} optimizado alcanza $C = .7141$ (IC 95\% $[.7082, .7198]$) y supera a Cox \textit{ridge} ($C = .6853$, IC 95\% $[.6790, .6914]$) en $+0.0288$ puntos de $C$-index, con intervalos completamente disjuntos. Si se suma el efecto de la ingeniería de características progresiva ($R_0 \to R_2$), la arquitectura optimizada acumula una ganancia total de $+0.0672$ puntos sobre \xgboost{}-\gls{aft} en $R_0$ ($.6469$) y de $+0.0824$ sobre Cox \textit{ridge} en $R_0$ ($.6317$).
+El resultado es concluyente: en igualdad estricta de variables ($R_2$, 124 columnas) y particiones, \xgboost{}-\gls{aft} optimizado alcanza $C = .7141$ (IC 95\% $[.7082, .7198]$) y supera a Cox \textit{ridge} ($C = .6853$, IC 95\% $[.6790, .6914]$) en $+0.0288$ puntos de $C$-index, con intervalos completamente disjuntos.
+
+Si se suma el efecto de la ingeniería de características progresiva ($R_0 \to R_2$), la arquitectura optimizada acumula una ganancia total de $+0.0672$ puntos sobre \xgboost{}-\gls{aft} en $R_0$ ($.6469$) y de $+0.0824$ sobre Cox \textit{ridge} en $R_0$ ($.6317$).
 
 % ==============================================================================
 \section{Discriminación dependiente del tiempo y calibración bajo riesgos competitivos}
 \label{sec:exp-calibracion}
 % ==============================================================================
 
-Siguiendo el principio de evaluar por separado discriminación y calibración (sección~\ref{sec:metricas}), se examinaron tres horizontes clínicos en prueba: 1 año ($n_{\text{evaluable}} = 12\,499$), 3 años ($n_{\text{evaluable}} = 11\,935$) y 5 años ($n_{\text{evaluable}} = 11\,712$). Bajo riesgos competitivos, el $\text{AUC}(t)$ \parencite{beyene2023tdroc}, el \textit{Brier Score} crudo y el \textit{Brier Score} escalado ($1 - \text{Brier}/\text{Brier}_{\text{nulo}}$) \parencite{zhu2025brier} se calcularon mediante ponderación \gls{ipcw}, contabilizando los fallecimientos por otras causas como controles conocidos y ponderando las censuras vivas por $1/G(t)$. La Tabla~\ref{tab:exp-tdauc} y la Figura~\ref{fig:exp-metricas-horizonte} sintetizan estos indicadores.
+Siguiendo el principio de evaluar por separado discriminación y calibración (sección~\ref{sec:metricas}), se examinaron tres horizontes clínicos en prueba: 1 año ($n_{\text{evaluable}} = 12\,499$), 3 años ($n_{\text{evaluable}} = 11\,935$) y 5 años ($n_{\text{evaluable}} = 11\,712$).
+
+Bajo riesgos competitivos, el $\text{AUC}(t)$ \parencite{beyene2023tdroc}, el \textit{Brier Score} crudo y el \textit{Brier Score} escalado ($1 - \text{Brier}/\text{Brier}_{\text{nulo}}$) \parencite{zhu2025brier} se calcularon mediante ponderación \gls{ipcw}, contabilizando los fallecimientos por otras causas como controles conocidos y ponderando las censuras vivas por $1/G(t)$. La Tabla~\ref{tab:exp-tdauc} y la Figura~\ref{fig:exp-metricas-horizonte} sintetizan estos indicadores.
 
 \begin{table}[htbp]
 \centering
@@ -497,7 +513,9 @@ El análisis conjunto de la Tabla~\ref{tab:exp-tdauc} y de las Figuras~\ref{fig:
 
 \subsection{Validación cruzada de 5 pliegues y validación temporal}
 
-Para comprobar la estabilidad muestral y la generalización hacia cohortes diagnósticas futuras, se aplicaron dos esquemas adicionales sobre $R_2$ con los hiperparámetros congelados: (i) validación cruzada estratificada de 5 pliegues sobre desarrollo ($n = 51\,832$), reajustando el preprocesamiento y la detención temprana en cada pliegue; y (ii) validación temporal prospectiva estricta entrenando en $\le 2016$ ($n = 39\,060$) y evaluando en $\ge 2017$ ($n = 25\,730$). Los resultados figuran en la Tabla~\ref{tab:exp-cv-temporal}.
+Para comprobar la estabilidad muestral y la generalización hacia cohortes diagnósticas futuras, se aplicaron dos esquemas adicionales sobre $R_2$ con los hiperparámetros congelados: (i) validación cruzada estratificada de 5 pliegues sobre desarrollo ($n = 51\,832$), reajustando el preprocesamiento y la detención temprana en cada pliegue; y (ii) validación temporal prospectiva estricta entrenando en $\le 2016$ ($n = 39\,060$) y evaluando en $\ge 2017$ ($n = 25\,730$).
+
+Los resultados figuran en la Tabla~\ref{tab:exp-cv-temporal}.
 
 \begin{table}[htbp]
 \centering
@@ -528,16 +546,22 @@ La variabilidad entre pliegues es sumamente reducida ($\text{DE} \le .0034$ en a
 
 \subsection{Contraste metodológico con el enfoque binario a tres años}
 
-Una diferencia sustancial de esta investigación frente a antecedentes recientes sobre el mismo registro \parencite{cardoso2026cross} radica en la formulación del desenlace. Los diseños de clasificación binaria estática a un corte fijo de tres años exigen descartar tanto a los pacientes vivos cuyo seguimiento no completa los 36 meses como a quienes fallecen por causas competitivas antes del horizonte. Aplicado a nuestra cohorte C34 ($n = 64\,790$), dicho recorte obligaría a suprimir $11\,012$ pacientes ---el 17.0\% de la población clínica---, reduciendo el conjunto utilizable a $53\,778$ registros y distorsionando artificialmente la prevalencia de positivos hacia un 83.5\%.
+Una diferencia sustancial de esta investigación frente a antecedentes recientes sobre el mismo registro \parencite{cardoso2026cross} radica en la formulación del desenlace. Los diseños de clasificación binaria estática a un corte fijo de tres años exigen descartar tanto a los pacientes vivos cuyo seguimiento no completa los 36 meses como a quienes fallecen por causas competitivas antes del horizonte.
 
-Desde el punto de vista metodológico, amputar casi una quinta parte de la cohorte introduce un sesgo de selección severo \parencite{denfeld2023survival,monterrubio2024competing}, pues elimina precisamente casos recientes y perfiles con riesgo intermedio o mortalidad competitiva que dificultan la separación de clases. Al adoptar la formulación de supervivencia T4 bajo riesgos competitivos, el modelo \xgboost{}-\gls{aft} aprovecha el 100\% de los $64\,790$ registros, incorpora el tiempo parcial observado mediante verosimilitud censurada y entrega estimaciones continuas evaluables en múltiples horizontes (1, 3 y 5 años), reflejando fielmente el escenario pronóstico real de la primera consulta.
+Aplicado a nuestra cohorte C34 ($n = 64\,790$), dicho recorte obligaría a suprimir $11\,012$ pacientes ---el 17.0\% de la población clínica---, reduciendo el conjunto utilizable a $53\,778$ registros y distorsionando artificialmente la prevalencia de positivos hacia un 83.5\%.
+
+Desde el punto de vista metodológico, amputar casi una quinta parte de la cohorte introduce un sesgo de selección severo \parencite{denfeld2023survival,monterrubio2024competing}, pues elimina precisamente casos recientes y perfiles con riesgo intermedio o mortalidad competitiva que dificultan la separación de clases.
+
+Al adoptar la formulación de supervivencia T4 bajo riesgos competitivos, el modelo \xgboost{}-\gls{aft} aprovecha el 100\% de los $64\,790$ registros, incorpora el tiempo parcial observado mediante verosimilitud censurada y entrega estimaciones continuas evaluables en múltiples horizontes (1, 3 y 5 años), reflejando fielmente el escenario pronóstico real de la primera consulta.
 
 % ==============================================================================
 \section{Explicabilidad del modelo mediante SHAP}
 \label{sec:exp-shap}
 % ==============================================================================
 
-Para auditar la parsimonia dimensional ($H_{a2}$) y la validez clínica libre de fuga ($H_{a3}$), se calcularon valores \gls{shap} exactos mediante \texttt{TreeExplainer} \parencite{krzyzinski2023survshap,salih2024shap} sobre una muestra aleatoria estratificada de $n = 3\,000$ pacientes del conjunto de prueba (semilla 42) en \xgboost{}-\gls{aft} optimizado ($R_2$). Como el modelo predice el logaritmo del tiempo hasta el evento, un \textbf{valor \gls{shap} positivo refleja mayor supervivencia esperada} (efecto protector), mientras que un \textbf{valor negativo indica acortamiento de la supervivencia} (mayor riesgo oncológico). La Tabla~\ref{tab:exp-shap} enumera los 15 predictores dominantes y la Figura~\ref{fig:exp-shap} muestra su distribución individual (\textit{beeswarm}).
+Para auditar la parsimonia dimensional ($H_{a2}$) y la validez clínica libre de fuga ($H_{a3}$), se calcularon valores \gls{shap} exactos mediante \texttt{TreeExplainer} \parencite{krzyzinski2023survshap,salih2024shap} sobre una muestra aleatoria estratificada de $n = 3\,000$ pacientes del conjunto de prueba (semilla 42) en \xgboost{}-\gls{aft} optimizado ($R_2$).
+
+Como el modelo predice el logaritmo del tiempo hasta el evento, un \textbf{valor \gls{shap} positivo refleja mayor supervivencia esperada} (efecto protector), mientras que un \textbf{valor negativo indica acortamiento de la supervivencia} (mayor riesgo oncológico). La Tabla~\ref{tab:exp-shap} enumera los 15 predictores dominantes y la Figura~\ref{fig:exp-shap} muestra su distribución individual (\textit{beeswarm}).
 
 \begin{table}[htbp]
 \centering
@@ -613,23 +637,39 @@ Por consiguiente, se rechaza la hipótesis nula general ($H_0$) y se acepta la \
 
 \subsection{Modelado de supervivencia bajo riesgos competitivos frente a la clasificación binaria}
 
-El contraste metodológico con la literatura reciente demuestra que la forma de definir el desenlace determina la validez clínica del modelo. Mientras \textcite{cardoso2026cross} abordaron el \gls{rhcsp} mediante clasificación binaria a tres años ---esquema que en nuestra cohorte C34 obliga a excluir al 17.0\% de los pacientes ($11\,012$ registros) entre censuras tempranas y defunciones competitivas---, el enfoque de supervivencia T4 conserva el 100\% de los $64\,790$ registros sin sesgo de selección \parencite{denfeld2023survival,monterrubio2024competing}.
+El contraste metodológico con la literatura reciente demuestra que la forma de definir el desenlace determina la validez clínica del modelo.
 
-Del mismo modo, el metaanálisis de \textcite{didier2024meta} reportó un estadístico $C$ medio de $0.78$ para modelos de aprendizaje automático en cáncer de pulmón, advirtiendo alta heterogeneidad metodológica. Nuestro análisis de sensibilidad aporta una clave cuantitativa para interpretar esas cifras: bajo control basal estricto en \texttt{DTCONSULT}, \xgboost{}-\gls{aft} optimizado obtiene $C = .7141$ en prueba ($.7261$ en validación temporal), pero al incluir tratamientos post-basales y \texttt{DIAGTRAT} el indicador salta artificialmente a $.7818$ ($\Delta = +.0677^*$). Este resultado respalda las advertencias de \textcite{vandemortel2025leakage} sobre la infiltración del sesgo de tiempo inmortal en estudios oncológicos observacionales \parencite{yuan2025bias}.
+Mientras \textcite{cardoso2026cross} abordaron el \gls{rhcsp} mediante clasificación binaria a tres años ---esquema que en nuestra cohorte C34 obliga a excluir al 17.0\% de los pacientes ($11\,012$ registros) entre censuras tempranas y defunciones competitivas---, el enfoque de supervivencia T4 conserva el 100\% de los $64\,790$ registros sin sesgo de selección \parencite{denfeld2023survival,monterrubio2024competing}.
+
+Del mismo modo, el metaanálisis de \textcite{didier2024meta} reportó un estadístico $C$ medio de $0.78$ para modelos de aprendizaje automático en cáncer de pulmón, advirtiendo alta heterogeneidad metodológica.
+
+Nuestro análisis de sensibilidad aporta una clave cuantitativa para interpretar esas cifras: bajo control basal estricto en \texttt{DTCONSULT}, \xgboost{}-\gls{aft} optimizado obtiene $C = .7141$ en prueba ($.7261$ en validación temporal), pero al incluir tratamientos post-basales y \texttt{DIAGTRAT} el indicador salta artificialmente a $.7818$ ($\Delta = +.0677^*$).
+
+Este resultado respalda las advertencias de \textcite{vandemortel2025leakage} sobre la infiltración del sesgo de tiempo inmortal en estudios oncológicos observacionales \parencite{yuan2025bias}.
 
 \subsection{Rendimiento de XGBoost-AFT, ingeniería de características y calibración probabilística}
 
-La ventaja sostenida de \xgboost{}-\gls{aft} optimizado sobre Cox \textit{ridge} ($+.0288$ en prueba, $+.0273$ en CV y $+.0252$ en validación temporal) concuerda con la evidencia sobre el desempeño superior de los ensambles de árboles en datos tabulares complejos \parencite{grinsztajn2022tree,barnwal2022survival} y converge con investigaciones de supervivencia en cohortes \gls{seer} y multicéntricas \parencite{jin2023deepsurv,xie2025multicenter}. Un hallazgo notable de nuestra ablación es que la ingeniería de características clínico-oncológicas ($R_0 \to R_1$: $+.0482$) aporta más del doble de ganancia discriminativa que los identificadores institucionales ($R_1 \to R_2$: $+.0190$) y supera ampliamente la ganancia marginal de la sintonización bayesiana sobre la configuración base en $R_2$ ($C_{\text{val}}: .7194 \to .7211$), subrayando que la representación clínica del dominio es el motor principal del rendimiento.
+La ventaja sostenida de \xgboost{}-\gls{aft} optimizado sobre Cox \textit{ridge} ($+.0288$ en prueba, $+.0273$ en CV y $+.0252$ en validación temporal) concuerda con la evidencia sobre el desempeño superior de los ensambles de árboles en datos tabulares complejos \parencite{grinsztajn2022tree,barnwal2022survival} y converge con investigaciones de supervivencia en cohortes \gls{seer} y multicéntricas \parencite{jin2023deepsurv,xie2025multicenter}.
 
-Al mismo tiempo, evaluar por separado discriminación y calibración \parencite{vangeloven2022validation,zhu2025brier,astley2024calibration} sacó a la luz un compromiso técnico esencial: optimizar el parámetro de escala $\sigma = 0.7403$ de \xgboost{}-\gls{aft} únicamente para maximizar el $C$-index mejoró el ordenamiento global y la discriminación a 1 año ($\text{AUC} = .7624$), pero comprimió las colas paramétricas y degradó la calibración a 3 y 5 años frente a Aalen-Johansen (Brier escalado de $.1359$ y $.0943$, por debajo de $.2267$ y $.2200$ en Cox \textit{ridge}). Reportar abiertamente esta disociación fortalece el rigor científico de la tesis y establece una pauta operativa concreta: para emitir probabilidades absolutas a mediano y largo plazo, \xgboost{}-\gls{aft} requiere recalibración post-hoc.
+Un hallazgo notable de nuestra ablación es que la ingeniería de características clínico-oncológicas ($R_0 \to R_1$: $+.0482$) aporta más del doble de ganancia discriminativa que los identificadores institucionales ($R_1 \to R_2$: $+.0190$) y supera ampliamente la ganancia marginal de la sintonización bayesiana sobre la configuración base en $R_2$ ($C_{\text{val}}: .7194 \to .7211$), subrayando que la representación clínica del dominio es el motor principal del rendimiento.
+
+Al mismo tiempo, evaluar por separado discriminación y calibración \parencite{vangeloven2022validation,zhu2025brier,astley2024calibration} sacó a la luz un compromiso técnico esencial: optimizar el parámetro de escala $\sigma = 0.7403$ de \xgboost{}-\gls{aft} únicamente para maximizar el $C$-index mejoró el ordenamiento global y la discriminación a 1 año ($\text{AUC} = .7624$), pero comprimió las colas paramétricas y degradó la calibración a 3 y 5 años frente a Aalen-Johansen (Brier escalado de $.1359$ y $.0943$, por debajo de $.2267$ y $.2200$ en Cox \textit{ridge}).
+
+Reportar abiertamente esta disociación fortalece el rigor científico de la tesis y establece una pauta operativa concreta: para emitir probabilidades absolutas a mediano y largo plazo, \xgboost{}-\gls{aft} requiere recalibración post-hoc.
 
 \subsection{Explicabilidad clínica, parsimonia dimensional y tiempos de atención mediante SHAP}
 
-Frente a trabajos previos que prescindieron de explicabilidad aditiva \parencite{cardoso2026cross,jin2023deepsurv} o emplearon aproximaciones locales \parencite{astley2024calibration}, la auditoría con \texttt{TreeExplainer} \parencite{krzyzinski2023survshap,salih2024shap} sobre $3\,000$ pacientes de prueba cumplió un triple propósito: verificar ausencia de fuga temporal, demostrar parsimonia dimensional (68 de 124 columnas concentran el 95.0\% de la señal y 9 categorías \texttt{OTRO} presentan aporte $0.0000$, en línea con las cautelas de \textcite{takefuji2025beyond}) y confirmar coherencia clínica. La presencia de \texttt{M\_G\_\_0}, \texttt{ECG\_\_I}, \texttt{IDADE}, \texttt{HISTOLOGIA\_\_Adenocarcinoma} y la paradoja del tiempo de espera en \texttt{dias\_consulta\_dx} \parencite{zhang2022waiting} confirman que el modelo aprende relaciones epidemiológicamente interpretables sin confundir predicción con causalidad.
+Frente a trabajos previos que prescindieron de explicabilidad aditiva \parencite{cardoso2026cross,jin2023deepsurv} o emplearon aproximaciones locales \parencite{astley2024calibration}, la auditoría con \texttt{TreeExplainer} \parencite{krzyzinski2023survshap,salih2024shap} sobre $3\,000$ pacientes de prueba cumplió un triple propósito: verificar ausencia de fuga temporal, demostrar parsimonia dimensional (68 de 124 columnas concentran el 95.0\% de la señal y 9 categorías \texttt{OTRO} presentan aporte $0.0000$, en línea con las cautelas de \textcite{takefuji2025beyond}) y confirmar coherencia clínica.
+
+La presencia de \texttt{M\_G\_\_0}, \texttt{ECG\_\_I}, \texttt{IDADE}, \texttt{HISTOLOGIA\_\_Adenocarcinoma} y la paradoja del tiempo de espera en \texttt{dias\_consulta\_dx} \parencite{zhang2022waiting} confirman que el modelo aprende relaciones epidemiológicamente interpretables sin confundir predicción con causalidad.
 
 \subsection{Equivalencia SEER--RHC/SP y transferibilidad hacia registros oncológicos del Perú}
 
-Ejecutar operativamente el protocolo concebido sobre el estándar \gls{seer} (2015--2023) en la cohorte latinoamericana del \gls{rhcsp} ($n = 64\,790$) demostró que la interoperabilidad de estándares (\gls{cieo3} y \gls{tnm}) permite transferir el diseño completo sin perder rigor. En el Perú, estudios como \textcite{galvez2023real} en el INEN y \textcite{quisperodriguez2022cancer} en el Hospital Antonio Lorena del Cusco ---junto con los boletines regionales \parencite{geresacusco2026boletin,hospitalregionalcusco2025reporte}--- documentan la relevancia clínica local, mientras trabajos computacionales previos \parencite{gago2024machine,mamani2023machine} se concentraron en clasificación supervisada sin censura. Al aislar el núcleo clínico transportable $R_1$ ($C = .6951$, libre de códigos hospitalarios de São Paulo) y entregar un perfil parsimonioso auditado con \gls{shap}, esta tesis deja una base directamente adaptable para futura validación externa y recalibración en hospitales peruanos \parencite{riley2024external}.
+Ejecutar operativamente el protocolo concebido sobre el estándar \gls{seer} (2015--2023) en la cohorte latinoamericana del \gls{rhcsp} ($n = 64\,790$) demostró que la interoperabilidad de estándares (\gls{cieo3} y \gls{tnm}) permite transferir el diseño completo sin perder rigor.
+
+En el Perú, estudios como \textcite{galvez2023real} en el INEN y \textcite{quisperodriguez2022cancer} en el Hospital Antonio Lorena del Cusco ---junto con los boletines regionales \parencite{geresacusco2026boletin,hospitalregionalcusco2025reporte}--- documentan la relevancia clínica local, mientras trabajos computacionales previos \parencite{gago2024machine,mamani2023machine} se concentraron en clasificación supervisada sin censura.
+
+Al aislar el núcleo clínico transportable $R_1$ ($C = .6951$, libre de códigos hospitalarios de São Paulo) y entregar un perfil parsimonioso auditado con \gls{shap}, esta tesis deja una base directamente adaptable para futura validación externa y recalibración en hospitales peruanos \parencite{riley2024external}.
 
 \subsection{Limitaciones del estudio}
 \label{sec:avance-limitaciones}

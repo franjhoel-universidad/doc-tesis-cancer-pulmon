@@ -12,21 +12,33 @@ La revisión de antecedentes reúne investigaciones vinculadas al pronóstico de
 
 \subsection{Antecedentes internacionales}
 
-\textcite{didier2024meta}, en su revisión sistemática y metaanálisis titulada ``Application of machine learning for lung cancer survival prognostication---A systematic review and meta-analysis'', consolidaron 12 estudios con más de 211\,000 pacientes para evaluar el desempeño de algoritmos de aprendizaje automático frente a modelos estadísticos tradicionales en cáncer de pulmón. Sus hallazgos mostraron un potencial discriminativo favorable para el aprendizaje automático, pero también evidenciaron una alta heterogeneidad en el tratamiento de la censura, la selección de variables y los protocolos de validación, subrayando la necesidad de diseños experimentales comparables y reproducibles.
+\textcite{didier2024meta}, en su revisión sistemática y metaanálisis titulada ``Application of machine learning for lung cancer survival prognostication---A systematic review and meta-analysis'', consolidaron 12 estudios con más de 211\,000 pacientes para evaluar el desempeño de algoritmos de aprendizaje automático frente a modelos estadísticos tradicionales en cáncer de pulmón.
 
-\textcite{jin2023deepsurv}, en ``Development and validation of machine learning models to predict survival of patients with resected stage-III NSCLC'', entrenaron y validaron modelos de supervivencia con censura sobre la base poblacional SEER para pacientes con cáncer de pulmón de células no pequeñas en estadio III sometidos a resección quirúrgica. Al contrastar redes neuronales profundas, bosques aleatorios de supervivencia y regresión de Cox, confirmaron la viabilidad de los registros oncológicos masivos para estimar trayectorias temporales, si bien sus resultados se acotan a un subgrupo quirúrgico específico.
+Sus hallazgos mostraron un potencial discriminativo favorable para el aprendizaje automático, pero también evidenciaron una alta heterogeneidad en el tratamiento de la censura, la selección de variables y los protocolos de validación, subrayando la necesidad de diseños experimentales comparables y reproducibles.
 
-\textcite{astley2024calibration}, en ``Explainable deep learning-based survival prediction for non-small cell lung cancer patients undergoing radical radiotherapy'', abordaron la predicción de supervivencia en pacientes tratados con radioterapia radical incorporando métricas de calibración (\textit{Brier Score}) y explicabilidad local mediante LIME. Este estudio destaca porque demuestra que la discriminación por sí sola es insuficiente en oncología clínica y que la calibración probabilística y la transparencia deben evaluarse conjuntamente, aunque sin emplear valores de Shapley ni conjuntos hospitalarios de gran volumen.
+\textcite{jin2023deepsurv}, en ``Development and validation of machine learning models to predict survival of patients with resected stage-III NSCLC'', entrenaron y validaron modelos de supervivencia con censura sobre la base poblacional SEER para pacientes con cáncer de pulmón de células no pequeñas en estadio III sometidos a resección quirúrgica.
+
+Al contrastar redes neuronales profundas, bosques aleatorios de supervivencia y regresión de Cox, confirmaron la viabilidad de los registros oncológicos masivos para estimar trayectorias temporales, si bien sus resultados se acotan a un subgrupo quirúrgico específico.
+
+\textcite{astley2024calibration}, en ``Explainable deep learning-based survival prediction for non-small cell lung cancer patients undergoing radical radiotherapy'', abordaron la predicción de supervivencia en pacientes tratados con radioterapia radical incorporando métricas de calibración (\textit{Brier Score}) y explicabilidad local mediante LIME.
+
+Este estudio destaca porque demuestra que la discriminación por sí sola es insuficiente en oncología clínica y que la calibración probabilística y la transparencia deben evaluarse conjuntamente, aunque sin emplear valores de Shapley ni conjuntos hospitalarios de gran volumen.
 
 \textcite{yuan2025bias}, en ``Artificial intelligence-assisted machine learning models for predicting lung cancer survival'', compararon clasificadores y modelos basados en árboles (Random Forest, SVM y CatBoost) en una cohorte clínica de 737 pacientes. Su aporte reside en ilustrar la sensibilidad del desempeño frente a la selección de predictores y a la calibración, si bien su formulación y escala muestral difieren de un análisis longitudinal bajo riesgos competitivos.
 
-\textcite{cardoso2026cross}, en ``Cross-cancer survival prediction using machine learning models'', constituyen el antecedente internacional más próximo por trabajar directamente con el \gls{rhcsp} (2000--2019) mediante \xgboost{} y \lightgbm{}. Sin embargo, plantearon la supervivencia a tres años como una tarea de clasificación binaria estática, excluyendo pacientes con seguimiento incompleto y defunciones por causas ajenas al cáncer, sin modelar el tiempo hasta el evento ni auditar las predicciones con \gls{shap}. Por ello, su trabajo valida el potencial del \gls{rhcsp} y ofrece un punto de contraste metodológico directo frente al enfoque de supervivencia desarrollado en esta tesis.
+\textcite{cardoso2026cross}, en ``Cross-cancer survival prediction using machine learning models'', constituyen el antecedente internacional más próximo por trabajar directamente con el \gls{rhcsp} (2000--2019) mediante \xgboost{} y \lightgbm{}.
 
-\textcite{xie2025multicenter}, en ``Development of a machine learning-based prognostic model for survival prediction in patients with lung cancer brain metastases using multicenter clinical data'', evaluaron variantes de \xgboost{} de supervivencia y bosques aleatorios en cohortes multicéntricas y registros SEER de cáncer de pulmón avanzado. Sus resultados corroboran la fortaleza de los ensembles de árboles para estratificar riesgo en escenarios complejos, a la vez que enfatizan la importancia de vigilar la calibración ante eventos competidores y la transferibilidad entre instituciones.
+Sin embargo, plantearon la supervivencia a tres años como una tarea de clasificación binaria estática, excluyendo pacientes con seguimiento incompleto y defunciones por causas ajenas al cáncer, sin modelar el tiempo hasta el evento ni auditar las predicciones con \gls{shap}. Por ello, su trabajo valida el potencial del \gls{rhcsp} y ofrece un punto de contraste metodológico directo frente al enfoque de supervivencia desarrollado en esta tesis.
+
+\textcite{xie2025multicenter}, en ``Development of a machine learning-based prognostic model for survival prediction in patients with lung cancer brain metastases using multicenter clinical data'', evaluaron variantes de \xgboost{} de supervivencia y bosques aleatorios en cohortes multicéntricas y registros SEER de cáncer de pulmón avanzado.
+
+Sus resultados corroboran la fortaleza de los ensembles de árboles para estratificar riesgo en escenarios complejos, a la vez que enfatizan la importancia de vigilar la calibración ante eventos competidores y la transferibilidad entre instituciones.
 
 \subsection{Antecedentes nacionales}
 
-\textcite{galvez2023real}, en ``Real-world outcomes of anti-EGFR therapy in advanced non-small cell lung cancer EGFR mutated in Peru'', estudiaron los desenlaces clínicos reales de 613 pacientes atendidos en el Instituto Nacional de Enfermedades Neoplásicas con carcinoma pulmonar avanzado y mutación EGFR mediante estimadores de Kaplan-Meier y pruebas \textit{log-rank}. Su trabajo aporta evidencia clínica directa sobre la realidad oncológica peruana, aunque responde a un diseño clínico-descriptivo acotado a un subgrupo molecular específico y no implementa modelos predictivos ensemble.
+\textcite{galvez2023real}, en ``Real-world outcomes of anti-EGFR therapy in advanced non-small cell lung cancer EGFR mutated in Peru'', estudiaron los desenlaces clínicos reales de 613 pacientes atendidos en el Instituto Nacional de Enfermedades Neoplásicas con carcinoma pulmonar avanzado y mutación EGFR mediante estimadores de Kaplan-Meier y pruebas \textit{log-rank}.
+
+Su trabajo aporta evidencia clínica directa sobre la realidad oncológica peruana, aunque responde a un diseño clínico-descriptivo acotado a un subgrupo molecular específico y no implementa modelos predictivos ensemble.
 
 \textcite{gago2024machine}, en ``Machine learning system for the effective diagnosis and survival prediction of breast cancer patients'', diseñaron un sistema basado en aprendizaje automático para diagnóstico y pronóstico en cáncer de mama en el ámbito universitario peruano. Aunque aborda otra localización tumoral y un esquema de clasificación sin censura a la derecha, constituye un precedente nacional relevante sobre la aplicación de algoritmos computacionales a registros oncológicos.
 
@@ -36,11 +48,15 @@ La revisión de antecedentes reúne investigaciones vinculadas al pronóstico de
 
 \textcite{quisperodriguez2022cancer}, en la tesis ``Cáncer de pulmón: características clínico epidemiológicas y sociodemográficas en el Hospital Antonio Lorena del Cusco, 2015--2021'', describió el perfil clínico, histológico y sociodemográfico de 78 pacientes diagnosticados en dicho nosocomio. Su trabajo documenta la presentación local de la enfermedad en Cusco, pero al tener un alcance puramente descriptivo no aborda el modelado predictivo de supervivencia ni la explicabilidad computacional.
 
-En complemento, los boletines de vigilancia epidemiológica de la Gerencia Regional de Salud Cusco reportaron 226 notificaciones de tumores malignos de tráquea, bronquios y pulmón entre 2021 y 2025 \parencite{geresacusco2026boletin}, mientras que el Hospital Regional del Cusco publicó reportes institucionales de neoplasias malignas atendidas en 2025 \parencite{hospitalregionalcusco2025reporte}. Ambas fuentes dimensionan la presencia del cáncer pulmonar en la región y respaldan la pertinencia sanitaria del tema, aunque no proporcionan microdatos longitudinales adecuados para entrenar modelos de supervivencia a gran escala.
+En complemento, los boletines de vigilancia epidemiológica de la Gerencia Regional de Salud Cusco reportaron 226 notificaciones de tumores malignos de tráquea, bronquios y pulmón entre 2021 y 2025 \parencite{geresacusco2026boletin}, mientras que el Hospital Regional del Cusco publicó reportes institucionales de neoplasias malignas atendidas en 2025 \parencite{hospitalregionalcusco2025reporte}.
+
+Ambas fuentes dimensionan la presencia del cáncer pulmonar en la región y respaldan la pertinencia sanitaria del tema, aunque no proporcionan microdatos longitudinales adecuados para entrenar modelos de supervivencia a gran escala.
 
 \subsection{Síntesis de los antecedentes y vacío de investigación}
 
-La literatura internacional confirma que los modelos basados en árboles y redes neuronales han ganado terreno en la predicción pronóstica del cáncer de pulmón \parencite{didier2024meta,jin2023deepsurv,astley2024calibration,yuan2025bias,xie2025multicenter}. En particular, \textcite{cardoso2026cross} demostraron la viabilidad del \gls{rhcsp}, pero bajo una formulación binaria a tres años que omite la censura a la derecha y los riesgos competitivos. A su vez, los antecedentes nacionales y regionales evidencian el interés clínico y computacional en el Perú y en Cusco \parencite{galvez2023real,gago2024machine,mamani2023machine,quisperodriguez2022cancer}, sin contar aún con un flujo ensemble reproducible de supervivencia específica por cáncer con auditoría explicativa.
+La literatura internacional confirma que los modelos basados en árboles y redes neuronales han ganado terreno en la predicción pronóstica del cáncer de pulmón \parencite{didier2024meta,jin2023deepsurv,astley2024calibration,yuan2025bias,xie2025multicenter}. En particular, \textcite{cardoso2026cross} demostraron la viabilidad del \gls{rhcsp}, pero bajo una formulación binaria a tres años que omite la censura a la derecha y los riesgos competitivos.
+
+A su vez, los antecedentes nacionales y regionales evidencian el interés clínico y computacional en el Perú y en Cusco \parencite{galvez2023real,gago2024machine,mamani2023machine,quisperodriguez2022cancer}, sin contar aún con un flujo ensemble reproducible de supervivencia específica por cáncer con auditoría explicativa.
 
 En consecuencia, se identifica un vacío concreto: la ausencia de un protocolo integral que articule la depuración trazable y la ingeniería de características basales libres de fuga temporal en el \gls{rhcsp} (2000--2026), el diseño y optimización de modelos ensemble de supervivencia (\xgboost{}-Cox y ensemble combinado ponderado por rangos), la evaluación diferenciada de discriminación y calibración bajo riesgos competitivos, el contraste empírico frente a la clasificación binaria a tres años y la auditoría clínica y de parsimonia mediante \gls{shap}.
 
@@ -54,7 +70,9 @@ El cáncer de pulmón agrupa neoplasias broncopulmonares con biología y agresiv
 
 La estadificación clínica se fundamenta en el sistema \gls{tnm}, que evalúa la extensión del tumor primario, el compromiso de ganglios regionales y la presencia de metástasis a distancia. Aunque el estadio \gls{tnm} constituye el eje de la toma de decisiones clínicas, no recoge por sí solo la interacción entre edad, subtipo histológico, localización anatómica, oportunidad diagnóstica y contexto asistencial, factores que inciden de manera conjunta en la supervivencia observada.
 
-El \gls{rhcsp}, coordinado por la \gls{fosp} del estado de São Paulo \parencite{fosp2024dicionario,fosp2025sisrhc}, consolida registros hospitalarios estandarizados con información demográfica, fechas de primera consulta y diagnóstico, topografía (\texttt{TOPOGRUP} = C34), morfología \gls{cieo3}, estadificación clínica, cobertura asistencial y estado vital al último contacto (\texttt{ULTINFO}: vivo con cáncer, vivo SOE, óbito por cáncer y óbito por otras causas SOE). Su aprovechamiento estadístico requiere normalizar cadenas vacías, controlar duplicados mediante claves clínicas compuestas y aplicar una regla temporal estricta en la primera consulta (\texttt{DTCONSULT}) para excluir tratamientos y eventos posteriores que introducirían fuga de información y sesgo de tiempo inmortal \parencite{vandemortel2025leakage}.
+El \gls{rhcsp}, coordinado por la \gls{fosp} del estado de São Paulo \parencite{fosp2024dicionario,fosp2025sisrhc}, consolida registros hospitalarios estandarizados con información demográfica, fechas de primera consulta y diagnóstico, topografía (\texttt{TOPOGRUP} = C34), morfología \gls{cieo3}, estadificación clínica, cobertura asistencial y estado vital al último contacto (\texttt{ULTINFO}: vivo con cáncer, vivo SOE, óbito por cáncer y óbito por otras causas SOE).
+
+Su aprovechamiento estadístico requiere normalizar cadenas vacías, controlar duplicados mediante claves clínicas compuestas y aplicar una regla temporal estricta en la primera consulta (\texttt{DTCONSULT}) para excluir tratamientos y eventos posteriores que introducirían fuga de información y sesgo de tiempo inmortal \parencite{vandemortel2025leakage}.
 
 \subsection{Aprendizaje automático sobre datos tabulares y modelos ensemble}
 
@@ -66,7 +84,9 @@ En conjuntos clínicos tabulares con variables mixtas, distribuciones asimétric
 
 Entre las implementaciones modernas destacan \lightgbm{}, basado en muestreo por gradiente y crecimiento por hojas \parencite{lightgbm2025docs}, y \xgboost{}, que emplea una expansión de Taylor de segundo orden con regularización explícita $\ell_1$ y $\ell_2$ y soporta funciones de pérdida nativas para análisis de supervivencia \parencite{wiens2025xgboost,barnwal2022survival}.
 
-En el modelado de supervivencia tabular convergen dos estrategias complementarias de ensamblado: (a) \textit{ensembles homogéneos de árboles potenciados por gradiente}, entre los que sobresale \xgboost{}-Cox, que optimiza la verosimilitud parcial negativa de Cox para capturar interacciones no lineales y recupera curvas de supervivencia individuales mediante el estimador no paramétrico de riesgo basal de Breslow; y (b) \textit{ensembles combinados multimodelo}, que integran mediante promediado ponderado de rangos de riesgo en validación los puntajes producidos por familias complementarias de supervivencia —como un aprendiz semiparamétrico de riesgos proporcionales y un componente paramétrico de tiempo acelerado \parencite{barnwal2022survival}— para reforzar el ordenamiento global de riesgo.
+En el modelado de supervivencia tabular convergen dos estrategias complementarias de ensamblado: (a) \textit{ensembles homogéneos de árboles potenciados por gradiente}, entre los que sobresale \xgboost{}-Cox, que optimiza la verosimilitud parcial negativa de Cox para capturar interacciones no lineales y recupera curvas de supervivencia individuales mediante el estimador no paramétrico de riesgo basal de Breslow.
+
+Y (b) \textit{ensembles combinados multimodelo}, que integran mediante promediado ponderado de rangos de riesgo en validación los puntajes producidos por familias complementarias de supervivencia —como un aprendiz semiparamétrico de riesgos proporcionales y un componente paramétrico de tiempo acelerado \parencite{barnwal2022survival}— para reforzar el ordenamiento global de riesgo.
 
 La eficacia de cualquier estrategia ensemble depende de controlar el sobreajuste y la fuga durante la calibración de pesos: la búsqueda de ponderaciones o hiperparámetros debe confinarse a las particiones de entrenamiento y validación, documentando explícitamente la regla de combinación antes de evaluar en datos independientes \parencite{bischl2023hyperparameter,collins2024tripod,wiegrebe2024deep}.
 
@@ -98,11 +118,15 @@ El indicador $\delta = 1$ señala la ocurrencia observada del evento, mientras q
 
 \subsection{Riesgos competitivos}
 
-En cohortes oncológicas, los fallecimientos por causas ajenas al cáncer impiden observar la muerte específica por la neoplasia y constituyen eventos competidores, no censuras independientes \parencite{monterrubio2024competing}. Aplicar el complemento de Kaplan-Meier ($1 - \hat{S}_{\text{KM}}(t)$) ignorando esta estructura sobreestima la probabilidad acumulada del evento primario. Por ello, esta tesis adopta la \textbf{supervivencia específica por cáncer de pulmón} bajo formulación \textit{cause-specific} para el ordenamiento de riesgo, y evalúa la discriminación temporal y la calibración probabilística a 1, 3 y 5 años mediante el estimador de incidencia acumulada de Aalen-Johansen y ponderación \gls{ipcw} \parencite{vangeloven2022validation}.
+En cohortes oncológicas, los fallecimientos por causas ajenas al cáncer impiden observar la muerte específica por la neoplasia y constituyen eventos competidores, no censuras independientes \parencite{monterrubio2024competing}. Aplicar el complemento de Kaplan-Meier ($1 - \hat{S}_{\text{KM}}(t)$) ignorando esta estructura sobreestima la probabilidad acumulada del evento primario.
+
+Por ello, esta tesis adopta la \textbf{supervivencia específica por cáncer de pulmón} bajo formulación \textit{cause-specific} para el ordenamiento de riesgo, y evalúa la discriminación temporal y la calibración probabilística a 1, 3 y 5 años mediante el estimador de incidencia acumulada de Aalen-Johansen y ponderación \gls{ipcw} \parencite{vangeloven2022validation}.
 
 \subsection{Ingeniería de características}
 
-La ingeniería de características transforma los registros clínicos crudos en variables con mayor poder expresivo mediante armonización de códigos diagnósticos, agrupación de categorías minoritarias, construcción de intervalos temporales y tratamiento explícito de valores faltantes \parencite{buyukkececi2023feature,nijman2022missing}. Para impedir la fuga de información, cada transformador —imputación, agrupación de niveles poco frecuentes y codificación— debe ajustarse exclusivamente sobre la partición de entrenamiento y aplicarse después a validación y prueba \parencite{vandemortel2025leakage}.
+La ingeniería de características transforma los registros clínicos crudos en variables con mayor poder expresivo mediante armonización de códigos diagnósticos, agrupación de categorías minoritarias, construcción de intervalos temporales y tratamiento explícito de valores faltantes \parencite{buyukkececi2023feature,nijman2022missing}.
+
+Para impedir la fuga de información, cada transformador —imputación, agrupación de niveles poco frecuentes y codificación— debe ajustarse exclusivamente sobre la partición de entrenamiento y aplicarse después a validación y prueba \parencite{vandemortel2025leakage}.
 
 \subsection{Selección de características y SHAP}
 
@@ -112,15 +136,21 @@ La selección y auditoría de características buscan identificar el subconjunto
 f(x) = \phi_0 + \sum_{j=1}^{p} \phi_j
 \end{equation}
 
-donde $\phi_0$ es el valor esperado de referencia y $\phi_j$ cuantifica la contribución marginal de la característica $j$ en la instancia $x$. En modelos basados en árboles, el algoritmo \texttt{TreeExplainer} calcula estas atribuciones de manera exacta y computacionalmente eficiente. El promedio de magnitudes absolutas ($\text{mean}|\text{SHAP}|$) permite jerarquizar la importancia global y estudiar la concentración acumulada de señal (parsimonia dimensional), mientras que la distribución por paciente (\textit{beeswarm}) revela la dirección clínica de cada efecto. Conviene enfatizar que las atribuciones \gls{shap} reflejan asociaciones predictivas aprendidas por el algoritmo y no deben interpretarse como relaciones causales \parencite{salih2024shap}.
+donde $\phi_0$ es el valor esperado de referencia y $\phi_j$ cuantifica la contribución marginal de la característica $j$ en la instancia $x$. En modelos basados en árboles, el algoritmo \texttt{TreeExplainer} calcula estas atribuciones de manera exacta y computacionalmente eficiente.
+
+El promedio de magnitudes absolutas ($\text{mean}|\text{SHAP}|$) permite jerarquizar la importancia global y estudiar la concentración acumulada de señal (parsimonia dimensional), mientras que la distribución por paciente (\textit{beeswarm}) revela la dirección clínica de cada efecto. Conviene enfatizar que las atribuciones \gls{shap} reflejan asociaciones predictivas aprendidas por el algoritmo y no deben interpretarse como relaciones causales \parencite{salih2024shap}.
 
 \subsection{Optimización de hiperparámetros}
 
-La optimización de hiperparámetros y de reglas de ensamblado consiste en identificar, dentro de un espacio definido y bajo un presupuesto controlado, la configuración que maximiza una métrica objetivo en la partición de validación \parencite{bischl2023hyperparameter,optuna2025docs}. Tanto la búsqueda de hiperparámetros en modelos basados en árboles como la calibración en rejilla de los pesos de un ensemble combinado conllevan riesgo de sobreajuste de selección si se consultan los datos de prueba \parencite{tetko2024overfitting}. En consecuencia, toda decisión de ajuste y ponderación debe ejecutarse únicamente sobre entrenamiento y validación, congelando los modelos antes de su evaluación independiente.
+La optimización de hiperparámetros y de reglas de ensamblado consiste en identificar, dentro de un espacio definido y bajo un presupuesto controlado, la configuración que maximiza una métrica objetivo en la partición de validación \parencite{bischl2023hyperparameter,optuna2025docs}.
+
+Tanto la búsqueda de hiperparámetros en modelos basados en árboles como la calibración en rejilla de los pesos de un ensemble combinado conllevan riesgo de sobreajuste de selección si se consultan los datos de prueba \parencite{tetko2024overfitting}. En consecuencia, toda decisión de ajuste y ponderación debe ejecutarse únicamente sobre entrenamiento y validación, congelando los modelos antes de su evaluación independiente.
 
 \subsection{Validación y evaluación en datos independientes}
 
-La validación rigurosa exige asignar funciones estrictamente disjuntas a cada partición: entrenamiento para estimar los parámetros de los modelos y transformadores; validación para controlar la detención temprana y calibrar los pesos de combinación del ensemble; y prueba independiente para obtener la estimación final no sesgada del rendimiento \parencite{efthimiou2024developing,riley2024external}. Asimismo, el estándar internacional \gls{tripodai} \parencite{collins2024tripod} exige reportar de forma transparente la selección de la cohorte, el tratamiento de datos faltantes, las métricas con intervalos de incertidumbre y las limitaciones de transportabilidad.
+La validación rigurosa exige asignar funciones estrictamente disjuntas a cada partición: entrenamiento para estimar los parámetros de los modelos y transformadores; validación para controlar la detención temprana y calibrar los pesos de combinación del ensemble; y prueba independiente para obtener la estimación final no sesgada del rendimiento \parencite{efthimiou2024developing,riley2024external}.
+
+Asimismo, el estándar internacional \gls{tripodai} \parencite{collins2024tripod} exige reportar de forma transparente la selección de la cohorte, el tratamiento de datos faltantes, las métricas con intervalos de incertidumbre y las limitaciones de transportabilidad.
 
 \subsection{Métricas de rendimiento}
 
@@ -136,7 +166,9 @@ C = \frac{\sum_{i \ne j} \mathbb{I}(T_i < T_j) \cdot \mathbb{I}(\hat{R}_i > \hat
 BS(t) = \frac{1}{N} \sum_{i=1}^N \left[ \frac{(0 - \hat{S}(t \mid X_i))^2 \cdot \mathbb{I}(T_i \le t, \delta_i = 1)}{\hat{G}(T_i^-)} + \frac{(1 - \hat{S}(t \mid X_i))^2 \cdot \mathbb{I}(T_i > t)}{\hat{G}(t)} \right]
 \end{equation}
 
-Su versión escalada ($1 - BS(t) / BS_{\text{nulo}}(t)$) expresa la mejora porcentual en error cuadrático frente al modelo nulo sin covariables y se complementa con curvas de calibración por deciles frente a la incidencia acumulada de Aalen-Johansen. En este estudio, el \gls{cindex} de Harrell actúa como métrica principal de contraste global, acompañado de $\text{AUC}(t)$ y del \textit{Brier Score} escalado \gls{ipcw} a 1, 3 y 5 años; la exactitud (\textit{accuracy}) se descarta por ser inadecuada ante censura y riesgos competitivos.
+Su versión escalada ($1 - BS(t) / BS_{\text{nulo}}(t)$) expresa la mejora porcentual en error cuadrático frente al modelo nulo sin covariables y se complementa con curvas de calibración por deciles frente a la incidencia acumulada de Aalen-Johansen.
+
+En este estudio, el \gls{cindex} de Harrell actúa como métrica principal de contraste global, acompañado de $\text{AUC}(t)$ y del \textit{Brier Score} escalado \gls{ipcw} a 1, 3 y 5 años; la exactitud (\textit{accuracy}) se descarta por ser inadecuada ante censura y riesgos competitivos.
 
 \subsection{Interpretabilidad de los modelos}
 
@@ -145,7 +177,9 @@ La interpretabilidad clínica se instrumentaliza mediante valores \gls{shap} \pa
 \subsection{Fuga de información}
 \label{sec:fuga}
 
-La fuga de información (\textit{data leakage}) ocurre cuando datos que solo existen después del momento de predicción —o estadísticas calculadas sobre el conjunto de prueba— ingresan al entrenamiento \parencite{vandemortel2025leakage}. En oncología hospitalaria, sus manifestaciones más frecuentes son el uso de variables de desenlace o seguimiento (\texttt{ULTINFO}, \texttt{DTULTINFO}) y la inclusión de tratamientos posteriores a la primera consulta, los cuales inducen sesgo de tiempo inmortal porque exigen que el paciente sobreviva hasta recibir la intervención. Su prevención se garantiza fijando el momento basal en \texttt{DTCONSULT} y auditando todas las variables candidatas antes del modelado.
+La fuga de información (\textit{data leakage}) ocurre cuando datos que solo existen después del momento de predicción —o estadísticas calculadas sobre el conjunto de prueba— ingresan al entrenamiento \parencite{vandemortel2025leakage}.
+
+En oncología hospitalaria, sus manifestaciones más frecuentes son el uso de variables de desenlace o seguimiento (\texttt{ULTINFO}, \texttt{DTULTINFO}) y la inclusión de tratamientos posteriores a la primera consulta, los cuales inducen sesgo de tiempo inmortal porque exigen que el paciente sobreviva hasta recibir la intervención. Su prevención se garantiza fijando el momento basal en \texttt{DTCONSULT} y auditando todas las variables candidatas antes del modelado.
 
 \subsection{Reproducibilidad}
 

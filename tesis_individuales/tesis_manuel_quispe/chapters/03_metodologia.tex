@@ -6,7 +6,9 @@
 
 \chapter{Diseño metodológico y experimental}
 
-Este capítulo establece las reglas operativas mediante las cuales se depura la cohorte, se formaliza el desenlace de supervivencia específica bajo riesgos competitivos, se auditan los predictores basales, se construye la ingeniería de características progresiva, se entrena y optimiza el modelo ensemble paramétrico \xgboost{}-\gls{aft} frente al referente estadístico Cox \textit{ridge}, y se valida su comportamiento sobre datos independientes. Todas las decisiones de diseño se especifican con anterioridad a la inspección del conjunto de prueba, siguiendo las directrices internacionales \gls{tripodai} \parencite{collins2024tripod}.
+Este capítulo establece las reglas operativas mediante las cuales se depura la cohorte, se formaliza el desenlace de supervivencia específica bajo riesgos competitivos, se auditan los predictores basales, se construye la ingeniería de características progresiva, se entrena y optimiza el modelo ensemble paramétrico \xgboost{}-\gls{aft} frente al referente estadístico Cox \textit{ridge}, y se valida su comportamiento sobre datos independientes.
+
+Todas las decisiones de diseño se especifican con anterioridad a la inspección del conjunto de prueba, siguiendo las directrices internacionales \gls{tripodai} \parencite{collins2024tripod}.
 
 La estructura semántica de las variables oncológicas se apoya en el referente internacional \gls{seer} \parencite{seer2025docs,seer2025dictionary} y se operacionaliza a través del diccionario oficial del sistema SISRHC del \gls{rhcsp}, administrado por la \gls{fosp}, bajo la clasificación \gls{cieo3} \parencite{fosp2024dicionario,fosp2025sisrhc}. La trazabilidad completa del archivo fuente, las fechas extremas de observación y los resultados de cada etapa se reportan en el Capítulo~\ref{cap:experimentacion}.
 
@@ -23,7 +25,9 @@ Por su propósito, la investigación es de tipo aplicada, orientada a formular y
 
 \subsection{Diseño de investigación}
 
-Se adopta un diseño no experimental, retrospectivo y longitudinal sobre fuentes secundarias, sin intervención clínica ni modificación del manejo médico de los pacientes. El carácter longitudinal proviene de modelar el tiempo transcurrido hasta el desenlace incorporando observaciones censuradas a la derecha y eventos competidores. En el ámbito computacional se ejecutan experimentos controlados de ablación y búsqueda bayesiana sobre particiones congeladas para aislar el aporte de cada componente.
+Se adopta un diseño no experimental, retrospectivo y longitudinal sobre fuentes secundarias, sin intervención clínica ni modificación del manejo médico de los pacientes.
+
+El carácter longitudinal proviene de modelar el tiempo transcurrido hasta el desenlace incorporando observaciones censuradas a la derecha y eventos competidores. En el ámbito computacional se ejecutan experimentos controlados de ablación y búsqueda bayesiana sobre particiones congeladas para aislar el aporte de cada componente.
 
 El flujo de trabajo se organiza en tres fases articuladas:
 
@@ -36,7 +40,9 @@ El flujo de trabajo se organiza en tres fases articuladas:
 \section{Hipótesis de investigación}
 \label{sec:hipotesis}
 
-Las hipótesis se estructuran en estricta correspondencia con el desenlace primario, los modelos asignados y las métricas de contraste. Se define como desenlace la \textbf{supervivencia específica por cáncer (T4)}, medida en días desde la primera consulta (\texttt{DTCONSULT}) hasta la defunción por cáncer (\texttt{ULTINFO} = 3), manteniendo censura a la derecha en pacientes vivos y tratando las muertes por otras causas (\texttt{ULTINFO} = 4) como evento competidor. La \textbf{métrica principal de contraste} es el \gls{cindex} de Harrell, complementada con el área bajo la curva dependiente del tiempo ($\text{AUC}(t)$), el \textit{Brier Score} y el \textit{Brier Score} escalado con ponderación \gls{ipcw} a 1, 3 y 5 años.
+Las hipótesis se estructuran en estricta correspondencia con el desenlace primario, los modelos asignados y las métricas de contraste. Se define como desenlace la \textbf{supervivencia específica por cáncer (T4)}, medida en días desde la primera consulta (\texttt{DTCONSULT}) hasta la defunción por cáncer (\texttt{ULTINFO} = 3), manteniendo censura a la derecha en pacientes vivos y tratando las muertes por otras causas (\texttt{ULTINFO} = 4) como evento competidor.
+
+La \textbf{métrica principal de contraste} es el \gls{cindex} de Harrell, complementada con el área bajo la curva dependiente del tiempo ($\text{AUC}(t)$), el \textit{Brier Score} y el \textit{Brier Score} escalado con ponderación \gls{ipcw} a 1, 3 y 5 años.
 
 \subsection{Hipótesis general}
 
@@ -67,7 +73,9 @@ Las hipótesis se estructuran en estricta correspondencia con el desenlace prima
 \section{Población, muestra y unidad de análisis}
 \label{sec:poblacion}
 
-El marco poblacional de referencia responde a los pacientes diagnosticados con cáncer primario de pulmón bajo la codificación \gls{cieo3} (topografía \texttt{TOPOGRUP} = C34) adoptada por \gls{seer} y el \gls{rhcsp}. Operativamente, la población fuente está constituida por los registros de cáncer de pulmón contenidos en el \gls{rhcsp} de la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}. La unidad de análisis es cada registro oncológico individual; ante la ausencia de un identificador único personal en los microdatos públicos anonimizados, la unicidad se controla mediante una clave clínica compuesta de variables demográficas, tumorales y fechas clínicas.
+El marco poblacional de referencia responde a los pacientes diagnosticados con cáncer primario de pulmón bajo la codificación \gls{cieo3} (topografía \texttt{TOPOGRUP} = C34) adoptada por \gls{seer} y el \gls{rhcsp}. Operativamente, la población fuente está constituida por los registros de cáncer de pulmón contenidos en el \gls{rhcsp} de la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}.
+
+La unidad de análisis es cada registro oncológico individual; ante la ausencia de un identificador único personal en los microdatos públicos anonimizados, la unicidad se controla mediante una clave clínica compuesta de variables demográficas, tumorales y fechas clínicas.
 
 Mediante criterios secuenciales y deterministas (Tabla~\ref{tab:cohorte_conjuntos}), el archivo original de 1\,398\,773 registros oncológicos de todas las topografías se filtra inicialmente a $S_0 = 64\,915$ registros de cáncer de pulmón (C34) y posteriormente a una cohorte analítica depurada de $S_1 = 64\,790$ registros elegibles. El detalle cuantitativo de las exclusiones se documenta en la sección~\ref{sec:avance}.
 
@@ -76,9 +84,17 @@ Mediante criterios secuenciales y deterministas (Tabla~\ref{tab:cohorte_conjunto
 \section{Fuente de datos y periodo disponible}
 \label{sec:fuente}
 
-En el plano conceptual y metodológico, la tesis toma como referente epidemiológico la base de datos \gls{seer} (2015--2023), administrada por el \gls{nci} de Estados Unidos \parencite{seer2025docs,seer2025dictionary}. Sin embargo, debido a las restricciones institucionales de acceso y a los plazos de tramitación exigidos por el \textit{SEER Research Data Agreement}, la ejecución empírica del flujo experimental se realiza operativamente sobre la cohorte abierta del \gls{rhcsp}, publicada y documentada por la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}. Esta decisión cuenta con pleno sustento metodológico: ambos registros comparten equivalencia estructural directa en la topografía \gls{cieo3} (C34), la subtipificación morfológica, la estadificación clínica \gls{tnm} y el seguimiento longitudinal del estado vital con discriminación de causas competitivas. De este modo, el \gls{rhcsp} opera como una cohorte subrogada latinoamericana auditable y reproducible que valida el mismo protocolo analítico y fortalece su transferibilidad hacia registros oncológicos peruanos.
+En el plano conceptual y metodológico, la tesis toma como referente epidemiológico la base de datos \gls{seer} (2015--2023), administrada por el \gls{nci} de Estados Unidos \parencite{seer2025docs,seer2025dictionary}.
 
-El archivo operativo del \gls{rhcsp} integra 1\,398\,773 registros y 125 columnas con diagnósticos registrados entre 2000 y 2026 (fecha máxima de diagnóstico el 25 de agosto de 2026 y última fecha de información \texttt{DTULTINFO} el 30 de septiembre de 2026). Conviene recalcar que el periodo de diagnóstico no equivale al tiempo de seguimiento: los casos recientes presentan seguimiento parcial sujeto a censura administrativa, por lo que antes del modelado se reportan la distribución de tiempos de seguimiento, la mediana, la tasa de eventos específicos, los eventos competidores y la disponibilidad de cada variable.
+Sin embargo, debido a las restricciones institucionales de acceso y a los plazos de tramitación exigidos por el \textit{SEER Research Data Agreement}, la ejecución empírica del flujo experimental se realiza operativamente sobre la cohorte abierta del \gls{rhcsp}, publicada y documentada por la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}.
+
+Esta decisión cuenta con pleno sustento metodológico: ambos registros comparten equivalencia estructural directa en la topografía \gls{cieo3} (C34), la subtipificación morfológica, la estadificación clínica \gls{tnm} y el seguimiento longitudinal del estado vital con discriminación de causas competitivas.
+
+De este modo, el \gls{rhcsp} opera como una cohorte subrogada latinoamericana auditable y reproducible que valida el mismo protocolo analítico y fortalece su transferibilidad hacia registros oncológicos peruanos.
+
+El archivo operativo del \gls{rhcsp} integra 1\,398\,773 registros y 125 columnas con diagnósticos registrados entre 2000 y 2026 (fecha máxima de diagnóstico el 25 de agosto de 2026 y última fecha de información \texttt{DTULTINFO} el 30 de septiembre de 2026).
+
+Conviene recalcar que el periodo de diagnóstico no equivale al tiempo de seguimiento: los casos recientes presentan seguimiento parcial sujeto a censura administrativa, por lo que antes del modelado se reportan la distribución de tiempos de seguimiento, la mediana, la tasa de eventos específicos, los eventos competidores y la disponibilidad de cada variable.
 
 \section{Criterios de inclusión y exclusión}
 \label{sec:criterios}
@@ -121,7 +137,9 @@ El desenlace de supervivencia se construye a partir de tres componentes verifica
 
 \subsection{Tipo de desenlace y censura}
 
-El \textbf{desenlace primario} corresponde a la \textbf{supervivencia específica por cáncer (T4, enfoque \textit{cause-specific})}, formalizada mediante el par $(T, \delta)$ con $T = \min(T^*, C)$, donde $T^*$ denota el tiempo hasta la muerte por cáncer y $C$ el tiempo de censura. Separar la mortalidad oncológica específica (73.8\% de la cohorte) de las defunciones por otras causas (12.4\%) y de los pacientes vivos censurados (13.9\%) evita la distorsión de agrupar causas heterogéneas. Para evaluar probabilidades absolutas a horizontes fijos se utiliza la función de incidencia acumulada de Aalen-Johansen y ponderación \gls{ipcw}, superando tanto el sesgo de Kaplan-Meier ingenuo como la pérdida muestral propia de la clasificación binaria a corte fijo empleada en \textcite{cardoso2026cross}.
+El \textbf{desenlace primario} corresponde a la \textbf{supervivencia específica por cáncer (T4, enfoque \textit{cause-specific})}, formalizada mediante el par $(T, \delta)$ con $T = \min(T^*, C)$, donde $T^*$ denota el tiempo hasta la muerte por cáncer y $C$ el tiempo de censura. Separar la mortalidad oncológica específica (73.8\% de la cohorte) de las defunciones por otras causas (12.4\%) y de los pacientes vivos censurados (13.9\%) evita la distorsión de agrupar causas heterogéneas.
+
+Para evaluar probabilidades absolutas a horizontes fijos se utiliza la función de incidencia acumulada de Aalen-Johansen y ponderación \gls{ipcw}, superando tanto el sesgo de Kaplan-Meier ingenuo como la pérdida muestral propia de la clasificación binaria a corte fijo empleada en \textcite{cardoso2026cross}.
 
 \subsection{Horizontes de evaluación y seguimientos incompletos}
 
@@ -267,7 +285,9 @@ El conjunto de prueba ($n = 12\,958$) permanece estrictamente aislado durante la
 \section{Métricas de evaluación}
 \label{sec:metricas}
 
-La \textbf{métrica principal de contraste} es el \textbf{$C$-index de Harrell} \parencite{alabdallah2024concordance} en prueba independiente. De manera complementaria (Tabla~\ref{tab:metricas}), se reportan la discriminación dependiente del tiempo ($\text{AUC}(t)$ con ponderación \gls{ipcw} a 1, 3 y 5 años \parencite{beyene2023tdroc}), la calibración probabilística (\textit{Brier Score} crudo, \textit{Brier Score} escalado \gls{ipcw} \parencite{zhu2025brier} y curvas de calibración por deciles frente a la incidencia acumulada de Aalen-Johansen) y el costo computacional de la optimización.
+La \textbf{métrica principal de contraste} es el \textbf{$C$-index de Harrell} \parencite{alabdallah2024concordance} en prueba independiente.
+
+De manera complementaria (Tabla~\ref{tab:metricas}), se reportan la discriminación dependiente del tiempo ($\text{AUC}(t)$ con ponderación \gls{ipcw} a 1, 3 y 5 años \parencite{beyene2023tdroc}), la calibración probabilística (\textit{Brier Score} crudo, \textit{Brier Score} escalado \gls{ipcw} \parencite{zhu2025brier} y curvas de calibración por deciles frente a la incidencia acumulada de Aalen-Johansen) y el costo computacional de la optimización.
 
 \input{tables/metricas.tex}
 
@@ -307,7 +327,9 @@ El entorno experimental se controla con semilla fija maestra (\texttt{42}) y scr
 \section{Consideraciones éticas}
 \label{sec:etica}
 
-La investigación constituye un \textbf{análisis secundario} de registros oncológicos anonimizados publicados por la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}, sin interacción directa con pacientes ni alteración de conductas clínicas. Se resguarda estrictamente la confidencialidad y la minimización de datos (sin identificadores personales ni cruces con bases externas), en concordancia con las condiciones de uso de la \gls{fosp} y la Ley N.{\textordmasculine} 29733 de protección de datos personales del Perú \parencite{anpd2025}. Los resultados tienen carácter exclusivamente científico-metodológico y no constituyen un dispositivo médico aprobado; cualquier adopción asistencial requeriría validación clínica externa prospectiva.
+La investigación constituye un \textbf{análisis secundario} de registros oncológicos anonimizados publicados por la \gls{fosp} \parencite{fosp2024dicionario,fosp2025sisrhc}, sin interacción directa con pacientes ni alteración de conductas clínicas.
+
+Se resguarda estrictamente la confidencialidad y la minimización de datos (sin identificadores personales ni cruces con bases externas), en concordancia con las condiciones de uso de la \gls{fosp} y la Ley N.{\textordmasculine} 29733 de protección de datos personales del Perú \parencite{anpd2025}. Los resultados tienen carácter exclusivamente científico-metodológico y no constituyen un dispositivo médico aprobado; cualquier adopción asistencial requeriría validación clínica externa prospectiva.
 
 \section{Correspondencia entre objetivos, procedimientos e hipótesis}
 \label{sec:correspondencia}
