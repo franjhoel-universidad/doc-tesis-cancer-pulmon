@@ -1,8 +1,7 @@
 % tesis/chapters/05_conclusiones.tex
 % Conclusiones y recomendaciones finales de la tesis
 
-\chapter*{Conclusiones}
-\addcontentsline{toc}{chapter}{Conclusiones}
+\chapter{Conclusiones}
 
 \textbf{Conclusión general.} La optimización de modelos ensemble de análisis de supervivencia articulada con ingeniería de características basales e interpretabilidad mediante \gls{shap} mejora de manera estadísticamente significativa la predicción de la supervivencia específica en cáncer de pulmón utilizando el \gls{rhcsp} ($n = 64\,790$).
 
@@ -17,8 +16,7 @@ Paralelamente, \xgboost{}-Cox ($R_2$) con estimador basal de Breslow alcanzó $C
     \item \textbf{Disociación operativa entre ordenamiento global y calibración probabilística.} La evaluación separada bajo riesgos competitivos (Aalen-Johansen e \gls{ipcw}) demostró que, si bien el ensemble combinado maximiza el $C$-index global ($.7144$), \xgboost{}-Cox ($R_2$) con estimador basal de Breslow produce probabilidades absolutas sustancialmente mejor calibradas en todos los horizontes (Brier crudo de $.1968, .1508, .1387$ y Brier escalado de $.2122, .2474, .2383$ frente a $.1579, .1537, .1163$ del ensemble combinado).
 \end{enumerate}
 
-\chapter*{Recomendaciones}
-\addcontentsline{toc}{chapter}{Recomendaciones}
+\section{Recomendaciones}
 
 \begin{enumerate}
     \item \textbf{Elegir la arquitectura ensemble según el objetivo clínico.} Utilizar \xgboost{}-Cox ($R_2$) cuando se requieran probabilidades absolutas de supervivencia bien calibradas a 1, 3 y 5 años; cuando se priorice el ordenamiento global de riesgo mediante el ensemble combinado ($w = 0.9 / 0.1$), incorporar una etapa de recalibración post-hoc (logística o isotónica) antes de comunicar riesgos absolutos.

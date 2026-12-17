@@ -5,7 +5,13 @@
 % cáncer de pulmón bajo el marco referencial SEER (2015-2023) y validación
 % operativa en el RHC/SP (2000-2026).
 
-\chapter{Planteamiento del problema}
+\chapter{Introducción}
+
+El pronóstico individualizado en oncología torácica demanda métodos computacionales capaces de modelar el tiempo hasta el evento respetando las observaciones censuradas y la mortalidad por causas competitivas. En el estudio internacional de cohortes oncológicas, el estándar \gls{seer} (2015--2023) del \gls{nci} marca la referencia en codificación \gls{cieo3} y estadificación \gls{tnm}, aunque su acceso administrativo restringido motiva la validación operativa en registros abiertos estructuralmente equivalentes como el \gls{rhcsp} \parencite{seer2025docs,fosp2024dicionario}.
+
+La presente investigación responde a la brecha metodológica existente entre la ingeniería de características progresiva libre de fuga temporal ($R_0 \to R_1 \to R_2$), la optimización bayesiana de un modelo ensemble paramétrico (\xgboost{}-\gls{aft}) contrastado contra un referente regularizado (Cox \textit{ridge}), y la auditoría de parsimonia dimensional con \gls{shap} bajo directrices \gls{tripodai} \parencite{collins2024tripod,bischl2023hyperparameter,salih2024shap}.
+
+La estructura del estudio comprende cinco capítulos: el Capítulo~I reúne la introducción, la problemática, los problemas, las delimitaciones, la justificación y los objetivos; el Capítulo~II aborda la revisión de literatura; el Capítulo~III especifica la metodología y el sistema de hipótesis; el Capítulo~IV desarrolla la presentación de resultados y discusión; y el Capítulo~V consolida las conclusiones y recomendaciones, cerrando con la bibliografía y los anexos normativos (Anexos~1, 2 y~4).
 
 \section{Descripción de la realidad problemática}
 \label{sec:realidad}

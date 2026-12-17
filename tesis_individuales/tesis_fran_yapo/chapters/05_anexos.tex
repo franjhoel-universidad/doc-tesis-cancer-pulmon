@@ -103,3 +103,74 @@ Partición estratificada 60/20/20 ($38\,874 / 12\,958 / 12\,958$); subcohorte bi
 \pdfpageheight=297mm
 \restoregeometry
 \fancyhfoffset{0pt}
+
+\phantomsection
+\section*{Anexo 2. Matriz de operacionalización de variables}
+\addcontentsline{toc}{section}{Anexo 2. Matriz de operacionalización de variables}
+
+La Tabla~\ref{tab:operacionalizacion} detalla la operacionalización de las variables independiente y dependiente del estudio, especificando sus dimensiones, indicadores, escala de medición e instrumento de registro.
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Matriz de operacionalización de variables de la investigación}
+\label{tab:operacionalizacion}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+\textbf{Variable} & \textbf{Dimensiones} & \textbf{Indicadores y medición} & \textbf{Escala} \\
+\midrule
+\textbf{Independiente:}\par Optimización de modelos ensemble mediante SHAP
+& Caracterización e ingeniería basal libre de fuga ($R_0 \to R_2$)
+& Número de registros depurados ($n = 64\,790$), bloques de predictores basales ($R_0$: 18, $R_1$: 64, $R_2$: 124) y exclusión de variables post-basales.
+& Razón / Nominal \\
+\addlinespace
+& Diseño y optimización de modelos ensemble de supervivencia
+& Configuración de \xgboost{}-Cox ($R_2$) con estimador basal de Breslow y pesos de combinación en validación del ensemble combinado ($w = 0.9 / 0.1$).
+& Razón / Intervalo \\
+\addlinespace
+& Interpretabilidad y auditoría anti-fuga con SHAP
+& Importancia global (\texttt{mean|SHAP|}), dirección clínica en gráfico \textit{beeswarm} ($n = 3\,000$), concentración acumulada (top 15 = 59.03\%) y 0 variables post-basales.
+& Razón \\
+\midrule
+\textbf{Dependiente:}\par Predicción de la supervivencia en cáncer de pulmón
+& Desenlace específico por cáncer (T4) bajo riesgos competitivos
+& Tiempo en días desde \texttt{DTCONSULT} hasta \texttt{DTULTINFO} y estado vital \texttt{ULTINFO} (3: óbito cáncer; 4: riesgo competidor; 1--2: censura).
+& Razón / Nominal \\
+\addlinespace
+& Discriminación pronóstica global y dependiente del tiempo
+& Índice de concordancia de Harrell ($C$-index con IC 95\% bootstrap $B = 500$) y $\text{AUC}(t)$ IPCW a 1, 3 y 5 años frente a Cox basal ($R_0$) y contraste binario.
+& Razón $[0, 1]$ \\
+\addlinespace
+& Calibración probabilística bajo riesgos competitivos
+& \textit{Brier Score} crudo, \textit{Brier Score} escalado IPCW a 1, 3 y 5 años y curvas de calibración por deciles frente a Aalen-Johansen.
+& Razón \\
+\bottomrule
+\end{tabularx}
+\vspace{1ex}
+\raggedright
+\footnotesize{\textit{Nota.} Fuente de datos: microdatos oficiales anonimizados del RHC/SP (FOSP, 2000--2026).}
+\end{table}
+
+\clearpage
+\phantomsection
+\section*{Anexo 4. Declaración jurada de originalidad y autenticidad}
+\addcontentsline{toc}{section}{Anexo 4. Declaración jurada de originalidad y autenticidad}
+
+Yo, \textbf{Fran Jhoel Yapo Huaraya}, Bachiller en Ingeniería Informática y de Sistemas de la Universidad Nacional de San Antonio Abad del Cusco, declaro bajo juramento que la tesis titulada:
+
+\begin{quote}
+\centering\bfseries
+OPTIMIZACIÓN DE MODELOS ENSEMBLE MEDIANTE SHAP PARA PREDECIR LA SUPERVIVENCIA EN CÁNCER DE PULMÓN UTILIZANDO EL RHC/SP
+\end{quote}
+
+es un trabajo original de mi autoría, redactado respetando las normas de citación y referencia APA (7.\textsuperscript{a} edición), sin haber incurrido en plagio ni falsificación de datos experimentales. Los resultados reportados provienen de la ejecución reproducible del protocolo experimental descrito en el documento y asumo plena responsabilidad académica y legal sobre su contenido.
+
+\vspace{2.5cm}
+\begin{center}
+\rule{7.5cm}{0.5pt}\\
+\textbf{Bach. Fran Jhoel Yapo Huaraya}\\
+Escuela Profesional de Ingeniería Informática y de Sistemas\\
+Cusco -- Perú, 2026
+\end{center}

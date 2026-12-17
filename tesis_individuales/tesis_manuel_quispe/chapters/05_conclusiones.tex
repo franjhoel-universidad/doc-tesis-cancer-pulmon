@@ -1,8 +1,7 @@
 % tesis/chapters/05_conclusiones.tex
 % Conclusiones y recomendaciones finales de la tesis
 
-\chapter*{Conclusiones}
-\addcontentsline{toc}{chapter}{Conclusiones}
+\chapter{Conclusiones}
 
 \textbf{Conclusión general.} La optimización del modelo ensemble paramétrico \xgboost{}-\gls{aft} mediante ingeniería de características progresiva ($R_0 \to R_1 \to R_2$), búsqueda bayesiana de hiperparámetros (Optuna TPE) y auditoría explicativa con valores \gls{shap} mejora de manera estadísticamente significativa la predicción de supervivencia específica en cáncer de pulmón frente al modelo estadístico regularizado de referencia (Cox \textit{ridge}), validando operativamente el marco conceptual \gls{seer} (2015--2023) sobre la cohorte abierta del \gls{rhcsp} ($n = 64\,790$).
 
@@ -16,8 +15,7 @@ En el conjunto de prueba independiente ($n = 12\,958$), \xgboost{}-\gls{aft} opt
     \item \textbf{Sobre el control de sesgos metodológicos.} El bloqueo de variables terapéuticas post-basales impidió un inflado artificial de $+.0677$ puntos en $C$-index por sesgo de tiempo inmortal, mientras que la formulación de supervivencia T4 conservó el 100\% de los $64\,790$ registros en lugar de descartar al 17.0\% ($11\,012$ pacientes) que excluyen los cortes binarios estáticos a tres años.
 \end{enumerate}
 
-\chapter*{Recomendaciones}
-\addcontentsline{toc}{chapter}{Recomendaciones}
+\section{Recomendaciones}
 
 \begin{enumerate}
     \item \textbf{Incorporar recalibración post-hoc para probabilidades absolutas.} Antes de comunicar probabilidades individuales de supervivencia a 3 y 5 años con \xgboost{}-\gls{aft} optimizado, aplicar métodos de recalibración dependientes del tiempo (como regresión isotónica o calibración logística con ponderación \gls{ipcw}) o considerar funciones objetivo compuestas que penalicen simultáneamente la discriminación y el error de Brier.
