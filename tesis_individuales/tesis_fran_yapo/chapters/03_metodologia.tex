@@ -5,7 +5,7 @@
 % modelos ensemble (XGBoost-Cox y ensemble combinado), validación, métricas,
 % interpretabilidad con SHAP, ética y reproducibilidad.
 
-\chapter{Diseño metodológico y experimental}
+\chapter{Metodología}
 
 Este capítulo establece el protocolo técnico y estadístico seguido para depurar la cohorte oncológica, formalizar el desenlace de supervivencia específica por cáncer, auditar la admisibilidad temporal de los predictores, construir las representaciones basales progresivas, entrenar y optimizar los modelos ensemble y evaluar su rendimiento sobre una partición independiente.
 
@@ -53,20 +53,20 @@ La métrica principal de contraste global es el \gls{cindex} de Harrell, acompa�
 
 \textbf{Hipótesis específica 1:}
 \begin{itemize}
-    \item[\textbf{Hipótesis alterna ($H_{a1}$):}] La caracterización de los registros clínicos y demográficos con censura a la derecha y riesgos competitivos del RHC/SP (2000--2026), junto con el preprocesamiento y la ingeniería de características basales libres de fuga temporal ($R_0 \to R_1 \to R_2$), permiten conformar un conjunto de variables predictivas que incrementa significativamente la capacidad discriminativa ($C$-index) respecto al conjunto clínico base ($R_0$) evitando el sesgo de tiempo inmortal.
-    \item[\textbf{Hipótesis nula ($H_{01}$):}] La caracterización de los registros del RHC/SP (2000--2026) junto con el preprocesamiento y la ingeniería de características basales no permiten incrementar significativamente la capacidad discriminativa respecto al conjunto clínico base ($R_0$).
+    \item \textbf{Hipótesis alterna ($H_{a1}$):} La caracterización de los registros clínicos y demográficos con censura a la derecha y riesgos competitivos del RHC/SP (2000--2026), junto con el preprocesamiento y la ingeniería de características basales libres de fuga temporal ($R_0 \to R_1 \to R_2$), permiten conformar un conjunto de variables predictivas que incrementa significativamente la capacidad discriminativa ($C$-index) respecto al conjunto clínico base ($R_0$) evitando el sesgo de tiempo inmortal.
+    \item \textbf{Hipótesis nula ($H_{01}$):} La caracterización de los registros del RHC/SP (2000--2026) junto con el preprocesamiento y la ingeniería de características basales no permiten incrementar significativamente la capacidad discriminativa respecto al conjunto clínico base ($R_0$).
 \end{itemize}
 
 \textbf{Hipótesis específica 2:}
 \begin{itemize}
-    \item[\textbf{Hipótesis alterna ($H_{a2}$):}] El diseño y la optimización de los modelos ensemble de supervivencia (\xgboost{}-Cox con estimador basal de Breslow y ensemble combinado ponderado por rangos en validación) sobre la representación enriquecida $R_2$, integrados con el análisis de parsimonia dimensional mediante valores SHAP, alcanzan una discriminación adecuada ($C\text{-index} > 0.70$ y $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años) e identifican un subconjunto acotado de predictores que concentra la mayor parte de la atribución global.
-    \item[\textbf{Hipótesis nula ($H_{02}$):}] El diseño y la optimización de los modelos ensemble de supervivencia integrados con el análisis mediante valores SHAP no alcanzan los umbrales de discriminación establecidos ($C\text{-index} \le 0.70$ o $\text{AUC}(t) \le 0.75$) ni identifican un subconjunto reducido que concentre la señal predictiva.
+    \item \textbf{Hipótesis alterna ($H_{a2}$):} El diseño y la optimización de los modelos ensemble de supervivencia (\xgboost{}-Cox con estimador basal de Breslow y ensemble combinado ponderado por rangos en validación) sobre la representación enriquecida $R_2$, integrados con el análisis de parsimonia dimensional mediante valores SHAP, alcanzan una discriminación adecuada ($C\text{-index} > 0.70$ y $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años) e identifican un subconjunto acotado de predictores que concentra la mayor parte de la atribución global.
+    \item \textbf{Hipótesis nula ($H_{02}$):} El diseño y la optimización de los modelos ensemble de supervivencia integrados con el análisis mediante valores SHAP no alcanzan los umbrales de discriminación establecidos ($C\text{-index} \le 0.70$ o $\text{AUC}(t) \le 0.75$) ni identifican un subconjunto reducido que concentre la señal predictiva.
 \end{itemize}
 
 \textbf{Hipótesis específica 3:}
 \begin{itemize}
-    \item[\textbf{Hipótesis alterna ($H_{a3}$):}] En la evaluación sobre el conjunto de prueba independiente ($n = 12\,958$, con bootstrap emparejado $B = 500$), los modelos ensemble optimizados (\xgboost{}-Cox y ensemble combinado) superan estadísticamente al modelo de referencia Cox basal ($R_0$) en discriminación ($C$-index de Harrell y $\text{AUC}(t)$) y calibración (\textit{Brier Score} y \textit{Brier Score} escalado \gls{ipcw}), superan las limitaciones de sesgo de selección del enfoque binario a tres años y conservan coherencia clínica y ausencia total de fuga temporal en las atribuciones SHAP.
-    \item[\textbf{Hipótesis nula ($H_{03}$):}] En la evaluación sobre el conjunto de prueba independiente, los modelos ensemble optimizados no superan estadísticamente a Cox basal ($R_0$) en discriminación y calibración ni mantienen coherencia clínica y ausencia de fuga en las atribuciones SHAP.
+    \item \textbf{Hipótesis alterna ($H_{a3}$):} En la evaluación sobre el conjunto de prueba independiente ($n = 12\,958$, con bootstrap emparejado $B = 500$), los modelos ensemble optimizados (\xgboost{}-Cox y ensemble combinado) superan estadísticamente al modelo de referencia Cox basal ($R_0$) en discriminación ($C$-index de Harrell y $\text{AUC}(t)$) y calibración (\textit{Brier Score} y \textit{Brier Score} escalado \gls{ipcw}), superan las limitaciones de sesgo de selección del enfoque binario a tres años y conservan coherencia clínica y ausencia total de fuga temporal en las atribuciones SHAP.
+    \item \textbf{Hipótesis nula ($H_{03}$):} En la evaluación sobre el conjunto de prueba independiente, los modelos ensemble optimizados no superan estadísticamente a Cox basal ($R_0$) en discriminación y calibración ni mantienen coherencia clínica y ausencia de fuga en las atribuciones SHAP.
 \end{itemize}
 
 \section{Población, muestra y unidad de análisis}

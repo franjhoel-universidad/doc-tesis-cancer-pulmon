@@ -34,7 +34,7 @@
     \renewcommand{\footrulewidth}{0pt}
 }
 
-% 5. Jerarquía de Títulos y numeración
+% 5. Jerarquía de Títulos y numeración (APA 7.ª edición estricta, 12 pt uniforme)
 % Capítulos identificados con números romanos (Capítulo I, II, III...)
 % Secciones y subsecciones con numeración decimal (1.1, 1.2, 1.1.1...)
 \renewcommand{\thechapter}{\Roman{chapter}}
@@ -45,33 +45,44 @@
 \renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
 \renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
 
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.27cm, itemsep=0pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.27cm, itemsep=0pt, parsep=0pt}
+
 \usepackage{titlesec}
+\setcounter{secnumdepth}{3}
 
-% Nivel 1: Capítulos (Centrado, Negrita, Tamaño Grande, Formato Oración)
+% Nivel 1 APA 7: Centrado, Negrita, 12 pt; el texto inicia en párrafo nuevo
 \titleformat{\chapter}[display]
-    {\normalfont\bfseries\centering}
-    {\large\chaptertitlename\ \Roman{chapter}}
+    {\normalfont\bfseries\normalsize\centering}
+    {\chaptertitlename\ \Roman{chapter}}
     {0.5ex}
-    {\Large}
-\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+    {\normalsize}
+\titlespacing*{\chapter}{0pt}{-20pt}{18pt}
 
-% Nivel 2: Secciones 1.1, 1.2... (Alineado izquierda, Negrita)
+% Nivel 2 APA 7: Alineado a la izquierda, Negrita, 12 pt; texto en párrafo nuevo
 \titleformat{\section}
-    {\normalfont\bfseries\large}
-    {\thesection}{1em}{}
-\titlespacing*{\section}{0pt}{18pt}{8pt}
+    {\normalfont\bfseries\normalsize}
+    {\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
 
-% Nivel 3: Subsecciones 1.1.1... (Alineado izquierda, Negrita Cursiva)
+% Nivel 3 APA 7: Alineado a la izquierda, Negrita Cursiva, 12 pt; texto en párrafo nuevo
 \titleformat{\subsection}
-    {\normalfont\bfseries\itshape}
-    {\thesubsection}{1em}{}
-\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+    {\normalfont\bfseries\itshape\normalsize}
+    {\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
 
-% Nivel 4: Sub-subsecciones (Alineado izquierda, Cursiva)
-\titleformat{\subsubsection}
-    {\normalfont\itshape}
-    {\thesubsubsection}{1em}{}
-\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+% Nivel 4 APA 7: Sangría de 1.27 cm, Negrita, termina en punto; texto en la misma línea
+\titleformat{\subsubsection}[runin]
+    {\normalfont\bfseries\normalsize}
+    {\thesubsubsection}{0.6em}{}[.]
+\titlespacing*{\subsubsection}{1.27cm}{10pt}{0.6em}
+
+% Nivel 5 APA 7: Sangría de 1.27 cm, Negrita Cursiva, termina en punto; texto en la misma línea
+\titleformat{\paragraph}[runin]
+    {\normalfont\bfseries\itshape\normalsize}
+    {}{0pt}{}[.]
+\titlespacing*{\paragraph}{1.27cm}{8pt}{0.6em}
 
 % 5. Formato de Tablas y Figuras en APA 7
 \usepackage{caption}

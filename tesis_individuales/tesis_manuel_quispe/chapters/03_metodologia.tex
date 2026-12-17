@@ -4,7 +4,7 @@
 % (2000-2026), desenlace de supervivencia específica bajo riesgos competitivos,
 % ablación R0->R1->R2, Cox ridge vs. XGBoost-AFT optimizado (Optuna TPE) y SHAP.
 
-\chapter{Diseño metodológico y experimental}
+\chapter{Metodología}
 
 Este capítulo establece las reglas operativas mediante las cuales se depura la cohorte, se formaliza el desenlace de supervivencia específica bajo riesgos competitivos, se auditan los predictores basales, se construye la ingeniería de características progresiva, se entrena y optimiza el modelo ensemble paramétrico \xgboost{}-\gls{aft} frente al referente estadístico Cox \textit{ridge}, y se valida su comportamiento sobre datos independientes.
 
@@ -54,20 +54,20 @@ La \textbf{métrica principal de contraste} es el \gls{cindex} de Harrell, compl
 
 \textbf{Hipótesis específica 1:}
 \begin{itemize}
-    \item[\textbf{Hipótesis alterna ($H_{a1}$):}] La caracterización de los registros oncológicos con censura a la derecha y riesgos competitivos en el \gls{rhcsp} (2000--2026), combinada con un preprocesamiento e ingeniería de características progresiva ($R_0 \to R_1 \to R_2$) libre de fuga temporal, conforma un conjunto de variables predictivas relevantes que incrementa significativamente el $C$-index respecto a la representación basal inicial tanto en Cox \textit{ridge} como en \xgboost{}-\gls{aft}.
-    \item[\textbf{Hipótesis nula ($H_{01}$):}] La caracterización y la ingeniería de características progresiva libre de fuga temporal no incrementan significativamente el $C$-index respecto a la representación basal inicial ($R_0$).
+    \item \textbf{Hipótesis alterna ($H_{a1}$):} La caracterización de los registros oncológicos con censura a la derecha y riesgos competitivos en el \gls{rhcsp} (2000--2026), combinada con un preprocesamiento e ingeniería de características progresiva ($R_0 \to R_1 \to R_2$) libre de fuga temporal, conforma un conjunto de variables predictivas relevantes que incrementa significativamente el $C$-index respecto a la representación basal inicial tanto en Cox \textit{ridge} como en \xgboost{}-\gls{aft}.
+    \item \textbf{Hipótesis nula ($H_{01}$):} La caracterización y la ingeniería de características progresiva libre de fuga temporal no incrementan significativamente el $C$-index respecto a la representación basal inicial ($R_0$).
 \end{itemize}
 
 \textbf{Hipótesis específica 2:}
 \begin{itemize}
-    \item[\textbf{Hipótesis alterna ($H_{a2}$):}] El diseño y la optimización bayesiana (Optuna TPE) del modelo ensemble paramétrico \xgboost{}-\gls{aft} sobre el conjunto $R_2$ alcanzan una discriminación adecuada ($C\text{-index} > 0.70$ y $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años), mientras el análisis \gls{shap} demuestra parsimonia dimensional al identificar un subconjunto compacto de predictores que concentra la mayor parte de la atribución global frente a las 124 variables totales.
-    \item[\textbf{Hipótesis nula ($H_{02}$):}] El modelo ensemble \xgboost{}-\gls{aft} optimizado no alcanza los umbrales de discriminación establecidos ($C\text{-index} \le 0.70$ o $\text{AUC}(t) \le 0.75$) o el análisis \gls{shap} no identifica un subconjunto compacto que concentre la señal predictiva.
+    \item \textbf{Hipótesis alterna ($H_{a2}$):} El diseño y la optimización bayesiana (Optuna TPE) del modelo ensemble paramétrico \xgboost{}-\gls{aft} sobre el conjunto $R_2$ alcanzan una discriminación adecuada ($C\text{-index} > 0.70$ y $\text{AUC}(t) > 0.75$ a 1, 3 y 5 años), mientras el análisis \gls{shap} demuestra parsimonia dimensional al identificar un subconjunto compacto de predictores que concentra la mayor parte de la atribución global frente a las 124 variables totales.
+    \item \textbf{Hipótesis nula ($H_{02}$):} El modelo ensemble \xgboost{}-\gls{aft} optimizado no alcanza los umbrales de discriminación establecidos ($C\text{-index} \le 0.70$ o $\text{AUC}(t) \le 0.75$) o el análisis \gls{shap} no identifica un subconjunto compacto que concentre la señal predictiva.
 \end{itemize}
 
 \textbf{Hipótesis específica 3:}
 \begin{itemize}
-    \item[\textbf{Hipótesis alterna ($H_{a3}$):}] En la evaluación sobre partición de prueba independiente, validación cruzada estratificada de cinco pliegues y validación temporal prospectiva, el modelo ensemble \xgboost{}-\gls{aft} optimizado supera estadísticamente al referente regularizado Cox \textit{ridge} en discriminación global ($C$-index de Harrell), caracterizando con transparencia su desempeño en $\text{AUC}(t)$ y calibración (\textit{Brier Score} y Brier escalado \gls{ipcw}) y conservando coherencia clínica y ausencia de fuga temporal en las atribuciones \gls{shap}.
-    \item[\textbf{Hipótesis nula ($H_{03}$):}] El modelo ensemble \xgboost{}-\gls{aft} optimizado no supera estadísticamente a Cox \textit{ridge} en discriminación global ($C$-index) sobre las particiones evaluadas o carece de coherencia clínica y control de fuga en sus atribuciones \gls{shap}.
+    \item \textbf{Hipótesis alterna ($H_{a3}$):} En la evaluación sobre partición de prueba independiente, validación cruzada estratificada de cinco pliegues y validación temporal prospectiva, el modelo ensemble \xgboost{}-\gls{aft} optimizado supera estadísticamente al referente regularizado Cox \textit{ridge} en discriminación global ($C$-index de Harrell), caracterizando con transparencia su desempeño en $\text{AUC}(t)$ y calibración (\textit{Brier Score} y Brier escalado \gls{ipcw}) y conservando coherencia clínica y ausencia de fuga temporal en las atribuciones \gls{shap}.
+    \item \textbf{Hipótesis nula ($H_{03}$):} El modelo ensemble \xgboost{}-\gls{aft} optimizado no supera estadísticamente a Cox \textit{ridge} en discriminación global ($C$-index) sobre las particiones evaluadas o carece de coherencia clínica y control de fuga en sus atribuciones \gls{shap}.
 \end{itemize}
 
 \section{Población, muestra y unidad de análisis}
